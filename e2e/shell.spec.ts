@@ -304,6 +304,16 @@ test.describe('Phase 01 Design System & Shell', () => {
       fullPage: true,
     });
 
+    // Test Idle Expedition flow on /guild: start idle, simulate +8h offline, claim reward, and screenshot
+    await page.getByTestId('gh-idle-start-btn').click();
+    await page.getByTestId('gh-idle-sim8h-btn').click();
+    await page.getByTestId('gh-idle-claim-btn').click();
+    await expect(page.getByTestId('gh-summary-card')).toContainText('Gold: 225');
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-19/idle-expedition-1366x768.png',
+      fullPage: true,
+    });
+
     // Switch language to EN and theme to Light in Settings
     await page.getByRole('link', { name: 'Configurações' }).click();
     await page.getByRole('button', { name: 'English' }).click();

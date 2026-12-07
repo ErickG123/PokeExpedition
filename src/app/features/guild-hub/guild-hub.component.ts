@@ -12,10 +12,17 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   ExpeditionBiomeKind,
   GuildBaseState,
+  IdleDurationPreset,
+  IdleSystemState,
+  cancelIdleExpedition,
+  claimIdleExpedition,
   completeExpeditionSession,
   createGuildHubStations,
   createInitialGuildState,
+  createInitialIdleState,
+  evaluateIdleProgress,
   startExpeditionSession,
+  startIdleExpedition,
 } from '../../game-engine/domain';
 import { BreadcrumbsComponent } from '../../shared/components/breadcrumbs/breadcrumbs.component';
 import { BreadcrumbItem } from '../../shared/models/ui.model';
@@ -43,6 +50,9 @@ export class GuildHubComponent implements AfterViewInit {
   readonly selectedBiome = signal<ExpeditionBiomeKind>('forest');
   readonly seedInput = signal<number>(2026);
   readonly guildState = signal<GuildBaseState>(createInitialGuildState());
+  readonly idleState = signal<IdleSystemState>(createInitialIdleState());
+  readonly idleDuration = signal<IdleDurationPreset>('short');
+  readonly simulatedNowMs = signal<number>(Date.now());
   readonly partyHpPercent = signal<number>(72);
   readonly confirmAbandon = signal<boolean>(false);
 
@@ -77,6 +87,41 @@ export class GuildHubComponent implements AfterViewInit {
     this.guildState.update((g) => completeExpeditionSession(g, outcome));
     this.confirmAbandon.set(false);
     this.drawHubMap();
+  }
+
+  startIdle(): void {
+    const now = Date.now();
+    this.simulatedNowMs.set(now);
+    const busy = this.guildState().activeSession ? ['pkmn-1-1'] : [];
+    const next = startIdleExpedition(
+      this.idleState(),
+      this.selectedBiome(),
+      ['pkmn-idle-2'],
+      this.idleDuration(),
+      now,
+      this.seedInput(),
+      busy,
+    );
+    this.idleState.set(next);
+  }
+
+  simulateOfflineHours(hours: number): void {
+    const targetMs = this.simulatedNowMs() + hours * 3600 * 1000;
+    this.simulatedNowMs.set(targetMs);
+    this.idleState.update((st) => evaluateIdleProgress(st, targetMs));
+  }
+
+  claimIdle(): void {
+    const res = claimIdleExpedition(this.idleState(), this.simulatedNowMs());
+    this.idleState.set(res.updatedState);
+    if (res.claimed) {
+      this.guildState.update((g) => ({ ...g, gold: g.gold + res.goldAwarded }));
+      this.toast.show(`Idle claimed: +${res.goldAwarded}g, +${res.xpAwarded} XP`, 'success');
+    }
+  }
+
+  cancelIdle(): void {
+    this.idleState.update((st) => cancelIdleExpedition(st));
   }
 
   private drawHubMap(): void {

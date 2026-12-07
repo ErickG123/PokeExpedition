@@ -94,6 +94,71 @@
           }
         </ul>
       </div>
+
+      <div class="gh-card" data-testid="gh-idle-card">
+        <h3>Idle Expeditions (Offline Cap: 8h)</h3>
+        @if (idleState().activeSlot; as slot) {
+          <p>
+            {{ slot.biomeId }} ({{ slot.status }}) · {{ (slot.progressRatio * 100).toFixed(0) }}% ·
+            Reserved: {{ slot.reservedInstanceIds.join(', ') }}
+          </p>
+          <div class="pill-row">
+            <button
+              type="button"
+              class="btn"
+              data-testid="gh-idle-sim8h-btn"
+              (click)="simulateOfflineHours(8)"
+            >
+              Simulate +8h
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="slot.status !== 'completed'"
+              data-testid="gh-idle-claim-btn"
+              (click)="claimIdle()"
+            >
+              Claim (+{{ slot.goldReward }}g)
+            </button>
+            <button type="button" class="btn" (click)="cancelIdle()">Cancel</button>
+          </div>
+        } @else {
+          <div class="pill-row">
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="idleDuration() === 'short'"
+              (click)="idleDuration.set('short')"
+            >
+              30m
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="idleDuration() === 'medium'"
+              (click)="idleDuration.set('medium')"
+            >
+              2h
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="idleDuration() === 'long'"
+              (click)="idleDuration.set('long')"
+            >
+              8h
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-testid="gh-idle-start-btn"
+              (click)="startIdle()"
+            >
+              Start Idle
+            </button>
+          </div>
+        }
+      </div>
     </aside>
 
     <div class="gh-stage">

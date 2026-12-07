@@ -10,6 +10,8 @@ export * from './models/pokemon-catalog.model';
 export * from './models/pokemon-sprite.model';
 export * from './expedition/expedition.model';
 export * from './expedition/guild-expedition';
+export * from './idle/idle-expedition.model';
+export * from './idle/idle-expedition';
 export * from './progression/progression.model';
 export * from './progression/progression-rules';
 export * from './save/save-game.model';
