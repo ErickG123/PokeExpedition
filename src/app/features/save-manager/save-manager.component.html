@@ -1,0 +1,99 @@
+<section class="save-manager">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="sm-header">
+    <div>
+      <h1>{{ 'saves.heading' | transloco }}</h1>
+      <p>{{ 'saves.description' | transloco }}</p>
+    </div>
+  </header>
+
+  <div class="sm-status" data-testid="sm-persistence-badge">
+    <span>Persistent IndexedDB: {{ saveService.isPersistent() }}</span>
+    @if (saveService.lastError(); as err) {
+      <span class="sm-error">{{ err }}</span>
+    }
+  </div>
+
+  <div class="sm-toolbar">
+    <button
+      type="button"
+      class="btn btn-primary"
+      data-testid="sm-create-btn"
+      (click)="createDemoSnapshot()"
+    >
+      {{ 'saves.createSnapshotBtn' | transloco }}
+    </button>
+  </div>
+
+  <div class="sm-layout">
+    <div class="sm-slots" data-testid="sm-slots-list">
+      @for (slot of saveService.slots(); track slot.slotId) {
+        <article class="sm-card" [attr.data-testid]="'sm-slot-' + slot.slotId">
+          <strong>{{ slot.label }} ({{ slot.slotId }})</strong>
+          <p>
+            v{{ slot.schemaVersion }} · rev {{ slot.revisionToken }} · {{ slot.leaderName }} Lv.{{
+              slot.leaderLevel
+            }}
+          </p>
+          <div class="pill-row">
+            <button
+              type="button"
+              class="btn"
+              [attr.data-testid]="'sm-export-' + slot.slotId"
+              (click)="exportSlot(slot.slotId)"
+            >
+              {{ 'saves.exportBtn' | transloco }}
+            </button>
+            @if (pendingDeleteSlotId() === slot.slotId) {
+              <button type="button" class="btn btn-primary" (click)="confirmDelete(slot.slotId)">
+                Confirm
+              </button>
+              <button type="button" class="btn" (click)="cancelDelete()">Cancel</button>
+            } @else {
+              <button type="button" class="btn" (click)="requestDelete(slot.slotId)">
+                {{ 'saves.deleteBtn' | transloco }}
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="sm-io">
+      <textarea
+        rows="8"
+        [value]="importText() || exportedJson()"
+        data-testid="sm-json-area"
+        (input)="onImportInput($event)"
+      ></textarea>
+      <div class="pill-row">
+        <button type="button" class="btn" data-testid="sm-preview-btn" (click)="validateImport()">
+          {{ 'saves.previewImportBtn' | transloco }}
+        </button>
+        @if (importPreview(); as prev) {
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="!prev.valid"
+            data-testid="sm-confirm-import-btn"
+            (click)="confirmImport()"
+          >
+            {{ 'saves.confirmImportBtn' | transloco }}
+          </button>
+        }
+      </div>
+      @if (importPreview(); as prev) {
+        <div class="sm-card" data-testid="sm-import-preview">
+          <p>
+            Valid: {{ prev.valid }} · Checksum: {{ prev.checksumValid }} · Conflict:
+            {{ prev.conflictWithExistingSlot }}
+          </p>
+          @if (prev.errors.length > 0) {
+            <p class="sm-error">{{ prev.errors.join(', ') }}</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

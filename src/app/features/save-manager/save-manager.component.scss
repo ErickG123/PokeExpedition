@@ -1,0 +1,57 @@
+.save-manager {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.sm-header h1 {
+  margin: 0 0 var(--space-1);
+}
+
+.sm-header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.sm-status,
+.sm-card {
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font-size: var(--font-size-xs);
+}
+
+.sm-error {
+  color: #ff6b6b;
+}
+
+.sm-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.sm-slots,
+.sm-io {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sm-io textarea {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-base);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: var(--font-size-xs);
+}

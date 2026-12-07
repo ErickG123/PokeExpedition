@@ -27,6 +27,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools/ai-arena',
         '/dev-tools/battle-sandbox',
         '/collection',
+        '/saves',
         '/settings',
         '/play',
       ]) {
@@ -269,6 +270,23 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.getByTestId('col-capture-btn').click();
     await page.screenshot({
       path: 'docs/reports/assets/phase-16/collection-1366x768.png',
+      fullPage: true,
+    });
+
+    // Navigate to Save Manager, create snapshot, reload to verify Dexie IndexedDB persistence, export/preview import, and screenshot
+    await page.goto('/saves');
+    await expect(
+      page.getByRole('heading', { name: 'Saves Locais & Exportação (Dexie)' }),
+    ).toBeVisible();
+    await page.getByTestId('sm-create-btn').click();
+    await expect(page.getByTestId('sm-slot-slot-1')).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId('sm-slot-slot-1')).toBeVisible();
+    await page.getByTestId('sm-export-slot-1').click();
+    await page.getByTestId('sm-preview-btn').click();
+    await expect(page.getByTestId('sm-import-preview')).toContainText('Valid: true');
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-17/save-manager-1366x768.png',
       fullPage: true,
     });
 

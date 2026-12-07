@@ -329,4 +329,14 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     simulateCaptureBtn: 'Simulate Capture (Fixture)',
     togglePartyBtn: 'Toggle Party',
   },
+  saves: {
+    heading: 'Local Saves & Export (Dexie)',
+    description:
+      'Offline persistence via IndexedDB (Dexie), versioned snapshots, integrity checksums, and safe JSON export/import.',
+    createSnapshotBtn: 'Save Local Snapshot',
+    deleteBtn: 'Delete Slot',
+    exportBtn: 'Export JSON',
+    previewImportBtn: 'Validate Import',
+    confirmImportBtn: 'Confirm Import',
+  },
 };

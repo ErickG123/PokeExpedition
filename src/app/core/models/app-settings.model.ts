@@ -300,6 +300,15 @@ export interface TranslationDictionary {
     readonly simulateCaptureBtn: string;
     readonly togglePartyBtn: string;
   };
+  readonly saves: {
+    readonly heading: string;
+    readonly description: string;
+    readonly createSnapshotBtn: string;
+    readonly deleteBtn: string;
+    readonly exportBtn: string;
+    readonly previewImportBtn: string;
+    readonly confirmImportBtn: string;
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

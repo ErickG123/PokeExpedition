@@ -82,6 +82,11 @@ export const routes: Routes = [
       import('./features/collection/collection.component').then((m) => m.CollectionComponent),
   },
   {
+    path: 'saves',
+    loadComponent: () =>
+      import('./features/save-manager/save-manager.component').then((m) => m.SaveManagerComponent),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

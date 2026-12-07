@@ -10,6 +10,8 @@ export * from './models/pokemon-catalog.model';
 export * from './models/pokemon-sprite.model';
 export * from './progression/progression.model';
 export * from './progression/progression-rules';
+export * from './save/save-game.model';
+export * from './save/save-serializer';
 export * from './catalog/pokemon-catalog-validator';
 export * from './prng/mulberry32';
 export * from './serialization/snapshot-hash';
