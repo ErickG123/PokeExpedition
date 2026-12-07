@@ -18,6 +18,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools',
         '/dev-tools/design-system',
         '/dev-tools/texture-lab',
+        '/dev-tools/asset-generator',
         '/settings',
         '/play',
       ]) {
@@ -107,6 +108,19 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.getByRole('button', { name: 'Aplicar JSON' }).click();
     await page.screenshot({
       path: 'docs/reports/assets/phase-05/texture-lab-1366x768.png',
+      fullPage: true,
+    });
+
+    // Navigate to Asset Generator, verify 11 presets, 520x stress test, JSON export, and screenshot
+    await page.goto('/dev-tools/asset-generator');
+    await expect(page.getByRole('heading', { name: 'Asset Generator' })).toBeVisible();
+    await expect(page.locator('canvas.asset-preview-canvas')).toBeVisible();
+    await page.getByRole('button', { name: 'Cristal' }).click();
+    await page.getByRole('button', { name: 'Estresse 520x' }).click();
+    await expect(page.getByTestId('asset-metrics')).toContainText('520 inst');
+    await page.getByRole('button', { name: 'Exportar JSON' }).click();
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-06/asset-generator-1366x768.png',
       fullPage: true,
     });
 

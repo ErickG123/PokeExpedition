@@ -104,3 +104,18 @@ export interface TextureAdapterOptions {
   readonly repeatY?: number;
   readonly pixelArtFilter?: boolean;
 }
+
+export interface InstancedBatchHandle {
+  readonly group: THREE.Group;
+  readonly meshes: readonly THREE.InstancedMesh[];
+  readonly geometryKeys: readonly string[];
+  readonly materialKeys: readonly string[];
+  readonly instanceCount: number;
+}
+
+export interface AssetPreviewMetrics {
+  readonly drawCalls: number;
+  readonly triangles: number;
+  readonly instances: number;
+  readonly webglSupported: boolean;
+}

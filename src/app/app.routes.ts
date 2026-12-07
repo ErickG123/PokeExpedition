@@ -27,6 +27,13 @@ export const routes: Routes = [
       import('./features/texture-lab/texture-lab.component').then((m) => m.TextureLabComponent),
   },
   {
+    path: 'dev-tools/asset-generator',
+    loadComponent: () =>
+      import('./features/asset-generator/asset-generator.component').then(
+        (m) => m.AssetGeneratorComponent,
+      ),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

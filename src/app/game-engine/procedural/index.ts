@@ -1,3 +1,6 @@
+export * from './assets/vegetation-rocks.model';
+export * from './assets/vegetation-rocks-presets';
+export * from './assets/vegetation-rocks-generators';
 export * from './models/procedural-contracts.model';
 export * from './models/procedural-runtime.model';
 export * from './textures/texture.model';

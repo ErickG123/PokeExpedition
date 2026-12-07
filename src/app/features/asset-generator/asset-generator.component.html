@@ -1,0 +1,130 @@
+<section class="asset-gen-page" aria-labelledby="agen-heading">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="agen-header">
+    <h2 id="agen-heading">{{ 'assetGen.heading' | transloco }}</h2>
+    <p>{{ 'assetGen.description' | transloco }}</p>
+  </header>
+
+  <div class="gallery-bar" role="group" [attr.aria-label]="'assetGen.galleryLabel' | transloco">
+    @for (preset of presets; track preset.id) {
+      <button
+        type="button"
+        class="gallery-btn"
+        [attr.aria-pressed]="selectedPresetId() === preset.id"
+        [class.is-active]="selectedPresetId() === preset.id"
+        (click)="selectPreset(preset.id)"
+      >
+        {{ preset.labelKey | transloco }}
+      </button>
+    }
+  </div>
+
+  <div class="agen-workspace">
+    <div class="controls-card">
+      <div class="field">
+        <label for="agen-seed">{{ 'assetGen.seedLabel' | transloco }}</label>
+        <input id="agen-seed" type="number" [value]="seedInput()" (input)="onSeedChange($event)" />
+      </div>
+
+      <div class="field">
+        <label for="agen-height">
+          {{ 'assetGen.heightLabel' | transloco }}: {{ activeRecipe().params['height'] }}
+        </label>
+        <input
+          id="agen-height"
+          type="range"
+          min="0.3"
+          max="4.5"
+          step="0.1"
+          [value]="activeRecipe().params['height']"
+          (input)="onParamChange('height', $event)"
+        />
+      </div>
+
+      <div class="field">
+        <label for="agen-radius">
+          {{ 'assetGen.radiusLabel' | transloco }}: {{ activeRecipe().params['radius'] }}
+        </label>
+        <input
+          id="agen-radius"
+          type="range"
+          min="0.2"
+          max="1.6"
+          step="0.05"
+          [value]="activeRecipe().params['radius']"
+          (input)="onParamChange('radius', $event)"
+        />
+      </div>
+
+      <div class="field">
+        <label for="agen-count">
+          {{ 'assetGen.countLabel' | transloco }}: {{ instanceCount() }}
+        </label>
+        <input
+          id="agen-count"
+          type="range"
+          min="1"
+          max="600"
+          step="1"
+          [value]="instanceCount()"
+          (input)="onCountChange($event)"
+        />
+      </div>
+
+      <div class="action-row">
+        <button
+          type="button"
+          class="btn-secondary"
+          [attr.aria-pressed]="showHelpers()"
+          (click)="toggleHelpers()"
+        >
+          {{ 'assetGen.helpersToggle' | transloco }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="setStress520()">
+          {{ 'assetGen.stress500Btn' | transloco }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="resetRecipe()">
+          {{ 'assetGen.resetBtn' | transloco }}
+        </button>
+        <button type="button" class="btn-primary" (click)="exportJson()">
+          {{ 'assetGen.exportJsonBtn' | transloco }}
+        </button>
+      </div>
+
+      @if (exportedJson()) {
+        <textarea rows="5" readonly [value]="exportedJson()"></textarea>
+      }
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-toolbar">
+        <span class="metrics-text" data-testid="asset-metrics">
+          {{ 'assetGen.metricsLabel' | transloco }} {{ metrics().instances }} inst ·
+          {{ metrics().drawCalls }} DC · {{ metrics().triangles }} TRI
+        </span>
+        <div class="toolbar-btns">
+          <button type="button" class="btn-secondary" (click)="rotateLeft()">
+            {{ 'assetGen.rotateBtn' | transloco }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="zoomOut()">
+            {{ 'assetGen.zoomOutBtn' | transloco }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="zoomIn()">
+            {{ 'assetGen.zoomInBtn' | transloco }}
+          </button>
+        </div>
+      </div>
+
+      <div #previewHost class="preview-canvas-host" data-testid="asset-preview-host">
+        @if (!webglSupported()) {
+          <app-state-panel
+            state="error"
+            [title]="'play.webglUnavailableTitle' | transloco"
+            [description]="'play.webglUnavailableDesc' | transloco"
+          />
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -122,6 +122,36 @@ export interface TranslationDictionary {
       readonly water: string;
     };
   };
+  readonly assetGen: {
+    readonly heading: string;
+    readonly description: string;
+    readonly galleryLabel: string;
+    readonly seedLabel: string;
+    readonly heightLabel: string;
+    readonly radiusLabel: string;
+    readonly countLabel: string;
+    readonly helpersToggle: string;
+    readonly rotateBtn: string;
+    readonly zoomInBtn: string;
+    readonly zoomOutBtn: string;
+    readonly resetBtn: string;
+    readonly exportJsonBtn: string;
+    readonly stress500Btn: string;
+    readonly metricsLabel: string;
+    readonly presets: {
+      readonly treePine: string;
+      readonly treeRound: string;
+      readonly treeDead: string;
+      readonly bush: string;
+      readonly berryBush: string;
+      readonly grassTuft: string;
+      readonly flower: string;
+      readonly mushroom: string;
+      readonly rock: string;
+      readonly crystal: string;
+      readonly fallenLog: string;
+    };
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;
