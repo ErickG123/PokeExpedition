@@ -1,4 +1,6 @@
 export * from './animation-frame-loop.adapter';
+export * from './art-direction.model';
+export * from './art-direction-presets';
 export * from './asset-preview-renderer.adapter';
 export * from './benchmark-renderer.adapter';
 export * from './camera-math';

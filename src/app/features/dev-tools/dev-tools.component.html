@@ -172,6 +172,20 @@
     <article class="tool-card tool-card--active">
       <div class="tool-top">
         <div class="tool-title">
+          <app-icon name="wrench" [size]="18" />
+          <h3>{{ 'visualLab.heading' | transloco }}</h3>
+        </div>
+        <span class="pill pill--ready">{{ 'menu.statusAvailable' | transloco }}</span>
+      </div>
+      <p>{{ 'visualLab.description' | transloco }}</p>
+      <a class="tool-link" routerLink="/dev-tools/visual-lab">{{
+        'devTools.openTool' | transloco
+      }}</a>
+    </article>
+
+    <article class="tool-card tool-card--active">
+      <div class="tool-top">
+        <div class="tool-title">
           <app-icon name="info" [size]="18" />
           <h3>{{ 'devTools.spriteLabTitle' | transloco }}</h3>
         </div>

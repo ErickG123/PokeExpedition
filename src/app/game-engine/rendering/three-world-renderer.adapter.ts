@@ -14,8 +14,11 @@ import {
   vec3,
 } from '../domain';
 import {
+  AssetInstance,
   TEXTURE_PRESETS,
   VEGETATION_ROCKS_PRESETS,
+  WorldDescriptor,
+  buildTerrainChunkMeshes,
   createExtendedProceduralRegistry,
   generateAssetInstanceBatch,
   generateTextureBuffer,
@@ -26,6 +29,8 @@ import {
   resolveSpriteAnimation,
   vectorToPmdDirection,
 } from '../simulation';
+import { VisualArtProfile } from './art-direction.model';
+import { getVisualArtProfile } from './art-direction-presets';
 import {
   clampCameraTarget,
   clientToNdc,
@@ -33,6 +38,7 @@ import {
   dampFollow,
   worldToGrid,
 } from './camera-math';
+import { QUALITY_TIER_SETTINGS } from './chunk-stream.model';
 import { buildInstancedAssetBatch, disposeInstancedBatch } from './instanced-asset.adapter';
 import { PokemonSpriteBillboardAdapter } from './pokemon-sprite.adapter';
 import { acquireThreeDataTexture } from './procedural-texture.adapter';
@@ -45,6 +51,7 @@ import {
   RendererOptions,
 } from './rendering.model';
 import { ResourceCache } from './resource-cache';
+import { buildThreeChunkGeometry } from './terrain-chunk.adapter';
 
 const DEFAULT_BOUNDS: Bounds2D = { minX: -20, minY: -20, maxX: 20, maxY: 20 };
 const CAMERA_OFFSET = new THREE.Vector3(14, 16, 14);
@@ -63,21 +70,30 @@ export class ThreeWorldRendererAdapter implements RendererPort {
   private readonly dataTextureCache = new ResourceCache<THREE.DataTexture>();
   private readonly entityVisuals = new Map<string, RenderedEntityEntry>();
   private readonly forestBatches: InstancedBatchHandle[] = [];
+  private readonly terrainGroup = new THREE.Group();
   private readonly debugGroup = new THREE.Group();
+  private fallbackGroundMesh: THREE.Mesh | null = null;
+  private waterMesh: THREE.Mesh | null = null;
+  private waterBaseY = 0.14;
+  private elapsedVisualSeconds = 0;
 
   private playerSpriteForm: PokemonSpriteFormManifest | null = null;
   private playerSpriteAdapter: PokemonSpriteBillboardAdapter | null = null;
   private playerPlayback: SpritePlaybackState | null = null;
 
   private renderer: THREE.WebGLRenderer | null = null;
+  private hemiLight: THREE.HemisphereLight | null = null;
   private dirLight: THREE.DirectionalLight | null = null;
+  private activeVisualProfile: VisualArtProfile = getVisualArtProfile('forest');
+  private activeWorldDescriptor: WorldDescriptor | null = null;
+
   private resizeObserver: ResizeObserver | null = null;
 
   private qualityPreset: QualityPreset;
   private readonly baseViewSize: number;
   private readonly minZoom: number;
   private readonly maxZoom: number;
-  private readonly worldBounds: Bounds2D;
+  private worldBounds: Bounds2D;
   private zoom: number;
   private cameraTarget: Vec3 = vec3(0, 0, 0);
   private debugHelpersVisible: boolean;
@@ -107,10 +123,10 @@ export class ThreeWorldRendererAdapter implements RendererPort {
   constructor(container: HTMLElement, options: RendererOptions = {}) {
     this.container = container;
     this.qualityPreset = options.qualityPreset ?? 'medium';
-    this.baseViewSize = options.baseViewSize ?? 14;
-    this.minZoom = options.minZoom ?? 0.6;
-    this.maxZoom = options.maxZoom ?? 2.4;
-    this.zoom = options.initialZoom ?? 1.15;
+    this.baseViewSize = options.baseViewSize ?? 11.5;
+    this.minZoom = options.minZoom ?? 0.65;
+    this.maxZoom = options.maxZoom ?? 2.2;
+    this.zoom = options.initialZoom ?? 1.05;
     this.worldBounds = options.worldBounds ?? DEFAULT_BOUNDS;
     this.debugHelpersVisible = options.debugHelpers ?? false;
 
@@ -158,15 +174,18 @@ export class ThreeWorldRendererAdapter implements RendererPort {
 
   setQualityPreset(preset: QualityPreset): void {
     this.qualityPreset = preset;
-    if (!this.renderer || !this.dirLight) {
-      return;
-    }
     const profile = QUALITY_PROFILES[preset];
-    const dpr = Math.min(globalThis.devicePixelRatio || 1, profile.maxDpr);
-    this.renderer.setPixelRatio(dpr);
-    this.renderer.shadowMap.enabled = profile.shadowsEnabled;
-    this.dirLight.castShadow = profile.shadowsEnabled;
-    this.dirLight.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
+    if (this.renderer) {
+      this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, profile.maxDpr));
+      this.renderer.shadowMap.enabled = profile.shadowsEnabled;
+    }
+    if (this.dirLight) {
+      this.dirLight.castShadow = profile.shadowsEnabled;
+      this.dirLight.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
+    }
+    if (this.activeWorldDescriptor) {
+      this.mountWorldDescriptor(this.activeWorldDescriptor);
+    }
   }
 
   setDebugHelpersVisible(visible: boolean): void {
@@ -193,17 +212,184 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     }
   }
 
+  /** Applies a typed VisualArtProfile (lighting, tone mapping, fog, sky) at runtime or from Visual Lab. */
+  applyVisualProfile(partial: Partial<VisualArtProfile>): void {
+    this.activeVisualProfile = { ...this.activeVisualProfile, ...partial };
+    const p = this.activeVisualProfile;
+    this.scene.background = new THREE.Color(p.skyColorHex);
+    this.scene.fog = new THREE.Fog(p.fogColorHex, p.fogNear, p.fogFar);
+
+    if (this.hemiLight) {
+      this.hemiLight.color.set(p.hemiSkyHex);
+      this.hemiLight.groundColor.set(p.hemiGroundHex);
+      this.hemiLight.intensity = p.hemiIntensity;
+    }
+    if (this.dirLight) {
+      this.dirLight.color.set(p.sunColorHex);
+      this.dirLight.intensity = p.sunIntensity;
+    }
+    if (this.renderer) {
+      this.renderer.toneMappingExposure = p.exposure;
+    }
+  }
+
+  /**
+   * Mounts a complete composed WorldDescriptor (chunked organic terrain, paths, water,
+   * natural perimeter forest, and instanced props scaled by qualityPreset).
+   */
+  mountWorldDescriptor(world: WorldDescriptor): void {
+    if (!this.webglSupported || this.disposed) {
+      return;
+    }
+
+    this.activeWorldDescriptor = world;
+    this.applyVisualProfile(getVisualArtProfile(world.grid.config.kind));
+
+    // Remove legacy flat fallback ground plane
+    if (this.fallbackGroundMesh) {
+      this.scene.remove(this.fallbackGroundMesh);
+      this.fallbackGroundMesh = null;
+    }
+
+    // Clear previous chunked terrain
+    for (const child of [...this.terrainGroup.children]) {
+      const mesh = child as THREE.Mesh;
+      mesh.geometry?.dispose();
+      this.terrainGroup.remove(mesh);
+    }
+
+    const chunks = buildTerrainChunkMeshes(world.grid);
+    const terrainMat = this.materialCache.acquire(
+      `terrain-mat-${world.grid.config.kind}`,
+      () =>
+        new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.92,
+          metalness: 0.02,
+        }),
+    );
+
+    for (const chunk of chunks) {
+      const geom = buildThreeChunkGeometry(chunk);
+      const mesh = new THREE.Mesh(geom, terrainMat);
+      mesh.receiveShadow = true;
+      this.terrainGroup.add(mesh);
+    }
+
+    // Stylized water plane
+    if (this.waterMesh) {
+      this.scene.remove(this.waterMesh);
+      this.waterMesh.geometry.dispose();
+      this.waterMesh = null;
+    }
+    this.waterBaseY = Math.max(0.04, world.grid.config.waterLevel - 0.06);
+    const waterGeom = new THREE.PlaneGeometry(world.grid.width, world.grid.height);
+    const waterMat = this.materialCache.acquire(
+      `water-mat-${world.grid.config.kind}`,
+      () =>
+        new THREE.MeshStandardMaterial({
+          color: new THREE.Color(world.grid.config.palette.waterColorHex),
+          roughness: 0.25,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.82,
+        }),
+    );
+    const water = new THREE.Mesh(waterGeom, waterMat);
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = this.waterBaseY;
+    water.receiveShadow = true;
+    this.waterMesh = water;
+    this.scene.add(water);
+
+    // Constrain camera bounds inside map perimeter so outer void is avoided
+    const halfW = world.grid.width / 2;
+    const halfH = world.grid.height / 2;
+    this.worldBounds = {
+      minX: -halfW + 10,
+      minY: -halfH + 10,
+      maxX: halfW - 10,
+      maxY: halfH - 10,
+    };
+
+    const spawn = world.pois[0]?.position;
+    if (spawn) {
+      this.cameraTarget = clampCameraTarget(spawn, this.worldBounds);
+      this.updateCameraTransform();
+    }
+
+    // Populate instanced flora/minerals from composed world placements + natural perimeter border
+    this.clearForestBatches();
+    const densityScale = QUALITY_TIER_SETTINGS[this.qualityPreset].decorativeDensityScale;
+    const registry = createExtendedProceduralRegistry();
+    const grouped = new Map<string, AssetInstance[]>();
+
+    const placements = world.placements.filter((p) => p.category !== 'interactive');
+    const keptCount = Math.max(1, Math.floor(placements.length * densityScale));
+
+    for (let i = 0; i < keptCount; i++) {
+      const p = placements[i];
+      if (!p) continue;
+      const list = grouped.get(p.presetId) ?? [];
+      const s = p.presetId.startsWith('tree')
+        ? 0.92 + ((i * 17) % 10) * 0.03
+        : 0.88 + ((i * 13) % 7) * 0.03;
+      list.push({
+        instanceId: p.id,
+        assetId: p.presetId,
+        seed: createSeedValue(world.seed + i + 1),
+        position: vec3(p.position.x, p.position.y, p.position.z),
+        rotationYRadians: p.rotationYRadians,
+        scale: vec3(s, s, s),
+      });
+      grouped.set(p.presetId, list);
+    }
+
+    // Add natural perimeter forest ring so map edges blend into dense woodland
+    const perimeterTrees: AssetInstance[] = grouped.get('tree-pine') ?? [];
+    for (let edge = -halfW + 1; edge <= halfW - 1; edge += 2.6) {
+      const sides: readonly [number, number][] = [
+        [edge, -halfH + 1.2],
+        [edge, halfH - 1.2],
+        [-halfW + 1.2, edge],
+        [halfW - 1.2, edge],
+      ];
+      for (const [px, pz] of sides) {
+        perimeterTrees.push({
+          instanceId: `edge-${px.toFixed(1)}-${pz.toFixed(1)}`,
+          assetId: 'tree-pine',
+          seed: world.seed,
+          position: vec3(px, 0.25, pz),
+          rotationYRadians: Math.abs(px + pz) % (Math.PI * 2),
+          scale: vec3(1.15, 1.15, 1.15),
+        });
+      }
+    }
+    grouped.set('tree-pine', perimeterTrees);
+
+    for (const [presetId, batchList] of grouped.entries()) {
+      const preset = VEGETATION_ROCKS_PRESETS.find((p) => p.id === presetId);
+      if (!preset || batchList.length === 0) continue;
+      const defRes = registry.generateAsset(preset.recipe, world.seed);
+      if (!defRes.ok || !defRes.definition) continue;
+      const handle = buildInstancedAssetBatch(
+        defRes.definition,
+        batchList,
+        this.geometryCache,
+        this.materialCache,
+      );
+      this.forestBatches.push(handle);
+      this.scene.add(handle.group);
+    }
+  }
+
   /** Populates procedural forest flora, rocks, and grass ground texture deterministically. */
   mountProceduralForest(seed: SeedValue): void {
     if (!this.webglSupported || this.disposed) {
       return;
     }
 
-    for (const batch of this.forestBatches) {
-      this.scene.remove(batch.group);
-      disposeInstancedBatch(batch, this.geometryCache, this.materialCache);
-    }
-    this.forestBatches.length = 0;
+    this.clearForestBatches();
 
     const registry = createExtendedProceduralRegistry();
     const targets: readonly { id: string; count: number; offset: number }[] = [
@@ -298,6 +484,12 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     }
     this.lastRenderTimeMs = nowMs;
 
+    this.elapsedVisualSeconds += dtSeconds;
+    if (this.waterMesh) {
+      this.waterMesh.position.y =
+        this.waterBaseY + Math.sin(this.elapsedVisualSeconds * 1.8) * 0.025;
+    }
+
     this.syncEntities(snapshot);
     this.updatePlayerSpriteAnimation(snapshot, dtSeconds);
 
@@ -307,6 +499,11 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       const clampedTarget = clampCameraTarget(player.transform.position, this.worldBounds);
       this.cameraTarget = dampFollow(this.cameraTarget, clampedTarget, 8, dtSeconds);
       this.updateCameraTransform();
+      if (this.dirLight) {
+        this.dirLight.position.set(this.cameraTarget.x + 14, 24, this.cameraTarget.z + 12);
+        this.dirLight.target.position.set(this.cameraTarget.x, 0, this.cameraTarget.z);
+        this.dirLight.target.updateMatrixWorld();
+      }
     }
 
     this.renderer.render(this.scene, this.camera);
@@ -346,11 +543,17 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     }
     this.entityVisuals.clear();
 
-    for (const batch of this.forestBatches) {
-      this.scene.remove(batch.group);
-      disposeInstancedBatch(batch, this.geometryCache, this.materialCache);
+    this.clearForestBatches();
+    for (const child of [...this.terrainGroup.children]) {
+      const mesh = child as THREE.Mesh;
+      mesh.geometry?.dispose();
+      this.terrainGroup.remove(mesh);
     }
-    this.forestBatches.length = 0;
+    if (this.waterMesh) {
+      this.scene.remove(this.waterMesh);
+      this.waterMesh.geometry.dispose();
+      this.waterMesh = null;
+    }
 
     this.playerSpriteAdapter?.dispose();
     this.playerSpriteAdapter = null;
@@ -382,6 +585,9 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       renderer.setSize(width, height, false);
       renderer.shadowMap.enabled = profile.shadowsEnabled;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = this.activeVisualProfile.exposure;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.renderer = renderer;
       this.webglSupported = true;
     } catch {
@@ -390,25 +596,43 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     }
   }
 
-  private buildBaseScene(): void {
-    this.scene.background = new THREE.Color(0x162218);
+  private clearForestBatches(): void {
+    for (const batch of this.forestBatches) {
+      this.scene.remove(batch.group);
+      disposeInstancedBatch(batch, this.geometryCache, this.materialCache);
+    }
+    this.forestBatches.length = 0;
+  }
 
-    const hemiLight = new THREE.HemisphereLight(0xe2f5dc, 0x3b2f21, 0.95);
+  private buildBaseScene(): void {
+    const art = this.activeVisualProfile;
+    this.scene.background = new THREE.Color(art.skyColorHex);
+    this.scene.fog = new THREE.Fog(art.fogColorHex, art.fogNear, art.fogFar);
+
+    const hemiLight = new THREE.HemisphereLight(
+      art.hemiSkyHex,
+      art.hemiGroundHex,
+      art.hemiIntensity,
+    );
+    this.hemiLight = hemiLight;
     this.scene.add(hemiLight);
 
     const profile = QUALITY_PROFILES[this.qualityPreset];
-    const dirLight = new THREE.DirectionalLight(0xfff5df, 1.35);
-    dirLight.position.set(12, 20, 10);
+    const dirLight = new THREE.DirectionalLight(art.sunColorHex, art.sunIntensity);
+    dirLight.position.set(14, 24, 12);
     dirLight.castShadow = profile.shadowsEnabled;
     dirLight.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
     dirLight.shadow.camera.near = 1;
-    dirLight.shadow.camera.far = 60;
-    dirLight.shadow.camera.left = -20;
-    dirLight.shadow.camera.right = 20;
-    dirLight.shadow.camera.top = 20;
-    dirLight.shadow.camera.bottom = -20;
+    dirLight.shadow.camera.far = 70;
+    dirLight.shadow.camera.left = -24;
+    dirLight.shadow.camera.right = 24;
+    dirLight.shadow.camera.top = 24;
+    dirLight.shadow.camera.bottom = -24;
+    dirLight.shadow.bias = -0.0005;
     this.dirLight = dirLight;
     this.scene.add(dirLight);
+    this.scene.add(dirLight.target);
+    this.scene.add(this.terrainGroup);
 
     const groundGeom = this.geometryCache.acquire(
       'ground-plane',
@@ -420,9 +644,9 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       'forest-grass-ground',
       grassBuf,
       {
-        repeatX: 20,
-        repeatY: 20,
-        pixelArtFilter: true,
+        repeatX: 6,
+        repeatY: 6,
+        pixelArtFilter: false,
       },
     );
     const groundMat = this.materialCache.acquire(
@@ -437,6 +661,7 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     const groundMesh = new THREE.Mesh(groundGeom, groundMat);
     groundMesh.rotation.x = -Math.PI / 2;
     groundMesh.receiveShadow = true;
+    this.fallbackGroundMesh = groundMesh;
     this.scene.add(groundMesh);
 
     this.buildDebugHelpers();

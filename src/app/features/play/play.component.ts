@@ -5,11 +5,12 @@ import {
   DestroyRef,
   ElementRef,
   HostListener,
+  computed,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AppPreferencesService } from '../../core/services/app-preferences.service';
 import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-resolver.service';
@@ -44,9 +45,14 @@ import { StatePanelComponent } from '../../shared/components/state-panel/state-p
 })
 export class PlayComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
   private readonly preferences = inject(AppPreferencesService);
   protected readonly resolver = inject(PokemonAssetResolverService);
   private readonly canvasSlot = viewChild.required<ElementRef<HTMLElement>>('canvasSlot');
+
+  protected readonly showDiagnostics = signal(
+    this.route.snapshot.queryParamMap.get('debug') === '1',
+  );
 
   private engine: SimulationEngine | null = null;
   private renderer: ThreeWorldRendererAdapter | null = null;
@@ -66,6 +72,17 @@ export class PlayComponent implements AfterViewInit {
   protected readonly selectedStarterDexId = signal<number>(1);
   protected readonly starterConfirmed = signal<boolean>(false);
   protected readonly assetDiagnostic = signal<string | null>(null);
+  protected readonly activeStarterHud = computed(() => {
+    const bundle = this.resolver.resolvePokemon(this.selectedStarterDexId(), false);
+    const sp = bundle?.species;
+    return {
+      name: sp?.name ?? 'Starter',
+      portrait: bundle?.activeForm?.portraitPath ?? null,
+      hp: sp ? sp.baseStats.hp + 15 : 40,
+      maxHp: sp ? sp.baseStats.hp + 15 : 40,
+      level: 5,
+    };
+  });
   protected readonly metrics = signal<RenderMetrics>({
     fps: 0,
     drawCalls: 0,
@@ -119,7 +136,7 @@ export class PlayComponent implements AfterViewInit {
       return;
     }
 
-    renderer.mountProceduralForest(seed);
+    renderer.mountWorldDescriptor(composed);
 
     const loop = new AnimationFrameLoopAdapter();
     this.loop = loop;
@@ -341,18 +358,12 @@ export class PlayComponent implements AfterViewInit {
   private spawnForestObstacles(engine: SimulationEngine, world: WorldDescriptor): void {
     const spawnPoi = world.pois[0];
     const spawnPos = spawnPoi ? spawnPoi.position : vec3(0, 0, 0);
+    const groundY = sampleTerrainHeight(spawnPos.x, spawnPos.z, world.grid);
     engine.enqueueCommand({
       type: 'spawn-test-entity',
       entityId: createEntityId('player-1'),
       tag: 'player',
-      position: vec3(spawnPos.x, 0, spawnPos.z),
-      collider: { shape: { kind: 'circle', radius: 0.45 }, solid: true },
-    });
-    engine.enqueueCommand({
-      type: 'spawn-test-entity',
-      entityId: createEntityId('prop-1'),
-      tag: 'prop',
-      position: vec3(spawnPos.x - 3, 0, spawnPos.z - 2),
+      position: vec3(spawnPos.x, groundY, spawnPos.z),
       collider: { shape: { kind: 'circle', radius: 0.45 }, solid: true },
     });
     engine.runTicks(1);

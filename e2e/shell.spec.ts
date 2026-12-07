@@ -29,6 +29,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/collection',
         '/saves',
         '/guild',
+        '/dev-tools/visual-lab',
         '/settings',
         '/play',
       ]) {
@@ -70,6 +71,7 @@ test.describe('Phase 01 Design System & Shell', () => {
   test('supports keyboard, modal focus/Escape, toasts, i18n, and offline zero-network runtime', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     const externalRequests: string[] = [];
     const consoleErrors: string[] = [];
 
@@ -314,6 +316,17 @@ test.describe('Phase 01 Design System & Shell', () => {
       fullPage: true,
     });
 
+    // Navigate to Visual Lab (AUX-03), test biome & quality switching, and screenshot
+    await page.goto('/dev-tools/visual-lab');
+    await expect(
+      page.getByRole('heading', { name: 'Visual Lab & Direção Artística' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('vl-canvas-host')).toBeVisible();
+    await page.screenshot({
+      path: 'docs/reports/assets/aux-03/visual-lab-1366x768.png',
+      fullPage: true,
+    });
+
     // Switch language to EN and theme to Light in Settings
     await page.getByRole('link', { name: 'Configurações' }).click();
     await page.getByRole('button', { name: 'English' }).click();
@@ -344,11 +357,29 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.keyboard.up('d');
 
     await page.getByRole('button', { name: 'Zoom in' }).click();
-    await page.getByRole('button', { name: 'Debug Grid' }).click();
     await page.screenshot({
-      path: 'docs/reports/assets/phase-06-aux02/play-forest-starter-1366x768.png',
+      path: 'docs/reports/assets/aux-03/forest-1366x768.png',
     });
 
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.waitForTimeout(100);
+    await page.screenshot({
+      path: 'docs/reports/assets/aux-03/forest-1920x1080.png',
+    });
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.waitForTimeout(100);
+    await page.screenshot({
+      path: 'docs/reports/assets/aux-03/forest-1280x720.png',
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(100);
+    await page.screenshot({
+      path: 'docs/reports/assets/aux-03/forest-390x844.png',
+    });
+
+    await page.setViewportSize({ width: 1366, height: 768 });
     await page.getByRole('button', { name: 'Pause' }).click();
     await expect(page.getByText('Paused')).toBeVisible();
     await page.getByRole('button', { name: 'Resume' }).click();

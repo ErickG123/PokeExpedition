@@ -69,18 +69,26 @@
 
   <header class="hud-top-bar">
     <div class="hud-group">
-      <div class="hud-chip">
-        <app-icon name="leaf" [size]="16" />
-        <span>{{ 'play.hudZoneLabel' | transloco }}</span>
-      </div>
-      <div class="hud-chip">
-        <span>{{ 'play.hudTeamLabel' | transloco }}</span>
-      </div>
-      @if (pickedTile()) {
-        <div class="hud-chip">
-          <span>{{ 'play.hudPickedTile' | transloco }} {{ pickedTile() }}</span>
+      @if (starterConfirmed()) {
+        <div class="hud-starter-card">
+          @if (activeStarterHud().portrait; as portrait) {
+            <img [src]="portrait" [alt]="activeStarterHud().name" class="hud-starter-portrait" />
+          }
+          <div class="hud-starter-meta">
+            <strong>{{ activeStarterHud().name }} · Lv.{{ activeStarterHud().level }}</strong>
+            <div class="hud-hp-track">
+              <div class="hud-hp-fill"></div>
+            </div>
+            <span class="hud-hp-text"
+              >{{ activeStarterHud().hp }} / {{ activeStarterHud().maxHp }} HP</span
+            >
+          </div>
         </div>
       }
+      <div class="hud-chip">
+        <app-icon name="leaf" [size]="16" />
+        <span>{{ 'biomeEditor.biomes.forest' | transloco }}</span>
+      </div>
     </div>
 
     <a class="hud-exit-btn" routerLink="/">
@@ -93,9 +101,11 @@
     <div class="hud-status-badge">
       <app-icon [name]="paused() ? 'warning' : 'check'" [size]="16" />
       <span>{{ (paused() ? 'play.hudStatusPaused' : 'play.hudStatusReady') | transloco }}</span>
-      <span class="hud-metrics" data-testid="render-metrics">
-        {{ metrics().fps }} FPS · {{ metrics().drawCalls }} DC · {{ metrics().triangles }} TRI
-      </span>
+      @if (showDiagnostics()) {
+        <span class="hud-metrics" data-testid="render-metrics">
+          {{ metrics().fps }} FPS · {{ metrics().drawCalls }} DC · {{ metrics().triangles }} TRI
+        </span>
+      }
     </div>
 
     <div class="hud-actions">
@@ -105,14 +115,16 @@
       <button type="button" class="hud-action-btn" (click)="zoomIn()">
         {{ 'play.hudZoomIn' | transloco }}
       </button>
-      <button
-        type="button"
-        class="hud-action-btn"
-        [attr.aria-pressed]="debugGrid()"
-        (click)="toggleDebugGrid()"
-      >
-        {{ 'play.hudDebugGrid' | transloco }}
-      </button>
+      @if (showDiagnostics()) {
+        <button
+          type="button"
+          class="hud-action-btn"
+          [attr.aria-pressed]="debugGrid()"
+          (click)="toggleDebugGrid()"
+        >
+          {{ 'play.hudDebugGrid' | transloco }}
+        </button>
+      }
       <button
         type="button"
         class="hud-action-btn"

@@ -350,4 +350,14 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     abandonBtn: 'Abandon Expedition',
     historyTitle: 'Expedition History',
   },
+  visualLab: {
+    heading: 'Visual Lab & Art Direction',
+    description:
+      'Real-time tuning of lighting, ACESFilmic exposure, atmospheric fog, graphics quality presets, and 2.5D world metrics.',
+    sunIntensityLabel: 'Sun Intensity',
+    hemiIntensityLabel: 'Hemisphere Light',
+    exposureLabel: 'Exposure (ACESFilmic)',
+    fogFarLabel: 'Fog Far Distance',
+    qualityLabel: 'Graphics Quality',
+  },
 };

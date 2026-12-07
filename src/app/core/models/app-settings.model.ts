@@ -319,6 +319,15 @@ export interface TranslationDictionary {
     readonly abandonBtn: string;
     readonly historyTitle: string;
   };
+  readonly visualLab: {
+    readonly heading: string;
+    readonly description: string;
+    readonly sunIntensityLabel: string;
+    readonly hemiIntensityLabel: string;
+    readonly exposureLabel: string;
+    readonly fogFarLabel: string;
+    readonly qualityLabel: string;
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

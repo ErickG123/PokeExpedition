@@ -350,4 +350,14 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
     abandonBtn: 'Abandonar Expedição',
     historyTitle: 'Histórico de Expedições',
   },
+  visualLab: {
+    heading: 'Visual Lab & Direção Artística',
+    description:
+      'Ajuste em tempo real da iluminação, exposição ACESFilmic, neblina atmosférica, qualidade gráfica e métricas do mundo 2.5D.',
+    sunIntensityLabel: 'Intensidade do Sol',
+    hemiIntensityLabel: 'Luz Hemisférica',
+    exposureLabel: 'Exposição (ACESFilmic)',
+    fogFarLabel: 'Distância da Neblina',
+    qualityLabel: 'Qualidade Gráfica',
+  },
 };

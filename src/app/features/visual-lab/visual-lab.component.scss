@@ -1,0 +1,69 @@
+.visual-lab {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.vl-header h1 {
+  margin: 0 0 var(--space-1);
+}
+
+.vl-header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.vl-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.vl-controls {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.slider-row {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+}
+
+.vl-card {
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-base);
+  font-size: var(--font-size-xs);
+}
+
+.vl-card p {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+}
+
+.vl-stage {
+  width: 100%;
+  height: 420px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #7cb58e;
+}
+
+@media (max-width: 900px) {
+  .vl-layout {
+    grid-template-columns: 1fr;
+  }
+}

@@ -11,8 +11,12 @@ export class PokemonSpriteBillboardAdapter {
   private readonly textureLoader = new THREE.TextureLoader();
   private readonly group = new THREE.Group();
   private readonly mesh: THREE.Mesh;
+  private readonly shadowMesh: THREE.Mesh;
   private readonly geometry: THREE.PlaneGeometry;
   private readonly material: THREE.MeshStandardMaterial;
+  private readonly shadowGeometry: THREE.CircleGeometry;
+  private readonly shadowMaterial: THREE.MeshBasicMaterial;
+  private readonly shadowTexture: THREE.CanvasTexture;
   private readonly baseHeightUnits: number;
 
   private activeTextureKey: string | null = null;
@@ -36,6 +40,38 @@ export class PokemonSpriteBillboardAdapter {
     this.mesh.castShadow = options.castShadow ?? false;
     this.mesh.position.y = this.baseHeightUnits * 0.5;
     this.group.add(this.mesh);
+
+    // Procedural radial soft contact shadow disc grounded at y = 0.03
+    this.shadowTexture = this.createContactShadowTexture();
+    this.shadowGeometry = new THREE.CircleGeometry(0.48, 20);
+    this.shadowMaterial = new THREE.MeshBasicMaterial({
+      map: this.shadowTexture,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    });
+    this.shadowMesh = new THREE.Mesh(this.shadowGeometry, this.shadowMaterial);
+    this.shadowMesh.rotation.x = -Math.PI / 2;
+    this.shadowMesh.position.y = 0.03;
+    this.group.add(this.shadowMesh);
+  }
+
+  private createContactShadowTexture(): THREE.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+      grad.addColorStop(0, 'rgba(15, 24, 18, 0.9)');
+      grad.addColorStop(0.55, 'rgba(15, 24, 18, 0.45)');
+      grad.addColorStop(1, 'rgba(15, 24, 18, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
   }
 
   getObject3D(): THREE.Group {
@@ -94,5 +130,8 @@ export class PokemonSpriteBillboardAdapter {
     this.activeTexture = null;
     this.geometry.dispose();
     this.material.dispose();
+    this.shadowGeometry.dispose();
+    this.shadowMaterial.dispose();
+    this.shadowTexture.dispose();
   }
 }

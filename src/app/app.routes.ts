@@ -92,6 +92,11 @@ export const routes: Routes = [
       import('./features/guild-hub/guild-hub.component').then((m) => m.GuildHubComponent),
   },
   {
+    path: 'dev-tools/visual-lab',
+    loadComponent: () =>
+      import('./features/visual-lab/visual-lab.component').then((m) => m.VisualLabComponent),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

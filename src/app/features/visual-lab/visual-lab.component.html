@@ -1,0 +1,99 @@
+<section class="visual-lab">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="vl-header">
+    <div>
+      <h1>{{ 'visualLab.heading' | transloco }}</h1>
+      <p>{{ 'visualLab.description' | transloco }}</p>
+    </div>
+  </header>
+
+  <div class="vl-layout">
+    <aside class="vl-controls">
+      <div class="pill-row">
+        @for (b of biomes; track b.id) {
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="selectedBiome() === b.kind"
+            [attr.data-testid]="'vl-biome-' + b.kind"
+            (click)="selectBiome(b.kind)"
+          >
+            {{ b.labelKey | transloco }}
+          </button>
+        }
+      </div>
+
+      <div class="pill-row">
+        @for (q of qualityOptions; track q) {
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="selectedQuality() === q"
+            [attr.data-testid]="'vl-quality-' + q"
+            (click)="selectQuality(q)"
+          >
+            {{ q }}
+          </button>
+        }
+      </div>
+
+      <label class="slider-row">
+        <span>{{ 'visualLab.sunIntensityLabel' | transloco }}: {{ sunIntensity() }}</span>
+        <input
+          type="range"
+          min="0.4"
+          max="2.5"
+          step="0.05"
+          [value]="sunIntensity()"
+          (input)="onSunChange($event)"
+        />
+      </label>
+
+      <label class="slider-row">
+        <span>{{ 'visualLab.hemiIntensityLabel' | transloco }}: {{ hemiIntensity() }}</span>
+        <input
+          type="range"
+          min="0.4"
+          max="2.2"
+          step="0.05"
+          [value]="hemiIntensity()"
+          (input)="onHemiChange($event)"
+        />
+      </label>
+
+      <label class="slider-row">
+        <span>{{ 'visualLab.exposureLabel' | transloco }}: {{ exposure() }}</span>
+        <input
+          type="range"
+          min="0.6"
+          max="1.6"
+          step="0.02"
+          [value]="exposure()"
+          (input)="onExposureChange($event)"
+        />
+      </label>
+
+      <label class="slider-row">
+        <span>{{ 'visualLab.fogFarLabel' | transloco }}: {{ fogFar() }}</span>
+        <input
+          type="range"
+          min="32"
+          max="90"
+          step="2"
+          [value]="fogFar()"
+          (input)="onFogFarChange($event)"
+        />
+      </label>
+
+      <div class="vl-card" data-testid="vl-metrics-card">
+        <strong>Telemetry</strong>
+        <p>
+          {{ metrics().fps }} FPS · {{ metrics().drawCalls }} DC · {{ metrics().triangles }} TRI
+        </p>
+      </div>
+    </aside>
+
+    <div class="vl-stage" #visualCanvasHost data-testid="vl-canvas-host"></div>
+  </div>
+</section>
