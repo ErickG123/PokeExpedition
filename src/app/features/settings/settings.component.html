@@ -1,0 +1,54 @@
+<section class="settings-card" aria-labelledby="settings-heading">
+  <h2 id="settings-heading">{{ 'settings.heading' | transloco }}</h2>
+
+  <fieldset class="setting-group">
+    <legend>{{ 'settings.languageLabel' | transloco }}</legend>
+    <div class="option-row">
+      <button
+        type="button"
+        class="option-btn"
+        [attr.aria-pressed]="preferences.language() === 'pt-BR'"
+        [class.is-active]="preferences.language() === 'pt-BR'"
+        (click)="setLanguage('pt-BR')"
+      >
+        {{ 'settings.languagePtBr' | transloco }}
+      </button>
+      <button
+        type="button"
+        class="option-btn"
+        [attr.aria-pressed]="preferences.language() === 'en'"
+        [class.is-active]="preferences.language() === 'en'"
+        (click)="setLanguage('en')"
+      >
+        {{ 'settings.languageEn' | transloco }}
+      </button>
+    </div>
+  </fieldset>
+
+  <fieldset class="setting-group">
+    <legend>{{ 'settings.themeLabel' | transloco }}</legend>
+    <div class="option-row">
+      <button
+        type="button"
+        class="option-btn"
+        [attr.aria-pressed]="preferences.theme() === 'dark'"
+        [class.is-active]="preferences.theme() === 'dark'"
+        (click)="setTheme('dark')"
+      >
+        {{ 'settings.themeDark' | transloco }}
+      </button>
+      <button
+        type="button"
+        class="option-btn"
+        [attr.aria-pressed]="preferences.theme() === 'light'"
+        [class.is-active]="preferences.theme() === 'light'"
+        (click)="setTheme('light')"
+      >
+        {{ 'settings.themeLight' | transloco }}
+      </button>
+    </div>
+  </fieldset>
+
+  <p class="saved-note" role="status">{{ 'settings.savedNote' | transloco }}</p>
+  <a class="back-link" routerLink="/">{{ 'nav.backToMenu' | transloco }}</a>
+</section>

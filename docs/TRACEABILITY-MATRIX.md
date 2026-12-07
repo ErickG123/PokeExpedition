@@ -1,0 +1,26 @@
+# Matriz de Rastreabilidade — PokéExpedition
+
+| Fase | Especificação                                          | ADRs Relacionados   | Entregável Principal                                            | Status                                                          |
+| ---- | ------------------------------------------------------ | ------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| 00   | [PHASE-00-SPEC.md](../specifications/PHASE-00-SPEC.md) | ADR-0001 a ADR-0006 | Fundação Angular 22, SDD, CI/CD, Engine contracts, Shell mínimo | Concluído ([PHASE-00-REPORT.md](../reports/PHASE-00-REPORT.md)) |
+| 01   | A definir na Fase 01                                   | ADR-0001            | Shell, design system, navegação, responsividade e i18n completo | Pendente                                                        |
+| 02   | A definir na Fase 02                                   | ADR-0001, ADR-0002  | Engine pura, relógio determinístico e snapshots                 | Pendente                                                        |
+| 03   | A definir na Fase 03                                   | ADR-0005            | Renderer Three.js, câmera ortográfica e 3 entidades geométricas | Pendente                                                        |
+| 04   | A definir na Fase 04                                   | ADR-0002, ADR-0006  | Núcleo procedural e contratos de assets                         | Pendente                                                        |
+| 05   | A definir na Fase 05                                   | ADR-0002, ADR-0006  | Texture Lab e receitas sem emendas                              | Pendente                                                        |
+| 06   | A definir na Fase 06                                   | ADR-0002, ADR-0006  | Asset Generator: vegetação, rochas e recursos                   | Pendente                                                        |
+| 07   | A definir na Fase 07                                   | ADR-0002, ADR-0006  | Construções, pontes e objetos interativos                       | Pendente                                                        |
+| 08   | A definir na Fase 08                                   | ADR-0002, ADR-0005  | Biome Editor e geração de terreno (3 biomas)                    | Pendente                                                        |
+| 09   | A definir na Fase 09                                   | ADR-0002            | Composição do mapa, caminhos e validação                        | Pendente                                                        |
+| 10   | A definir na Fase 10                                   | ADR-0001, ADR-0005  | Workers, chunks, qualidade e performance                        | Pendente                                                        |
+| 11   | A definir na Fase 11                                   | ADR-0003            | Importação PokéAPI e catálogo local                             | Pendente                                                        |
+| 12   | A definir na Fase 12                                   | ADR-0003            | Importador PMD e Sprite Lab                                     | Pendente                                                        |
+| 13   | A definir na Fase 13                                   | ADR-0001, ADR-0005  | Personagens 2.5D, controles e colisão                           | Pendente                                                        |
+| 14   | A definir na Fase 14                                   | ADR-0001, ADR-0002  | Entidades selvagens, IA e equipe                                | Pendente                                                        |
+| 15   | A definir na Fase 15                                   | ADR-0001            | Combate ativo mínimo e Battle Sandbox                           | Pendente                                                        |
+| 16   | A definir na Fase 16                                   | ADR-0001, ADR-0003  | Coleção, XP, captura e evolução mínima                          | Pendente                                                        |
+| 17   | A definir na Fase 17                                   | ADR-0004            | Persistência local (Dexie), versionamento e exportação          | Pendente                                                        |
+| 18   | A definir na Fase 18                                   | ADR-0001, ADR-0004  | Base da guilda e expedição ativa mínima                         | Pendente                                                        |
+| 19   | A definir na Fase 19                                   | ADR-0004            | Expedições idle e progresso offline inicial                     | Pendente                                                        |
+| 20   | A definir na Fase 20                                   | ADR-0005, ADR-0006  | Áudio procedural, VFX e polimento visual                        | Pendente                                                        |
+| 21   | A definir na Fase 21                                   | ADR-0006            | Auditoria da base, testes e publicação estática                 | Pendente                                                        |

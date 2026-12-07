@@ -1,0 +1,7 @@
+<section class="notice-card" aria-labelledby="unavailable-heading">
+  <p class="notice-badge">{{ 'status.unavailableTitle' | transloco }}</p>
+  <h2 id="unavailable-heading">{{ heading() }}</h2>
+  <p class="notice-body">{{ notice() }}</p>
+  <p class="notice-hint">{{ roadmapHint() }}</p>
+  <a class="back-link" routerLink="/">{{ 'nav.backToMenu' | transloco }}</a>
+</section>
