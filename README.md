@@ -28,10 +28,11 @@ Aplicação web offline-first de exploração e expedições procedurais constru
   - `/dev-tools`: `design-system`, `texture-lab`, `asset-generator`, `biome-editor`, `world-generator`, `performance-lab`, `catalog-inspector`, `sprite-lab`, `ai-arena`, `battle-sandbox`
 - `src/app/game-engine/` — Engine pura (`domain`, `simulation`, `procedural`, `input`, `audio`, `rendering`).
 
-## Controles no `/play`
+## Controles no `/play` e `/guild`
 
-- **Movimento:** `WASD` ou Setas direcionais (com deslizamento em obstáculos e bloqueio de água) ou clique no chão (_click-to-move_ via A\*).
-- **Câmera / HUD:** Botões de Zoom, Debug Grid e Pausa.
+- **Movimento:** `WASD` ou Setas direcionais (com deslizamento em obstáculos e bloqueio de água), clique no chão (_click-to-move_ via A\*) ou **joystick virtual touch**.
+- **Interação (Guilda):** Tecla `E` ou clique no card do NPC próximo (`Eevee`, `Pikachu`, `Bulbasaur`, `Squirtle`).
+- **Câmera / HUD:** Botões de Zoom, Debug Grid (`?debug=1`) e Pausa.
 
 ## Backup de Saves e Limites
 
@@ -39,6 +40,9 @@ Aplicação web offline-first de exploração e expedições procedurais constru
 - Utilize a tela `/saves` para exportar/importar backups JSON com validação de checksum e esquema.
 - Assets de Pokémon importados de terceiros (PokéAPI / PMDCollab SpriteCollab) preservam créditos em `public/assets/pokemon/manifests/sprites.manifest.json` e não substituem direitos de propriedade intelectual; o modo demo geométrico funciona de forma independente.
 
-## Matriz de Rastreabilidade e Relatórios
+## Matriz de Rastreabilidade e Relatórios (`v0.2.0-rc.1`)
 
-- Consulte [docs/TRACEABILITY-MATRIX.md](docs/TRACEABILITY-MATRIX.md) e [docs/reports/PHASE-21-REPORT.md](docs/reports/PHASE-21-REPORT.md).
+- Prompts de expansão v0.2.0: [docs/prompts/v020/README.md](docs/prompts/v020/README.md)
+- Relatório de Release v0.2.0: [docs/reports/EXP-21-release-report.md](docs/reports/EXP-21-release-report.md)
+- Matriz de Rastreabilidade EXP: [docs/reports/EXP-20-traceability-matrix.md](docs/reports/EXP-20-traceability-matrix.md)
+- Matriz Base: [docs/TRACEABILITY-MATRIX.md](docs/TRACEABILITY-MATRIX.md)

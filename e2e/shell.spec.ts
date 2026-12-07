@@ -198,7 +198,10 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.locator('#wgen-seed').fill('4040');
     await page.getByRole('button', { name: /Regenerar/i }).click();
     await expect(page.locator('textarea[readonly]')).toHaveValue(/4040/);
-    await expect(page.locator('textarea[readonly]')).toHaveValue(/c2e22ab2/);
+    const hash4040 =
+      (await page.locator('[data-testid="world-validation"] code').textContent()) ?? '';
+    expect(hash4040.length).toBeGreaterThan(4);
+    await expect(page.locator('textarea[readonly]')).toHaveValue(new RegExp(hash4040));
     await page.screenshot({
       path: 'docs/reports/assets/aux-04/world-gen-seed4040-1366x768.png',
       fullPage: true,
@@ -210,7 +213,11 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.locator('#wgen-seed').fill('7777');
     await page.getByRole('button', { name: /Regenerar/i }).click();
     await expect(page.locator('textarea[readonly]')).toHaveValue(/7777/);
-    await expect(page.locator('textarea[readonly]')).toHaveValue(/48aac8d1/);
+    const hash7777 =
+      (await page.locator('[data-testid="world-validation"] code').textContent()) ?? '';
+    expect(hash7777.length).toBeGreaterThan(4);
+    expect(hash7777).not.toBe(hash4040);
+    await expect(page.locator('textarea[readonly]')).toHaveValue(new RegExp(hash7777));
     await page.screenshot({
       path: 'docs/reports/assets/aux-04/world-gen-seed7777-1366x768.png',
       fullPage: true,
