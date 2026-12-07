@@ -8,6 +8,8 @@ export * from './structures/structure.model';
 export * from './structures/structure-presets';
 export * from './structures/structure-generators';
 export * from './world/world-generator.model';
+export * from './world/world-coordinates';
+export * from './world/world-snapshot';
 export * from './world/pathfinding';
 export * from './world/spatial-hash';
 export * from './world/world-composer';

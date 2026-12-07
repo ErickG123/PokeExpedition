@@ -9,8 +9,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AppPreferencesService } from '../../core/services/app-preferences.service';
+import { WorldSessionService } from '../../core/services/world-session.service';
 import { createSeedValue } from '../../game-engine/domain';
 import {
   BIOME_TERRAIN_PRESETS,
@@ -31,9 +33,11 @@ import { ToastService } from '../../shared/services/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorldGeneratorComponent implements AfterViewInit {
+  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly preferences = inject(AppPreferencesService);
   private readonly toastService = inject(ToastService);
+  private readonly worldSession = inject(WorldSessionService);
 
   private readonly mapCanvas = viewChild<ElementRef<HTMLCanvasElement>>('mapCanvas');
   private readonly viewReady = signal(false);
@@ -140,6 +144,22 @@ export class WorldGeneratorComponent implements AfterViewInit {
     const desc = this.world();
     this.hasExported.set(true);
     this.toastService.show(`World ${desc.worldHash}`, 'info', 2500);
+  }
+
+  openVisualPreview(): void {
+    const desc = this.world();
+    this.worldSession.generateSync(desc.biomeId, desc.seed, 'default', true);
+    void this.router.navigate(['/dev-tools/visual-lab'], {
+      queryParams: { seed: desc.seed, biome: desc.grid.config.kind },
+    });
+  }
+
+  openPlayTest(): void {
+    const desc = this.world();
+    this.worldSession.generateSync(desc.biomeId, desc.seed, 'default', true);
+    void this.router.navigate(['/play'], {
+      queryParams: { seed: desc.seed, biome: desc.grid.config.kind, preview: '1' },
+    });
   }
 
   onCanvasClick(event: MouseEvent): void {

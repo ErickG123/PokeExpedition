@@ -61,6 +61,23 @@ export interface WorldDescriptor {
   readonly worldHash: string;
 }
 
+export type WorldSnapshotSource = 'composer' | 'worker';
+
+export interface WorldSnapshot {
+  readonly snapshotVersion: string;
+  readonly generatorVersion: GenerationVersion;
+  readonly seed: SeedValue;
+  readonly biomeId: BiomeId;
+  readonly origin: Vec3;
+  readonly tileSize: number;
+  readonly width: number;
+  readonly height: number;
+  readonly logicalHash: string;
+  readonly visualProfileHash: string;
+  readonly source: WorldSnapshotSource;
+  readonly descriptor: WorldDescriptor;
+}
+
 export interface WorldComposerOptions {
   readonly config: BiomeTerrainConfig;
   readonly seed: SeedValue;

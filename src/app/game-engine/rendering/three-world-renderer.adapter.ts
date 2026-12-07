@@ -18,10 +18,12 @@ import {
   TEXTURE_PRESETS,
   VEGETATION_ROCKS_PRESETS,
   WorldDescriptor,
+  WorldSnapshot,
   buildTerrainChunkMeshes,
   createExtendedProceduralRegistry,
   generateAssetInstanceBatch,
   generateTextureBuffer,
+  worldPositionToGrid,
 } from '../procedural';
 import {
   advanceSpritePlayback,
@@ -210,6 +212,11 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       playerVisual.group.clear();
       playerVisual.group.add(this.playerSpriteAdapter.getObject3D());
     }
+  }
+
+  /** Mounts an immutable, versioned WorldSnapshot directly into the renderer. */
+  mountWorldSnapshot(snapshot: WorldSnapshot): void {
+    this.mountWorldDescriptor(snapshot.descriptor);
   }
 
   /** Applies a typed VisualArtProfile (lighting, tone mapping, fog, sky) at runtime or from Visual Lab. */
@@ -462,9 +469,12 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     }
 
     const worldPoint = vec3(hit.x, 0, hit.z);
+    const gridCoord = this.activeWorldDescriptor
+      ? worldPositionToGrid(worldPoint.x, worldPoint.z, this.activeWorldDescriptor.grid)
+      : worldToGrid(worldPoint);
     return {
       worldPoint,
-      gridCoord: worldToGrid(worldPoint),
+      gridCoord,
       ndc,
     };
   }

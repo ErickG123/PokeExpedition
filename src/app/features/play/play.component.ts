@@ -14,10 +14,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AppPreferencesService } from '../../core/services/app-preferences.service';
 import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-resolver.service';
+import { WorldSessionService } from '../../core/services/world-session.service';
 import { ProceduralAudioAdapter } from '../../game-engine/audio';
-import { createEntityId, createSeedValue, vec3 } from '../../game-engine/domain';
+import { createEntityId, vec3 } from '../../game-engine/domain';
 import { resolveMovementVector, shouldIgnoreGameKeyEvent } from '../../game-engine/input';
-import { BIOME_TERRAIN_PRESETS, WorldDescriptor, composeWorld } from '../../game-engine/procedural';
+import { BIOME_TERRAIN_PRESETS, WorldDescriptor } from '../../game-engine/procedural';
 import {
   AnimationFrameLoopAdapter,
   ProceduralVfxPool,
@@ -47,6 +48,7 @@ export class PlayComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly preferences = inject(AppPreferencesService);
+  private readonly worldSession = inject(WorldSessionService);
   protected readonly resolver = inject(PokemonAssetResolverService);
   private readonly canvasSlot = viewChild.required<ElementRef<HTMLElement>>('canvasSlot');
 
@@ -111,8 +113,15 @@ export class PlayComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     const container = this.canvasSlot().nativeElement;
-    const seed = createSeedValue(2026);
-    const composed = composeWorld(BIOME_TERRAIN_PRESETS[0], seed);
+    const qp = this.route.snapshot.queryParamMap;
+    const qpSeed = Number(qp.get('seed'));
+    const rawSeed = Number.isFinite(qpSeed) && qp.get('seed') !== null ? Math.trunc(qpSeed) : 2026;
+    const biomeParam = qp.get('biome') ?? BIOME_TERRAIN_PRESETS[0].id;
+    const isPreview = qp.get('preview') === '1';
+
+    const snapshot = this.worldSession.generateSync(biomeParam, rawSeed, 'default', isPreview);
+    const seed = snapshot.seed;
+    const composed = snapshot.descriptor;
     this.worldDescriptor = composed;
     this.solidBlockedTiles = new Set(
       composed.placements
@@ -136,7 +145,7 @@ export class PlayComponent implements AfterViewInit {
       return;
     }
 
-    renderer.mountWorldDescriptor(composed);
+    renderer.mountWorldSnapshot(snapshot);
 
     const loop = new AnimationFrameLoopAdapter();
     this.loop = loop;

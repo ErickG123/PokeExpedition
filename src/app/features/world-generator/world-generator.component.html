@@ -37,6 +37,22 @@
         <button type="button" class="btn-secondary" (click)="exportJson()">
           {{ 'worldGen.exportJsonBtn' | transloco }}
         </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          data-testid="wgen-preview-3d"
+          (click)="openVisualPreview()"
+        >
+          Preview 3D
+        </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          data-testid="wgen-test-play"
+          (click)="openPlayTest()"
+        >
+          Testar no Play
+        </button>
       </div>
 
       <div class="row-btns">

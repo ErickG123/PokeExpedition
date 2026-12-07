@@ -9,10 +9,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { QualityPreset } from '../../core/models/app-settings.model';
+import { WorldSessionService } from '../../core/services/world-session.service';
 import { createEntityId, createSeedValue, vec3 } from '../../game-engine/domain';
-import { BIOME_TERRAIN_PRESETS, CoreBiomeKind, composeWorld } from '../../game-engine/procedural';
+import { BIOME_TERRAIN_PRESETS, CoreBiomeKind } from '../../game-engine/procedural';
 import {
   AnimationFrameLoopAdapter,
   RenderMetrics,
@@ -31,8 +33,11 @@ import { BreadcrumbItem } from '../../shared/models/ui.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VisualLabComponent implements AfterViewInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  private readonly worldSession = inject(WorldSessionService);
   private readonly canvasHost = viewChild.required<ElementRef<HTMLElement>>('visualCanvasHost');
+  private activeSeed = 2026;
 
   private renderer: ThreeWorldRendererAdapter | null = null;
   private engine: SimulationEngine | null = null;
@@ -64,7 +69,17 @@ export class VisualLabComponent implements AfterViewInit, OnDestroy {
   });
 
   ngAfterViewInit(): void {
-    const seed = createSeedValue(2026);
+    const qp = this.route.snapshot.queryParamMap;
+    const qpSeed = Number(qp.get('seed'));
+    if (Number.isFinite(qpSeed) && qp.get('seed') !== null) {
+      this.activeSeed = Math.trunc(qpSeed);
+    }
+    const qpBiome = qp.get('biome') as CoreBiomeKind | null;
+    if (qpBiome && this.biomes.some((b) => b.kind === qpBiome)) {
+      this.selectedBiome.set(qpBiome);
+    }
+
+    const seed = createSeedValue(this.activeSeed);
     const engine = new SimulationEngine({ seed });
     const renderer = new ThreeWorldRendererAdapter(this.canvasHost().nativeElement, {
       qualityPreset: this.selectedQuality(),
@@ -148,9 +163,9 @@ export class VisualLabComponent implements AfterViewInit, OnDestroy {
 
   private loadBiomeScene(kind: CoreBiomeKind): void {
     if (!this.renderer || !this.engine) return;
-    const cfg = this.biomes.find((b) => b.kind === kind) ?? this.biomes[0];
-    const world = composeWorld(cfg, createSeedValue(2026));
-    this.renderer.mountWorldDescriptor(world);
+    const snapshot = this.worldSession.generateSync(kind, this.activeSeed, 'default', true);
+    const world = snapshot.descriptor;
+    this.renderer.mountWorldSnapshot(snapshot);
     this.applyCurrentProfile();
 
     const spawn = world.pois[0]?.position ?? vec3(0, 0, 0);
