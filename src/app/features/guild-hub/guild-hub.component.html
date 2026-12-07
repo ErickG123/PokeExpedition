@@ -162,7 +162,61 @@
     </aside>
 
     <div class="gh-stage">
-      <canvas #hubCanvas data-testid="gh-hub-canvas"></canvas>
+      <div #hubStageHost class="gh-stage-host" data-testid="gh-hub-canvas"></div>
+
+      <div class="gh-npc-bar">
+        @if (nearbyNpc(); as near) {
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-testid="gh-npc-interact-btn"
+            (click)="openNpcDialog(near)"
+          >
+            [E] {{ near.name }} — {{ isPortuguese() ? near.titlePt : near.titleEn }}
+          </button>
+        }
+        @for (npc of npcs; track npc.id) {
+          <button
+            type="button"
+            class="btn"
+            [attr.data-testid]="'gh-npc-' + npc.id"
+            (click)="openNpcDialog(npc)"
+          >
+            {{ npc.name }} ({{ isPortuguese() ? npc.titlePt : npc.titleEn }})
+          </button>
+        }
+      </div>
     </div>
   </div>
+
+  <app-modal-dialog
+    [open]="activeDialogNpc() !== null"
+    [title]="
+      activeDialogNpc()
+        ? activeDialogNpc()!.name +
+          ' — ' +
+          (isPortuguese() ? activeDialogNpc()!.titlePt : activeDialogNpc()!.titleEn)
+        : ''
+    "
+    (closed)="closeNpcDialog()"
+  >
+    @if (activeDialogNpc(); as dlg) {
+      <div class="gh-dialog-body">
+        <p>{{ isPortuguese() ? dlg.dialogPt : dlg.dialogEn }}</p>
+        <div class="pill-row">
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-testid="gh-npc-action-btn"
+            (click)="executeNpcAction(dlg)"
+          >
+            {{ isPortuguese() ? dlg.actionLabelPt : dlg.actionLabelEn }}
+          </button>
+          <button type="button" class="btn" (click)="closeNpcDialog()">
+            {{ isPortuguese() ? 'Fechar' : 'Close' }}
+          </button>
+        </div>
+      </div>
+    }
+  </app-modal-dialog>
 </section>

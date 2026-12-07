@@ -2,49 +2,75 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  HostListener,
   computed,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { AppPreferencesService } from '../../core/services/app-preferences.service';
+import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-resolver.service';
+import { WorldSessionService } from '../../core/services/world-session.service';
 import {
   ExpeditionBiomeKind,
+  GUILD_NPCS,
   GuildBaseState,
+  GuildNpcDefinition,
   IdleDurationPreset,
   IdleSystemState,
   cancelIdleExpedition,
   claimIdleExpedition,
   completeExpeditionSession,
+  createEntityId,
   createGuildHubStations,
   createInitialGuildState,
   createInitialIdleState,
   evaluateIdleProgress,
+  findNearestInteractableNpc,
   startExpeditionSession,
   startIdleExpedition,
+  vec3,
 } from '../../game-engine/domain';
+import { InputController, shouldIgnoreGameKeyEvent } from '../../game-engine/input';
+import { AnimationFrameLoopAdapter, ThreeWorldRendererAdapter } from '../../game-engine/rendering';
+import { SimulationEngine } from '../../game-engine/simulation';
 import { BreadcrumbsComponent } from '../../shared/components/breadcrumbs/breadcrumbs.component';
+import { ModalDialogComponent } from '../../shared/components/modal/modal-dialog.component';
 import { BreadcrumbItem } from '../../shared/models/ui.model';
 import { ToastService } from '../../shared/services/toast.service';
 
 @Component({
   selector: 'app-guild-hub',
-  imports: [TranslocoPipe, BreadcrumbsComponent],
+  imports: [TranslocoPipe, BreadcrumbsComponent, ModalDialogComponent],
   templateUrl: './guild-hub.component.html',
   styleUrl: './guild-hub.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GuildHubComponent implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
+  private readonly preferences = inject(AppPreferencesService);
+  private readonly resolver = inject(PokemonAssetResolverService);
+  private readonly worldSession = inject(WorldSessionService);
   private readonly toast = inject(ToastService);
-  private readonly hubCanvas = viewChild<ElementRef<HTMLCanvasElement>>('hubCanvas');
+  private readonly hubStageHost = viewChild<ElementRef<HTMLElement>>('hubStageHost');
+
+  private engine: SimulationEngine | null = null;
+  private renderer: ThreeWorldRendererAdapter | null = null;
+  private loop: AnimationFrameLoopAdapter | null = null;
+  private readonly inputController = new InputController();
 
   readonly breadcrumbs = computed<readonly BreadcrumbItem[]>(() => [
     { label: this.transloco.translate('nav.menu'), route: '/menu' },
     { label: this.transloco.translate('guild.heading') },
   ]);
 
+  readonly npcs = GUILD_NPCS;
   readonly stations = createGuildHubStations();
   readonly biomeOptions: readonly ExpeditionBiomeKind[] = ['forest', 'cave', 'coast'];
   readonly selectedBiome = signal<ExpeditionBiomeKind>('forest');
@@ -56,8 +82,165 @@ export class GuildHubComponent implements AfterViewInit {
   readonly partyHpPercent = signal<number>(72);
   readonly confirmAbandon = signal<boolean>(false);
 
+  readonly nearbyNpc = signal<GuildNpcDefinition | null>(null);
+  readonly activeDialogNpc = signal<GuildNpcDefinition | null>(null);
+
+  constructor() {
+    void this.resolver.ensureLoaded();
+    this.destroyRef.onDestroy(() => {
+      this.loop?.dispose();
+      this.loop = null;
+      this.renderer?.dispose();
+      this.renderer = null;
+      this.engine = null;
+    });
+  }
+
   ngAfterViewInit(): void {
-    this.drawHubMap();
+    const host = this.hubStageHost()?.nativeElement;
+    if (!host) return;
+
+    const snapshot = this.worldSession.generateSync('forest', 1024, 'guild-plaza', true);
+    const engine = new SimulationEngine({ seed: snapshot.seed });
+    const renderer = new ThreeWorldRendererAdapter(host, {
+      qualityPreset: this.preferences.qualityPreset(),
+      debugHelpers: false,
+    });
+    this.engine = engine;
+    this.renderer = renderer;
+
+    if (renderer.isWebGLSupported()) {
+      renderer.mountWorldSnapshot(snapshot);
+    }
+
+    // Spawn player in Guild Plaza center
+    engine.enqueueCommand({
+      type: 'spawn-test-entity',
+      entityId: createEntityId('player-1'),
+      tag: 'player',
+      position: vec3(0, 0, 0),
+      collider: { shape: { kind: 'circle', radius: 0.45 }, solid: true },
+    });
+
+    // Spawn Guild NPCs around the plaza
+    for (const npc of this.npcs) {
+      engine.enqueueCommand({
+        type: 'spawn-test-entity',
+        entityId: createEntityId(npc.id),
+        tag: 'creature',
+        position: vec3(npc.worldX, 0, npc.worldZ),
+        collider: { shape: { kind: 'circle', radius: 0.42 }, solid: true },
+      });
+    }
+
+    // Attach real starter sprite if catalog is loaded
+    const starter = this.resolver.resolvePokemon(4, false);
+    if (starter?.activeForm) {
+      renderer.setPlayerSpriteForm(starter.activeForm, 4);
+    }
+
+    const loop = new AnimationFrameLoopAdapter();
+    this.loop = loop;
+    loop.start((dt) => {
+      const res = engine.step(dt);
+      if (renderer.isWebGLSupported()) {
+        renderer.render(res.snapshot);
+      }
+      const player = res.snapshot.entities.find((e) => e.id === 'player-1');
+      if (player) {
+        const nearest = findNearestInteractableNpc(
+          player.transform.position.x,
+          player.transform.position.z,
+          this.npcs,
+        );
+        this.nearbyNpc.set(nearest?.npc ?? null);
+      }
+    });
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    if (this.activeDialogNpc() !== null) {
+      return;
+    }
+    const targetTag = (event.target as HTMLElement | null)?.tagName;
+    if (shouldIgnoreGameKeyEvent(targetTag, false)) {
+      return;
+    }
+    const key = event.key.toLowerCase();
+    if (key === 'e') {
+      const candidate = this.nearbyNpc();
+      if (candidate) {
+        this.openNpcDialog(candidate);
+      }
+      return;
+    }
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+      this.inputController.setKeyDown(key);
+      this.applyMovement();
+    }
+  }
+
+  @HostListener('window:keyup', ['$event'])
+  onKeyUp(event: KeyboardEvent): void {
+    const key = event.key.toLowerCase();
+    if (this.inputController.setKeyUp(key)) {
+      this.applyMovement();
+    }
+  }
+
+  @HostListener('window:blur')
+  onBlur(): void {
+    this.inputController.clearAll();
+    this.engine?.enqueueCommand({ type: 'stop', entityId: createEntityId('player-1') });
+  }
+
+  openNpcDialog(npc: GuildNpcDefinition): void {
+    this.inputController.clearAll();
+    this.engine?.enqueueCommand({ type: 'stop', entityId: createEntityId('player-1') });
+    this.activeDialogNpc.set(npc);
+  }
+
+  closeNpcDialog(): void {
+    this.activeDialogNpc.set(null);
+  }
+
+  executeNpcAction(npc: GuildNpcDefinition): void {
+    switch (npc.actionId) {
+      case 'heal':
+        this.healParty();
+        break;
+      case 'expedition':
+        if (this.guildState().activeSession === null) {
+          this.startExpedition();
+        }
+        break;
+      case 'collection':
+        this.closeNpcDialog();
+        void this.router.navigate(['/collection']);
+        return;
+      case 'controls':
+        break;
+    }
+    this.closeNpcDialog();
+  }
+
+  isPortuguese(): boolean {
+    return this.preferences.language() === 'pt-BR';
+  }
+
+  private applyMovement(): void {
+    if (!this.engine) return;
+    const dir = this.inputController.getMovementVector();
+    if (dir.x === 0 && dir.z === 0) {
+      this.engine.enqueueCommand({ type: 'stop', entityId: createEntityId('player-1') });
+      return;
+    }
+    this.engine.enqueueCommand({
+      type: 'move',
+      entityId: createEntityId('player-1'),
+      velocity: vec3(dir.x * 3.2, 0, dir.z * 3.2),
+    });
   }
 
   onSeedChange(event: Event): void {
@@ -80,13 +263,11 @@ export class GuildHubComponent implements AfterViewInit {
     const next = startExpeditionSession(this.guildState(), this.selectedBiome(), this.seedInput());
     this.guildState.set(next);
     this.confirmAbandon.set(false);
-    this.drawHubMap();
   }
 
   finishExpedition(outcome: 'victory' | 'defeat' | 'abandoned'): void {
     this.guildState.update((g) => completeExpeditionSession(g, outcome));
     this.confirmAbandon.set(false);
-    this.drawHubMap();
   }
 
   startIdle(): void {
@@ -122,38 +303,5 @@ export class GuildHubComponent implements AfterViewInit {
 
   cancelIdle(): void {
     this.idleState.update((st) => cancelIdleExpedition(st));
-  }
-
-  private drawHubMap(): void {
-    const canvas = this.hubCanvas()?.nativeElement;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    canvas.width = 440;
-    canvas.height = 240;
-    ctx.fillStyle = '#1b2a20';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Draw cobblestone hub plaza
-    ctx.fillStyle = '#2d3b31';
-    ctx.fillRect(50, 30, 340, 180);
-
-    for (const st of this.stations) {
-      const x = 220 + st.position.x * 20;
-      const y = 120 + st.position.z * 14;
-      ctx.fillStyle =
-        st.kind === 'expedition-portal'
-          ? '#4ea8de'
-          : st.kind === 'healing-center'
-            ? '#5cb874'
-            : st.kind === 'chest'
-              ? '#e9c46a'
-              : '#a98467';
-      ctx.fillRect(x - 14, y - 14, 28, 28);
-      ctx.fillStyle = '#eef5ef';
-      ctx.font = '10px sans-serif';
-      ctx.fillText(st.label, x - 28, y + 24);
-    }
   }
 }
