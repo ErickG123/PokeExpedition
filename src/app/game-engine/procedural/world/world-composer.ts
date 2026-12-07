@@ -9,6 +9,7 @@ import { BiomeTerrainConfig, WorldGrid, WorldTileCell } from '../biomes/biome-te
 import { generateWorldGrid } from '../biomes/terrain-generator';
 import { WeightedOption } from '../models/procedural-runtime.model';
 import { generateJitteredGridPoints, pickWeighted } from '../noise/sampling';
+import { fbm2D } from '../noise/value-noise-2d';
 import { computeReachableSet, findPathAStar } from './pathfinding';
 import { SpatialHash2D } from './spatial-hash';
 import {
@@ -226,7 +227,23 @@ export function composeWorld(config: BiomeTerrainConfig, seed: SeedValue): World
     }
   }
 
-  // 3. SpatialHash2D scattering of biome flora & minerals
+  // Reserve POI clearing footprints so solid props never crowd spawn, clearing, chest, or exit
+  for (const poi of pois) {
+    const rCeil = Math.ceil(poi.radius);
+    for (let dz = -rCeil; dz <= rCeil; dz++) {
+      for (let dx = -rCeil; dx <= rCeil; dx++) {
+        if (dx * dx + dz * dz <= poi.radius * poi.radius) {
+          const rx = poi.tileX + dx;
+          const rz = poi.tileZ + dz;
+          if (rx >= 0 && rz >= 0 && rx < w && rz < h) {
+            reservedTiles.add(rz * w + rx);
+          }
+        }
+      }
+    }
+  }
+
+  // 3. SpatialHash2D scattering of biome flora & minerals with macro density clustering
   const spatialHash = new SpatialHash2D(4);
   const placements: WorldObjectPlacement[] = [];
   const solidBlocked = new Set<number>();
@@ -267,22 +284,26 @@ export function composeWorld(config: BiomeTerrainConfig, seed: SeedValue): World
         ]
       : config.kind === 'coast'
         ? [
-            { value: { id: 'rock', cat: 'mineral' as const, r: 0.65, solid: true }, weight: 35 },
-            { value: { id: 'bush', cat: 'flora' as const, r: 0.6, solid: true }, weight: 35 },
+            { value: { id: 'rock', cat: 'mineral' as const, r: 0.65, solid: true }, weight: 28 },
+            { value: { id: 'bush', cat: 'flora' as const, r: 0.6, solid: true }, weight: 28 },
+            { value: { id: 'tree-round', cat: 'flora' as const, r: 0.9, solid: true }, weight: 14 },
             {
               value: { id: 'grass-tuft', cat: 'flora' as const, r: 0.3, solid: false },
-              weight: 30,
+              weight: 20,
             },
+            { value: { id: 'flower', cat: 'flora' as const, r: 0.25, solid: false }, weight: 10 },
           ]
         : [
-            { value: { id: 'tree-pine', cat: 'flora' as const, r: 0.85, solid: true }, weight: 35 },
-            { value: { id: 'tree-round', cat: 'flora' as const, r: 0.9, solid: true }, weight: 25 },
-            { value: { id: 'bush', cat: 'flora' as const, r: 0.55, solid: true }, weight: 20 },
+            { value: { id: 'tree-pine', cat: 'flora' as const, r: 0.85, solid: true }, weight: 28 },
+            { value: { id: 'tree-round', cat: 'flora' as const, r: 0.9, solid: true }, weight: 22 },
+            { value: { id: 'bush', cat: 'flora' as const, r: 0.55, solid: true }, weight: 18 },
             { value: { id: 'rock', cat: 'mineral' as const, r: 0.65, solid: true }, weight: 10 },
             {
               value: { id: 'grass-tuft', cat: 'flora' as const, r: 0.3, solid: false },
               weight: 10,
             },
+            { value: { id: 'fern', cat: 'flora' as const, r: 0.35, solid: false }, weight: 6 },
+            { value: { id: 'flower', cat: 'flora' as const, r: 0.25, solid: false }, weight: 6 },
           ];
 
   const cellSpacing = Math.max(2.2, 4.8 - config.vegetationDensity * 2.5);
@@ -301,6 +322,12 @@ export function composeWorld(config: BiomeTerrainConfig, seed: SeedValue): World
     const tile = mutableTiles[idx];
 
     if (!tile || !tile.walkable || tile.water || reservedTiles.has(idx)) {
+      continue;
+    }
+
+    // Macro density clustering: creates natural groves & open clearings instead of uniform scattering
+    const groveMask = fbm2D(seed, tx * 0.09, tz * 0.09, { octaves: 2 });
+    if (groveMask < 0.34 && scatterRng.nextFloat() < 0.72) {
       continue;
     }
 
