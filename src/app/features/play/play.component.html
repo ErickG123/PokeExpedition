@@ -14,6 +14,59 @@
     }
   </div>
 
+  @if (!starterConfirmed()) {
+    <section class="starter-overlay" aria-labelledby="starter-heading">
+      <div class="starter-modal">
+        <h2 id="starter-heading">{{ 'starter.chooseHeading' | transloco }}</h2>
+        <p class="starter-desc">{{ 'starter.chooseDesc' | transloco }}</p>
+
+        @if (resolver.loadStatus() === 'loading') {
+          <app-state-panel state="loading" [title]="'status.loading' | transloco" description="" />
+        } @else if (resolver.loadStatus() === 'error') {
+          <app-state-panel
+            state="error"
+            [title]="'status.errorPrefix' | transloco"
+            [description]="resolver.errorMessage() ?? ''"
+          />
+        } @else {
+          <div class="starter-grid">
+            @for (sp of resolver.starterSpecies(); track sp.dexId) {
+              <button
+                type="button"
+                class="starter-card"
+                [class.is-selected]="selectedStarterDexId() === sp.dexId"
+                [attr.aria-pressed]="selectedStarterDexId() === sp.dexId"
+                (click)="selectStarter(sp.dexId)"
+              >
+                @if (getStarterPortrait(sp.dexId); as portrait) {
+                  <img [src]="portrait" [alt]="sp.name" class="starter-portrait" />
+                }
+                <strong>{{ sp.name }}</strong>
+                <span class="starter-types">{{ sp.types.join(' / ') }}</span>
+                <span class="starter-stats">
+                  HP {{ sp.baseStats.hp }} · ATK {{ sp.baseStats.attack }} · SPD
+                  {{ sp.baseStats.speed }}
+                </span>
+              </button>
+            }
+          </div>
+
+          @if (assetDiagnostic()) {
+            <app-state-panel
+              state="error"
+              [title]="'status.errorPrefix' | transloco"
+              [description]="assetDiagnostic()!"
+            />
+          }
+
+          <button type="button" class="starter-confirm-btn" (click)="confirmStarter()">
+            {{ 'starter.startExpeditionBtn' | transloco }}
+          </button>
+        }
+      </div>
+    </section>
+  }
+
   <header class="hud-top-bar">
     <div class="hud-group">
       <div class="hud-chip">

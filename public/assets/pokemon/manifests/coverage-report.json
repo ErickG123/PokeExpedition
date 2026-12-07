@@ -1,0 +1,307 @@
+{
+  "generatedAt": "2026-12-07T14:25:50.521Z",
+  "requested": 30,
+  "imported": 30,
+  "species": [
+    {
+      "dexId": 1,
+      "pmdId": "0001",
+      "slug": "bulbasaur",
+      "animationsCount": 12,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": [],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 2,
+      "pmdId": "0002",
+      "slug": "ivysaur",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 3,
+      "pmdId": "0003",
+      "slug": "venusaur",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 4,
+      "pmdId": "0004",
+      "slug": "charmander",
+      "animationsCount": 12,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": [],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 5,
+      "pmdId": "0005",
+      "slug": "charmeleon",
+      "animationsCount": 12,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": [],
+      "creditsCount": 3
+    },
+    {
+      "dexId": 6,
+      "pmdId": "0006",
+      "slug": "charizard",
+      "animationsCount": 10,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": [],
+      "creditsCount": 2
+    },
+    {
+      "dexId": 7,
+      "pmdId": "0007",
+      "slug": "squirtle",
+      "animationsCount": 12,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": [],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 8,
+      "pmdId": "0008",
+      "slug": "wartortle",
+      "animationsCount": 8,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 9,
+      "pmdId": "0009",
+      "slug": "blastoise",
+      "animationsCount": 8,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 10,
+      "pmdId": "0010",
+      "slug": "caterpie",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 11,
+      "pmdId": "0011",
+      "slug": "metapod",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 12,
+      "pmdId": "0012",
+      "slug": "butterfree",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 13,
+      "pmdId": "0013",
+      "slug": "weedle",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 14,
+      "pmdId": "0014",
+      "slug": "kakuna",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 15,
+      "pmdId": "0015",
+      "slug": "beedrill",
+      "animationsCount": 8,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 16,
+      "pmdId": "0016",
+      "slug": "pidgey",
+      "animationsCount": 12,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": [],
+      "creditsCount": 2
+    },
+    {
+      "dexId": 17,
+      "pmdId": "0017",
+      "slug": "pidgeotto",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 18,
+      "pmdId": "0018",
+      "slug": "pidgeot",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 19,
+      "pmdId": "0019",
+      "slug": "rattata",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 20,
+      "pmdId": "0020",
+      "slug": "raticate",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 25,
+      "pmdId": "0025",
+      "slug": "pikachu",
+      "animationsCount": 11,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": [],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 26,
+      "pmdId": "0026",
+      "slug": "raichu",
+      "animationsCount": 11,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": [],
+      "creditsCount": 3
+    },
+    {
+      "dexId": 41,
+      "pmdId": "0041",
+      "slug": "zubat",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 42,
+      "pmdId": "0042",
+      "slug": "golbat",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 43,
+      "pmdId": "0043",
+      "slug": "oddish",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 44,
+      "pmdId": "0044",
+      "slug": "gloom",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 45,
+      "pmdId": "0045",
+      "slug": "vileplume",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 74,
+      "pmdId": "0074",
+      "slug": "geodude",
+      "animationsCount": 8,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 1
+    },
+    {
+      "dexId": 75,
+      "pmdId": "0075",
+      "slug": "graveler",
+      "animationsCount": 8,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 2
+    },
+    {
+      "dexId": 76,
+      "pmdId": "0076",
+      "slug": "golem",
+      "animationsCount": 9,
+      "hasShiny": true,
+      "hasPortrait": true,
+      "missingLogicalAnimations": ["faint"],
+      "creditsCount": 2
+    }
+  ]
+}

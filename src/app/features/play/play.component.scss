@@ -19,6 +19,88 @@
   place-items: center;
 }
 
+.starter-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(10, 14, 11, 0.78);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+.starter-modal {
+  width: min(100%, 42rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-wood);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-4);
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-xl);
+  }
+}
+
+.starter-desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.starter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: var(--space-3);
+}
+
+.starter-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-bg);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+
+  &.is-selected {
+    border-color: var(--accent-primary);
+    background: var(--surface-wood);
+  }
+}
+
+.starter-portrait {
+  width: 3.5rem;
+  height: 3.5rem;
+  image-rendering: pixelated;
+  border-radius: var(--radius-sm);
+}
+
+.starter-types,
+.starter-stats {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.starter-confirm-btn {
+  justify-self: end;
+  padding: var(--space-2) var(--space-5);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .hud-top-bar,
 .hud-bottom-bar {
   position: absolute;

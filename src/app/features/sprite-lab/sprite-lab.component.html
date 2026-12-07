@@ -1,0 +1,172 @@
+<section class="sprite-lab-page" aria-labelledby="slab-heading">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="slab-header">
+    <h2 id="slab-heading">{{ 'spriteLab.heading' | transloco }}</h2>
+    <p>{{ 'spriteLab.description' | transloco }}</p>
+  </header>
+
+  @if (resolver.loadStatus() === 'loading') {
+    <app-state-panel state="loading" [title]="'status.loading' | transloco" description="" />
+  } @else if (resolver.loadStatus() === 'error') {
+    <app-state-panel
+      state="error"
+      [title]="'status.errorPrefix' | transloco"
+      [description]="resolver.errorMessage() ?? ''"
+    />
+  } @else {
+    <div class="slab-workspace">
+      <div class="controls-card">
+        <div class="field">
+          <label for="slab-species">{{ 'spriteLab.speciesLabel' | transloco }}</label>
+          <select id="slab-species" [value]="selectedDexId()" (change)="onSpeciesChange($event)">
+            @for (sp of resolver.speciesList(); track sp.dexId) {
+              <option [value]="sp.dexId">#{{ sp.pmdId }} — {{ sp.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="row-btns">
+          <button
+            type="button"
+            class="btn-secondary"
+            [class.is-active]="!preferShiny()"
+            (click)="setShiny(false)"
+          >
+            {{ 'spriteLab.formDefault' | transloco }}
+          </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="!resolvedBundle()?.spriteSpecies?.shinyForm"
+            [class.is-active]="preferShiny()"
+            (click)="setShiny(true)"
+          >
+            {{ 'spriteLab.formShiny' | transloco }}
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="slab-anim">{{ 'spriteLab.animationLabel' | transloco }}</label>
+          <select id="slab-anim" [value]="activeAnim()?.name" (change)="onAnimChange($event)">
+            @for (anim of availableAnimations(); track anim.name) {
+              <option [value]="anim.name">
+                {{ anim.name }} ({{ anim.frameWidth }}×{{ anim.frameHeight }})
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="slab-dir">{{ 'spriteLab.directionLabel' | transloco }}</label>
+          <select id="slab-dir" [value]="direction()" (change)="onDirectionChange($event)">
+            @for (d of directionIndices(); track d) {
+              <option [value]="d">Dir {{ d }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="row-btns">
+          <button type="button" class="btn-primary" (click)="togglePlay()">
+            {{ (playing() ? 'spriteLab.pauseBtn' : 'spriteLab.playBtn') | transloco }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="stepFrame()">
+            {{ 'spriteLab.stepBtn' | transloco }}
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="slab-speed">{{ 'spriteLab.speedLabel' | transloco }}</label>
+          <select id="slab-speed" [value]="speedMultiplier()" (change)="onSpeedChange($event)">
+            <option [value]="0.5">0.5x</option>
+            <option [value]="1">1x</option>
+            <option [value]="2">2x</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="slab-zoom">{{ 'spriteLab.zoomLabel' | transloco }}: {{ zoom() }}x</label>
+          <input
+            id="slab-zoom"
+            type="range"
+            min="1"
+            max="5"
+            step="1"
+            [value]="zoom()"
+            (input)="onZoomChange($event)"
+          />
+        </div>
+
+        <div class="row-btns">
+          <button
+            type="button"
+            class="btn-secondary"
+            [attr.aria-pressed]="showGrid()"
+            (click)="showGrid.set(!showGrid())"
+          >
+            {{ 'spriteLab.gridToggle' | transloco }}
+          </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            [attr.aria-pressed]="showBbox()"
+            (click)="showBbox.set(!showBbox())"
+          >
+            {{ 'spriteLab.bboxToggle' | transloco }}
+          </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            [attr.aria-pressed]="showPivot()"
+            (click)="showPivot.set(!showPivot())"
+          >
+            {{ 'spriteLab.pivotToggle' | transloco }}
+          </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            [attr.aria-pressed]="showOffsets()"
+            (click)="showOffsets.set(!showOffsets())"
+          >
+            {{ 'spriteLab.offsetsToggle' | transloco }}
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-card">
+        @if (resolvedBundle()?.activeForm?.portraitPath; as portrait) {
+          <div class="portrait-row">
+            <img [src]="portrait" [alt]="resolvedBundle()?.species?.name" class="portrait-img" />
+            <div>
+              <strong>{{ resolvedBundle()?.species?.name }}</strong>
+              <p class="meta-line">
+                {{ 'spriteLab.frameReadout' | transloco }}: {{ frameIndex() + 1 }} /
+                {{ activeAnim()?.durations?.length ?? 0 }} · {{ activeAnim()?.frameWidth }}×{{
+                  activeAnim()?.frameHeight
+                }}
+              </p>
+            </div>
+          </div>
+        }
+
+        <canvas #spriteCanvas class="sprite-stage" data-testid="sprite-lab-canvas"></canvas>
+
+        @if (resolvedBundle()?.activeForm; as form) {
+          <div class="diag-block">
+            <h3>{{ 'spriteLab.creditsTitle' | transloco }}</h3>
+            <ul class="meta-list">
+              @for (c of form.credits; track c.name + c.role) {
+                <li>{{ c.name }} ({{ c.role }}) — {{ c.contact }}</li>
+              }
+            </ul>
+
+            @if (form.missingLogicalAnimations.length > 0) {
+              <h3>{{ 'spriteLab.missingAnimsTitle' | transloco }}</h3>
+              <p class="meta-line">{{ form.missingLogicalAnimations.join(', ') }}</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

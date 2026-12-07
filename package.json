@@ -18,6 +18,12 @@
     "architecture:report": "node tools/architecture/cli.mjs --report",
     "architecture:test": "node --test tools/architecture/tests/architecture-validator.test.mjs",
     "procedural:validate": "node tools/validate-manifests.mjs",
+    "pokemon:import": "node tools/pokemon/import-pokeapi.mjs",
+    "pokemon:sprites:import": "node tools/pokemon/import-sprites.mjs",
+    "pokemon:assets:validate": "node tools/pokemon/validate-assets.mjs",
+    "pokemon:assets:update": "node tools/pokemon/import-pokeapi.mjs --refresh && node tools/pokemon/import-sprites.mjs --refresh",
+    "pokemon:assets:report": "node tools/pokemon/report-assets.mjs",
+    "pokemon:bootstrap": "npm run pokemon:import && npm run pokemon:sprites:import && npm run pokemon:assets:validate && npm run pokemon:assets:report",
     "validate": "npm run format:check && npm run lint && npm run typecheck && npm run architecture:check && npm test && npm run build",
     "prepare": "husky"
   },

@@ -6,5 +6,7 @@ export * from './models/events.model';
 export * from './models/commands.model';
 export * from './models/world.model';
 export * from './models/ports.model';
+export * from './models/pokemon-catalog.model';
+export * from './models/pokemon-sprite.model';
 export * from './prng/mulberry32';
 export * from './serialization/snapshot-hash';

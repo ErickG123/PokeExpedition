@@ -1,0 +1,1010 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "pokeapi-v2",
+  "generatedAt": "2026-12-07T14:24:48.787Z",
+  "starters": [1, 4, 7],
+  "species": [
+    {
+      "dexId": 1,
+      "pmdId": "0001",
+      "slug": "bulbasaur",
+      "name": "Bulbasaur",
+      "localizedNames": {
+        "en": "Bulbasaur",
+        "pt-BR": "Bulbasaur"
+      },
+      "types": ["grass", "poison"],
+      "abilities": ["overgrow", "chlorophyll"],
+      "selectedMoves": ["vine-whip", "tackle", "take-down", "double-edge", "growl", "leech-seed"],
+      "baseStats": {
+        "hp": 45,
+        "attack": 49,
+        "defense": 49,
+        "specialAttack": 65,
+        "specialDefense": 65,
+        "speed": 45
+      },
+      "heightDecimeters": 7,
+      "weightHectograms": 69,
+      "genus": "Seed Pokémon",
+      "forms": [
+        {
+          "formId": "bulbasaur",
+          "name": "bulbasaur",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 1
+    },
+    {
+      "dexId": 2,
+      "pmdId": "0002",
+      "slug": "ivysaur",
+      "name": "Ivysaur",
+      "localizedNames": {
+        "en": "Ivysaur",
+        "pt-BR": "Ivysaur"
+      },
+      "types": ["grass", "poison"],
+      "abilities": ["overgrow", "chlorophyll"],
+      "selectedMoves": ["vine-whip", "tackle", "take-down", "double-edge", "growl", "leech-seed"],
+      "baseStats": {
+        "hp": 60,
+        "attack": 62,
+        "defense": 63,
+        "specialAttack": 80,
+        "specialDefense": 80,
+        "speed": 60
+      },
+      "heightDecimeters": 10,
+      "weightHectograms": 130,
+      "genus": "Seed Pokémon",
+      "forms": [
+        {
+          "formId": "ivysaur",
+          "name": "ivysaur",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 1
+    },
+    {
+      "dexId": 3,
+      "pmdId": "0003",
+      "slug": "venusaur",
+      "name": "Venusaur",
+      "localizedNames": {
+        "en": "Venusaur",
+        "pt-BR": "Venusaur"
+      },
+      "types": ["grass", "poison"],
+      "abilities": ["overgrow", "chlorophyll"],
+      "selectedMoves": ["vine-whip", "tackle", "take-down", "double-edge", "growl", "leech-seed"],
+      "baseStats": {
+        "hp": 80,
+        "attack": 82,
+        "defense": 83,
+        "specialAttack": 100,
+        "specialDefense": 100,
+        "speed": 80
+      },
+      "heightDecimeters": 20,
+      "weightHectograms": 1000,
+      "genus": "Seed Pokémon",
+      "forms": [
+        {
+          "formId": "venusaur",
+          "name": "venusaur",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 1
+    },
+    {
+      "dexId": 4,
+      "pmdId": "0004",
+      "slug": "charmander",
+      "name": "Charmander",
+      "localizedNames": {
+        "en": "Charmander",
+        "pt-BR": "Charmander"
+      },
+      "types": ["fire"],
+      "abilities": ["blaze", "solar-power"],
+      "selectedMoves": ["scratch", "tackle", "leer", "growl", "ember", "flamethrower"],
+      "baseStats": {
+        "hp": 39,
+        "attack": 52,
+        "defense": 43,
+        "specialAttack": 60,
+        "specialDefense": 50,
+        "speed": 65
+      },
+      "heightDecimeters": 6,
+      "weightHectograms": 85,
+      "genus": "Lizard Pokémon",
+      "forms": [
+        {
+          "formId": "charmander",
+          "name": "charmander",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 2
+    },
+    {
+      "dexId": 5,
+      "pmdId": "0005",
+      "slug": "charmeleon",
+      "name": "Charmeleon",
+      "localizedNames": {
+        "en": "Charmeleon",
+        "pt-BR": "Charmeleon"
+      },
+      "types": ["fire"],
+      "abilities": ["blaze", "solar-power"],
+      "selectedMoves": ["scratch", "tackle", "leer", "growl", "ember", "flamethrower"],
+      "baseStats": {
+        "hp": 58,
+        "attack": 64,
+        "defense": 58,
+        "specialAttack": 80,
+        "specialDefense": 65,
+        "speed": 80
+      },
+      "heightDecimeters": 11,
+      "weightHectograms": 190,
+      "genus": "Flame Pokémon",
+      "forms": [
+        {
+          "formId": "charmeleon",
+          "name": "charmeleon",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 2
+    },
+    {
+      "dexId": 6,
+      "pmdId": "0006",
+      "slug": "charizard",
+      "name": "Charizard",
+      "localizedNames": {
+        "en": "Charizard",
+        "pt-BR": "Charizard"
+      },
+      "types": ["fire", "flying"],
+      "abilities": ["blaze", "solar-power"],
+      "selectedMoves": ["scratch", "wing-attack", "tackle", "leer", "growl", "ember"],
+      "baseStats": {
+        "hp": 78,
+        "attack": 84,
+        "defense": 78,
+        "specialAttack": 109,
+        "specialDefense": 85,
+        "speed": 100
+      },
+      "heightDecimeters": 17,
+      "weightHectograms": 905,
+      "genus": "Flame Pokémon",
+      "forms": [
+        {
+          "formId": "charizard",
+          "name": "charizard",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 2
+    },
+    {
+      "dexId": 7,
+      "pmdId": "0007",
+      "slug": "squirtle",
+      "name": "Squirtle",
+      "localizedNames": {
+        "en": "Squirtle",
+        "pt-BR": "Squirtle"
+      },
+      "types": ["water"],
+      "abilities": ["torrent", "rain-dish"],
+      "selectedMoves": ["headbutt", "tackle", "tail-whip", "bite", "water-gun", "hydro-pump"],
+      "baseStats": {
+        "hp": 44,
+        "attack": 48,
+        "defense": 65,
+        "specialAttack": 50,
+        "specialDefense": 64,
+        "speed": 43
+      },
+      "heightDecimeters": 5,
+      "weightHectograms": 90,
+      "genus": "Tiny Turtle Pokémon",
+      "forms": [
+        {
+          "formId": "squirtle",
+          "name": "squirtle",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 3
+    },
+    {
+      "dexId": 8,
+      "pmdId": "0008",
+      "slug": "wartortle",
+      "name": "Wartortle",
+      "localizedNames": {
+        "en": "Wartortle",
+        "pt-BR": "Wartortle"
+      },
+      "types": ["water"],
+      "abilities": ["torrent", "rain-dish"],
+      "selectedMoves": ["headbutt", "tackle", "tail-whip", "bite", "water-gun", "hydro-pump"],
+      "baseStats": {
+        "hp": 59,
+        "attack": 63,
+        "defense": 80,
+        "specialAttack": 65,
+        "specialDefense": 80,
+        "speed": 58
+      },
+      "heightDecimeters": 10,
+      "weightHectograms": 225,
+      "genus": "Turtle Pokémon",
+      "forms": [
+        {
+          "formId": "wartortle",
+          "name": "wartortle",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 3
+    },
+    {
+      "dexId": 9,
+      "pmdId": "0009",
+      "slug": "blastoise",
+      "name": "Blastoise",
+      "localizedNames": {
+        "en": "Blastoise",
+        "pt-BR": "Blastoise"
+      },
+      "types": ["water"],
+      "abilities": ["torrent", "rain-dish"],
+      "selectedMoves": ["headbutt", "tackle", "tail-whip", "bite", "water-gun", "hydro-pump"],
+      "baseStats": {
+        "hp": 79,
+        "attack": 83,
+        "defense": 100,
+        "specialAttack": 85,
+        "specialDefense": 105,
+        "speed": 78
+      },
+      "heightDecimeters": 16,
+      "weightHectograms": 855,
+      "genus": "Shellfish Pokémon",
+      "forms": [
+        {
+          "formId": "blastoise",
+          "name": "blastoise",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 3
+    },
+    {
+      "dexId": 10,
+      "pmdId": "0010",
+      "slug": "caterpie",
+      "name": "Caterpie",
+      "localizedNames": {
+        "en": "Caterpie",
+        "pt-BR": "Caterpie"
+      },
+      "types": ["bug"],
+      "abilities": ["shield-dust", "run-away"],
+      "selectedMoves": ["tackle", "string-shot", "bug-bite"],
+      "baseStats": {
+        "hp": 45,
+        "attack": 30,
+        "defense": 35,
+        "specialAttack": 20,
+        "specialDefense": 20,
+        "speed": 45
+      },
+      "heightDecimeters": 3,
+      "weightHectograms": 29,
+      "genus": "Worm Pokémon",
+      "forms": [
+        {
+          "formId": "caterpie",
+          "name": "caterpie",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 4
+    },
+    {
+      "dexId": 11,
+      "pmdId": "0011",
+      "slug": "metapod",
+      "name": "Metapod",
+      "localizedNames": {
+        "en": "Metapod",
+        "pt-BR": "Metapod"
+      },
+      "types": ["bug"],
+      "abilities": ["shed-skin"],
+      "selectedMoves": ["harden"],
+      "baseStats": {
+        "hp": 50,
+        "attack": 20,
+        "defense": 55,
+        "specialAttack": 25,
+        "specialDefense": 25,
+        "speed": 30
+      },
+      "heightDecimeters": 7,
+      "weightHectograms": 99,
+      "genus": "Cocoon Pokémon",
+      "forms": [
+        {
+          "formId": "metapod",
+          "name": "metapod",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 4
+    },
+    {
+      "dexId": 12,
+      "pmdId": "0012",
+      "slug": "butterfree",
+      "name": "Butterfree",
+      "localizedNames": {
+        "en": "Butterfree",
+        "pt-BR": "Butterfree"
+      },
+      "types": ["bug", "flying"],
+      "abilities": ["compound-eyes", "tinted-lens"],
+      "selectedMoves": ["gust", "whirlwind", "tackle", "supersonic", "psybeam", "poison-powder"],
+      "baseStats": {
+        "hp": 60,
+        "attack": 45,
+        "defense": 50,
+        "specialAttack": 90,
+        "specialDefense": 80,
+        "speed": 70
+      },
+      "heightDecimeters": 11,
+      "weightHectograms": 320,
+      "genus": "Butterfly Pokémon",
+      "forms": [
+        {
+          "formId": "butterfree",
+          "name": "butterfree",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 4
+    },
+    {
+      "dexId": 13,
+      "pmdId": "0013",
+      "slug": "weedle",
+      "name": "Weedle",
+      "localizedNames": {
+        "en": "Weedle",
+        "pt-BR": "Weedle"
+      },
+      "types": ["bug", "poison"],
+      "abilities": ["shield-dust", "run-away"],
+      "selectedMoves": ["poison-sting", "string-shot", "bug-bite"],
+      "baseStats": {
+        "hp": 40,
+        "attack": 35,
+        "defense": 30,
+        "specialAttack": 20,
+        "specialDefense": 20,
+        "speed": 50
+      },
+      "heightDecimeters": 3,
+      "weightHectograms": 32,
+      "genus": "Hairy Bug Pokémon",
+      "forms": [
+        {
+          "formId": "weedle",
+          "name": "weedle",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 5
+    },
+    {
+      "dexId": 14,
+      "pmdId": "0014",
+      "slug": "kakuna",
+      "name": "Kakuna",
+      "localizedNames": {
+        "en": "Kakuna",
+        "pt-BR": "Kakuna"
+      },
+      "types": ["bug", "poison"],
+      "abilities": ["shed-skin"],
+      "selectedMoves": ["poison-sting", "string-shot", "harden"],
+      "baseStats": {
+        "hp": 45,
+        "attack": 25,
+        "defense": 50,
+        "specialAttack": 25,
+        "specialDefense": 25,
+        "speed": 35
+      },
+      "heightDecimeters": 6,
+      "weightHectograms": 100,
+      "genus": "Cocoon Pokémon",
+      "forms": [
+        {
+          "formId": "kakuna",
+          "name": "kakuna",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 5
+    },
+    {
+      "dexId": 15,
+      "pmdId": "0015",
+      "slug": "beedrill",
+      "name": "Beedrill",
+      "localizedNames": {
+        "en": "Beedrill",
+        "pt-BR": "Beedrill"
+      },
+      "types": ["bug", "poison"],
+      "abilities": ["swarm", "sniper"],
+      "selectedMoves": [
+        "fury-attack",
+        "poison-sting",
+        "twineedle",
+        "pin-missile",
+        "peck",
+        "string-shot"
+      ],
+      "baseStats": {
+        "hp": 65,
+        "attack": 90,
+        "defense": 40,
+        "specialAttack": 45,
+        "specialDefense": 80,
+        "speed": 75
+      },
+      "heightDecimeters": 10,
+      "weightHectograms": 295,
+      "genus": "Poison Bee Pokémon",
+      "forms": [
+        {
+          "formId": "beedrill",
+          "name": "beedrill",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 5
+    },
+    {
+      "dexId": 16,
+      "pmdId": "0016",
+      "slug": "pidgey",
+      "name": "Pidgey",
+      "localizedNames": {
+        "en": "Pidgey",
+        "pt-BR": "Pidgey"
+      },
+      "types": ["normal", "flying"],
+      "abilities": ["keen-eye", "tangled-feet", "big-pecks"],
+      "selectedMoves": ["razor-wind", "gust", "wing-attack", "whirlwind", "sand-attack", "tackle"],
+      "baseStats": {
+        "hp": 40,
+        "attack": 45,
+        "defense": 40,
+        "specialAttack": 35,
+        "specialDefense": 35,
+        "speed": 56
+      },
+      "heightDecimeters": 3,
+      "weightHectograms": 18,
+      "genus": "Tiny Bird Pokémon",
+      "forms": [
+        {
+          "formId": "pidgey",
+          "name": "pidgey",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 6
+    },
+    {
+      "dexId": 17,
+      "pmdId": "0017",
+      "slug": "pidgeotto",
+      "name": "Pidgeotto",
+      "localizedNames": {
+        "en": "Pidgeotto",
+        "pt-BR": "Pidgeotto"
+      },
+      "types": ["normal", "flying"],
+      "abilities": ["keen-eye", "tangled-feet", "big-pecks"],
+      "selectedMoves": ["razor-wind", "gust", "wing-attack", "whirlwind", "sand-attack", "tackle"],
+      "baseStats": {
+        "hp": 63,
+        "attack": 60,
+        "defense": 55,
+        "specialAttack": 50,
+        "specialDefense": 50,
+        "speed": 71
+      },
+      "heightDecimeters": 11,
+      "weightHectograms": 300,
+      "genus": "Bird Pokémon",
+      "forms": [
+        {
+          "formId": "pidgeotto",
+          "name": "pidgeotto",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 6
+    },
+    {
+      "dexId": 18,
+      "pmdId": "0018",
+      "slug": "pidgeot",
+      "name": "Pidgeot",
+      "localizedNames": {
+        "en": "Pidgeot",
+        "pt-BR": "Pidgeot"
+      },
+      "types": ["normal", "flying"],
+      "abilities": ["keen-eye", "tangled-feet", "big-pecks"],
+      "selectedMoves": ["razor-wind", "gust", "wing-attack", "whirlwind", "sand-attack", "tackle"],
+      "baseStats": {
+        "hp": 83,
+        "attack": 80,
+        "defense": 75,
+        "specialAttack": 70,
+        "specialDefense": 70,
+        "speed": 101
+      },
+      "heightDecimeters": 15,
+      "weightHectograms": 395,
+      "genus": "Bird Pokémon",
+      "forms": [
+        {
+          "formId": "pidgeot",
+          "name": "pidgeot",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 6
+    },
+    {
+      "dexId": 19,
+      "pmdId": "0019",
+      "slug": "rattata",
+      "name": "Rattata",
+      "localizedNames": {
+        "en": "Rattata",
+        "pt-BR": "Rattata"
+      },
+      "types": ["normal"],
+      "abilities": ["run-away", "guts", "hustle"],
+      "selectedMoves": ["tackle", "take-down", "double-edge", "tail-whip", "bite", "quick-attack"],
+      "baseStats": {
+        "hp": 30,
+        "attack": 56,
+        "defense": 35,
+        "specialAttack": 25,
+        "specialDefense": 35,
+        "speed": 72
+      },
+      "heightDecimeters": 3,
+      "weightHectograms": 35,
+      "genus": "Mouse Pokémon",
+      "forms": [
+        {
+          "formId": "rattata",
+          "name": "rattata",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 7
+    },
+    {
+      "dexId": 20,
+      "pmdId": "0020",
+      "slug": "raticate",
+      "name": "Raticate",
+      "localizedNames": {
+        "en": "Raticate",
+        "pt-BR": "Raticate"
+      },
+      "types": ["normal"],
+      "abilities": ["run-away", "guts", "hustle"],
+      "selectedMoves": ["swords-dance", "tackle", "take-down", "double-edge", "tail-whip", "bite"],
+      "baseStats": {
+        "hp": 55,
+        "attack": 81,
+        "defense": 60,
+        "specialAttack": 50,
+        "specialDefense": 70,
+        "speed": 97
+      },
+      "heightDecimeters": 7,
+      "weightHectograms": 185,
+      "genus": "Mouse Pokémon",
+      "forms": [
+        {
+          "formId": "raticate",
+          "name": "raticate",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 7
+    },
+    {
+      "dexId": 25,
+      "pmdId": "0025",
+      "slug": "pikachu",
+      "name": "Pikachu",
+      "localizedNames": {
+        "en": "Pikachu",
+        "pt-BR": "Pikachu"
+      },
+      "types": ["electric"],
+      "abilities": ["static", "lightning-rod"],
+      "selectedMoves": [
+        "slam",
+        "double-kick",
+        "tail-whip",
+        "growl",
+        "thunder-shock",
+        "thunderbolt"
+      ],
+      "baseStats": {
+        "hp": 35,
+        "attack": 55,
+        "defense": 40,
+        "specialAttack": 50,
+        "specialDefense": 50,
+        "speed": 90
+      },
+      "heightDecimeters": 4,
+      "weightHectograms": 60,
+      "genus": "Mouse Pokémon",
+      "forms": [
+        {
+          "formId": "pikachu",
+          "name": "pikachu",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 10
+    },
+    {
+      "dexId": 26,
+      "pmdId": "0026",
+      "slug": "raichu",
+      "name": "Raichu",
+      "localizedNames": {
+        "en": "Raichu",
+        "pt-BR": "Raichu"
+      },
+      "types": ["electric"],
+      "abilities": ["static", "lightning-rod"],
+      "selectedMoves": [
+        "thunder-punch",
+        "slam",
+        "tail-whip",
+        "growl",
+        "thunder-shock",
+        "thunderbolt"
+      ],
+      "baseStats": {
+        "hp": 60,
+        "attack": 90,
+        "defense": 55,
+        "specialAttack": 90,
+        "specialDefense": 80,
+        "speed": 110
+      },
+      "heightDecimeters": 8,
+      "weightHectograms": 300,
+      "genus": "Mouse Pokémon",
+      "forms": [
+        {
+          "formId": "raichu",
+          "name": "raichu",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 10
+    },
+    {
+      "dexId": 41,
+      "pmdId": "0041",
+      "slug": "zubat",
+      "name": "Zubat",
+      "localizedNames": {
+        "en": "Zubat",
+        "pt-BR": "Zubat"
+      },
+      "types": ["poison", "flying"],
+      "abilities": ["inner-focus", "infiltrator"],
+      "selectedMoves": ["gust", "wing-attack", "whirlwind", "bite", "supersonic", "absorb"],
+      "baseStats": {
+        "hp": 40,
+        "attack": 45,
+        "defense": 35,
+        "specialAttack": 30,
+        "specialDefense": 40,
+        "speed": 55
+      },
+      "heightDecimeters": 8,
+      "weightHectograms": 75,
+      "genus": "Bat Pokémon",
+      "forms": [
+        {
+          "formId": "zubat",
+          "name": "zubat",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 17
+    },
+    {
+      "dexId": 42,
+      "pmdId": "0042",
+      "slug": "golbat",
+      "name": "Golbat",
+      "localizedNames": {
+        "en": "Golbat",
+        "pt-BR": "Golbat"
+      },
+      "types": ["poison", "flying"],
+      "abilities": ["inner-focus", "infiltrator"],
+      "selectedMoves": ["gust", "wing-attack", "whirlwind", "bite", "supersonic", "absorb"],
+      "baseStats": {
+        "hp": 75,
+        "attack": 80,
+        "defense": 70,
+        "specialAttack": 65,
+        "specialDefense": 75,
+        "speed": 90
+      },
+      "heightDecimeters": 16,
+      "weightHectograms": 550,
+      "genus": "Bat Pokémon",
+      "forms": [
+        {
+          "formId": "golbat",
+          "name": "golbat",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 17
+    },
+    {
+      "dexId": 43,
+      "pmdId": "0043",
+      "slug": "oddish",
+      "name": "Oddish",
+      "localizedNames": {
+        "en": "Oddish",
+        "pt-BR": "Oddish"
+      },
+      "types": ["grass", "poison"],
+      "abilities": ["chlorophyll", "run-away"],
+      "selectedMoves": ["acid", "absorb", "mega-drain", "growth", "razor-leaf", "solar-beam"],
+      "baseStats": {
+        "hp": 45,
+        "attack": 50,
+        "defense": 55,
+        "specialAttack": 75,
+        "specialDefense": 65,
+        "speed": 30
+      },
+      "heightDecimeters": 5,
+      "weightHectograms": 54,
+      "genus": "Weed Pokémon",
+      "forms": [
+        {
+          "formId": "oddish",
+          "name": "oddish",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 18
+    },
+    {
+      "dexId": 44,
+      "pmdId": "0044",
+      "slug": "gloom",
+      "name": "Gloom",
+      "localizedNames": {
+        "en": "Gloom",
+        "pt-BR": "Gloom"
+      },
+      "types": ["grass", "poison"],
+      "abilities": ["chlorophyll", "stench"],
+      "selectedMoves": ["acid", "absorb", "mega-drain", "growth", "razor-leaf", "solar-beam"],
+      "baseStats": {
+        "hp": 60,
+        "attack": 65,
+        "defense": 70,
+        "specialAttack": 85,
+        "specialDefense": 75,
+        "speed": 40
+      },
+      "heightDecimeters": 8,
+      "weightHectograms": 86,
+      "genus": "Weed Pokémon",
+      "forms": [
+        {
+          "formId": "gloom",
+          "name": "gloom",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 18
+    },
+    {
+      "dexId": 45,
+      "pmdId": "0045",
+      "slug": "vileplume",
+      "name": "Vileplume",
+      "localizedNames": {
+        "en": "Vileplume",
+        "pt-BR": "Vileplume"
+      },
+      "types": ["grass", "poison"],
+      "abilities": ["chlorophyll", "effect-spore"],
+      "selectedMoves": ["acid", "absorb", "mega-drain", "growth", "solar-beam", "poison-powder"],
+      "baseStats": {
+        "hp": 75,
+        "attack": 80,
+        "defense": 85,
+        "specialAttack": 110,
+        "specialDefense": 90,
+        "speed": 50
+      },
+      "heightDecimeters": 12,
+      "weightHectograms": 186,
+      "genus": "Flower Pokémon",
+      "forms": [
+        {
+          "formId": "vileplume",
+          "name": "vileplume",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 18
+    },
+    {
+      "dexId": 74,
+      "pmdId": "0074",
+      "slug": "geodude",
+      "name": "Geodude",
+      "localizedNames": {
+        "en": "Geodude",
+        "pt-BR": "Geodude"
+      },
+      "types": ["rock", "ground"],
+      "abilities": ["rock-head", "sturdy", "sand-veil"],
+      "selectedMoves": [
+        "sand-attack",
+        "tackle",
+        "take-down",
+        "double-edge",
+        "rock-throw",
+        "earthquake"
+      ],
+      "baseStats": {
+        "hp": 40,
+        "attack": 80,
+        "defense": 100,
+        "specialAttack": 30,
+        "specialDefense": 30,
+        "speed": 20
+      },
+      "heightDecimeters": 4,
+      "weightHectograms": 200,
+      "genus": "Rock Pokémon",
+      "forms": [
+        {
+          "formId": "geodude",
+          "name": "geodude",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 31
+    },
+    {
+      "dexId": 75,
+      "pmdId": "0075",
+      "slug": "graveler",
+      "name": "Graveler",
+      "localizedNames": {
+        "en": "Graveler",
+        "pt-BR": "Graveler"
+      },
+      "types": ["rock", "ground"],
+      "abilities": ["rock-head", "sturdy", "sand-veil"],
+      "selectedMoves": [
+        "sand-attack",
+        "tackle",
+        "take-down",
+        "double-edge",
+        "rock-throw",
+        "earthquake"
+      ],
+      "baseStats": {
+        "hp": 55,
+        "attack": 95,
+        "defense": 115,
+        "specialAttack": 45,
+        "specialDefense": 45,
+        "speed": 35
+      },
+      "heightDecimeters": 10,
+      "weightHectograms": 1050,
+      "genus": "Rock Pokémon",
+      "forms": [
+        {
+          "formId": "graveler",
+          "name": "graveler",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 31
+    },
+    {
+      "dexId": 76,
+      "pmdId": "0076",
+      "slug": "golem",
+      "name": "Golem",
+      "localizedNames": {
+        "en": "Golem",
+        "pt-BR": "Golem"
+      },
+      "types": ["rock", "ground"],
+      "abilities": ["rock-head", "sturdy", "sand-veil"],
+      "selectedMoves": [
+        "mega-punch",
+        "sand-attack",
+        "tackle",
+        "take-down",
+        "double-edge",
+        "rock-throw"
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 120,
+        "defense": 130,
+        "specialAttack": 55,
+        "specialDefense": 65,
+        "speed": 45
+      },
+      "heightDecimeters": 14,
+      "weightHectograms": 3000,
+      "genus": "Megaton Pokémon",
+      "forms": [
+        {
+          "formId": "golem",
+          "name": "golem",
+          "isDefault": true
+        }
+      ],
+      "evolutionChainId": 31
+    }
+  ]
+}

@@ -1,6 +1,31 @@
 import * as THREE from 'three';
 import { QualityPreset } from '../../core/models/app-settings.model';
-import { Bounds2D, EntityRecord, RendererPort, SimulationSnapshot, Vec3, vec3 } from '../domain';
+import {
+  Bounds2D,
+  EntityRecord,
+  LogicalAnimationState,
+  PokemonSpriteFormManifest,
+  RendererPort,
+  SeedValue,
+  SimulationSnapshot,
+  SpritePlaybackState,
+  Vec3,
+  createSeedValue,
+  vec3,
+} from '../domain';
+import {
+  TEXTURE_PRESETS,
+  VEGETATION_ROCKS_PRESETS,
+  createExtendedProceduralRegistry,
+  generateAssetInstanceBatch,
+  generateTextureBuffer,
+} from '../procedural';
+import {
+  advanceSpritePlayback,
+  createInitialPlaybackState,
+  resolveSpriteAnimation,
+  vectorToPmdDirection,
+} from '../simulation';
 import {
   clampCameraTarget,
   clientToNdc,
@@ -8,8 +33,12 @@ import {
   dampFollow,
   worldToGrid,
 } from './camera-math';
+import { buildInstancedAssetBatch, disposeInstancedBatch } from './instanced-asset.adapter';
+import { PokemonSpriteBillboardAdapter } from './pokemon-sprite.adapter';
+import { acquireThreeDataTexture } from './procedural-texture.adapter';
 import {
   GroundPickResult,
+  InstancedBatchHandle,
   QUALITY_PROFILES,
   RenderMetrics,
   RenderedEntityEntry,
@@ -30,8 +59,15 @@ export class ThreeWorldRendererAdapter implements RendererPort {
 
   private readonly geometryCache = new ResourceCache<THREE.BufferGeometry>();
   private readonly materialCache = new ResourceCache<THREE.Material>();
+  private readonly textureCache = new ResourceCache<THREE.Texture>();
+  private readonly dataTextureCache = new ResourceCache<THREE.DataTexture>();
   private readonly entityVisuals = new Map<string, RenderedEntityEntry>();
+  private readonly forestBatches: InstancedBatchHandle[] = [];
   private readonly debugGroup = new THREE.Group();
+
+  private playerSpriteForm: PokemonSpriteFormManifest | null = null;
+  private playerSpriteAdapter: PokemonSpriteBillboardAdapter | null = null;
+  private playerPlayback: SpritePlaybackState | null = null;
 
   private renderer: THREE.WebGLRenderer | null = null;
   private dirLight: THREE.DirectionalLight | null = null;
@@ -138,6 +174,76 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     this.debugGroup.visible = visible;
   }
 
+  /** Attaches the real imported PMD sprite form to the player entity (replacing geometric placeholder). */
+  setPlayerSpriteForm(form: PokemonSpriteFormManifest): void {
+    this.playerSpriteForm = form;
+    this.playerPlayback = createInitialPlaybackState(form, 'idle');
+
+    if (!this.playerSpriteAdapter) {
+      this.playerSpriteAdapter = new PokemonSpriteBillboardAdapter(this.textureCache, {
+        baseHeightUnits: 1.3,
+        castShadow: true,
+      });
+    }
+
+    const playerVisual = this.entityVisuals.get('player-1');
+    if (playerVisual) {
+      playerVisual.group.clear();
+      playerVisual.group.add(this.playerSpriteAdapter.getObject3D());
+    }
+  }
+
+  /** Populates procedural forest flora, rocks, and grass ground texture deterministically. */
+  mountProceduralForest(seed: SeedValue): void {
+    if (!this.webglSupported || this.disposed) {
+      return;
+    }
+
+    for (const batch of this.forestBatches) {
+      this.scene.remove(batch.group);
+      disposeInstancedBatch(batch, this.geometryCache, this.materialCache);
+    }
+    this.forestBatches.length = 0;
+
+    const registry = createExtendedProceduralRegistry();
+    const targets: readonly { id: string; count: number; offset: number }[] = [
+      { id: 'tree-pine', count: 28, offset: 1 },
+      { id: 'tree-round', count: 20, offset: 2 },
+      { id: 'rock', count: 16, offset: 3 },
+      { id: 'bush', count: 24, offset: 4 },
+      { id: 'grass-tuft', count: 60, offset: 5 },
+    ];
+
+    for (const target of targets) {
+      const preset = VEGETATION_ROCKS_PRESETS.find((p) => p.id === target.id);
+      if (!preset) {
+        continue;
+      }
+      const defRes = registry.generateAsset(preset.recipe, createSeedValue(seed + target.offset));
+      if (!defRes.ok || !defRes.definition) {
+        continue;
+      }
+      const instances = generateAssetInstanceBatch(
+        preset.recipe,
+        createSeedValue(seed + target.offset),
+        target.count,
+        { minX: -18, minY: -18, maxX: 18, maxY: 18 },
+      ).filter((inst) => Math.hypot(inst.position.x, inst.position.z) > 2.8);
+
+      if (instances.length === 0) {
+        continue;
+      }
+      const handle = buildInstancedAssetBatch(
+        defRes.definition,
+        instances,
+        this.geometryCache,
+        this.materialCache,
+      );
+      this.forestBatches.push(handle);
+      this.scene.add(handle.group);
+    }
+  }
+
   resize(width: number, height: number): void {
     if (this.disposed || !this.renderer) {
       return;
@@ -193,6 +299,7 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     this.lastRenderTimeMs = nowMs;
 
     this.syncEntities(snapshot);
+    this.updatePlayerSpriteAnimation(snapshot, dtSeconds);
 
     // Follow player entity smoothly without mutating domain
     const player = snapshot.entities.find((e) => e.tag === 'player') ?? snapshot.entities[0];
@@ -239,8 +346,21 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     }
     this.entityVisuals.clear();
 
+    for (const batch of this.forestBatches) {
+      this.scene.remove(batch.group);
+      disposeInstancedBatch(batch, this.geometryCache, this.materialCache);
+    }
+    this.forestBatches.length = 0;
+
+    this.playerSpriteAdapter?.dispose();
+    this.playerSpriteAdapter = null;
+    this.playerSpriteForm = null;
+    this.playerPlayback = null;
+
     this.geometryCache.disposeAll();
     this.materialCache.disposeAll();
+    this.textureCache.disposeAll();
+    this.dataTextureCache.disposeAll();
     this.renderer?.dispose();
     this.renderer = null;
 
@@ -294,9 +414,25 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       'ground-plane',
       () => new THREE.PlaneGeometry(40, 40),
     );
+    const grassBuf = generateTextureBuffer(TEXTURE_PRESETS[0].recipe, createSeedValue(2026));
+    const grassTex = acquireThreeDataTexture(
+      this.dataTextureCache,
+      'forest-grass-ground',
+      grassBuf,
+      {
+        repeatX: 20,
+        repeatY: 20,
+        pixelArtFilter: true,
+      },
+    );
     const groundMat = this.materialCache.acquire(
       'ground-mat',
-      () => new THREE.MeshStandardMaterial({ color: 0x2d4a32, roughness: 0.92, metalness: 0.05 }),
+      () =>
+        new THREE.MeshStandardMaterial({
+          map: grassTex,
+          roughness: 0.94,
+          metalness: 0.02,
+        }),
     );
     const groundMesh = new THREE.Mesh(groundGeom, groundMat);
     groundMesh.rotation.x = -Math.PI / 2;
@@ -372,7 +508,11 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       const iz = entry.prevPosition.z + (entry.currPosition.z - entry.prevPosition.z) * alpha;
 
       entry.group.position.set(ix, iy, iz);
-      entry.group.rotation.y = entity.transform.rotationYRadians;
+      if (entity.id !== 'player-1' || !this.playerSpriteAdapter) {
+        entry.group.rotation.y = entity.transform.rotationYRadians;
+      } else {
+        entry.group.rotation.y = 0;
+      }
     }
 
     for (const [id, entry] of this.entityVisuals.entries()) {
@@ -387,11 +527,64 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     }
   }
 
+  private updatePlayerSpriteAnimation(snapshot: SimulationSnapshot, dtSeconds: number): void {
+    if (!this.playerSpriteForm || !this.playerSpriteAdapter || !this.playerPlayback) {
+      return;
+    }
+    const player = snapshot.entities.find((e) => e.id === 'player-1');
+    if (!player) {
+      return;
+    }
+
+    const speedSq = player.velocity.x * player.velocity.x + player.velocity.z * player.velocity.z;
+    const desiredState: LogicalAnimationState = speedSq > 0.01 ? 'walk' : 'idle';
+    let playback = this.playerPlayback;
+
+    if (playback.logicalState !== desiredState) {
+      playback = {
+        ...createInitialPlaybackState(this.playerSpriteForm, desiredState),
+        direction: playback.direction,
+      };
+    }
+
+    const resolved = resolveSpriteAnimation(this.playerSpriteForm, desiredState);
+    if (!resolved) {
+      return;
+    }
+
+    if (speedSq > 0.01) {
+      playback = {
+        ...playback,
+        direction: vectorToPmdDirection(
+          player.velocity.x,
+          player.velocity.z,
+          resolved.spec.directionCount,
+        ),
+      };
+    }
+
+    playback = advanceSpritePlayback(playback, this.playerSpriteForm, dtSeconds);
+    this.playerPlayback = playback;
+
+    this.playerSpriteAdapter.applyFrame(resolved.spec, playback.direction, playback.frameIndex);
+    this.playerSpriteAdapter.orientTowardCamera(this.camera);
+  }
+
   private createEntityVisual(entity: EntityRecord): RenderedEntityEntry {
     const group = new THREE.Group();
     const keys: string[] = [];
 
     if (entity.tag === 'player') {
+      if (this.playerSpriteAdapter) {
+        group.add(this.playerSpriteAdapter.getObject3D());
+        return {
+          group,
+          tag: entity.tag,
+          keys,
+          prevPosition: entity.transform.position,
+          currPosition: entity.transform.position,
+        };
+      }
       const baseKey = 'player-base';
       const bodyKey = 'player-body';
       keys.push(baseKey, bodyKey);

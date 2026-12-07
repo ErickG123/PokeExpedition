@@ -119,3 +119,8 @@ export interface AssetPreviewMetrics {
   readonly instances: number;
   readonly webglSupported: boolean;
 }
+
+export interface SpriteBillboardOptions {
+  readonly baseHeightUnits?: number;
+  readonly castShadow?: boolean;
+}

@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  HostListener,
   inject,
   signal,
   viewChild,
@@ -11,6 +12,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AppPreferencesService } from '../../core/services/app-preferences.service';
+import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-resolver.service';
 import { createEntityId, createSeedValue, vec3 } from '../../game-engine/domain';
 import {
   AnimationFrameLoopAdapter,
@@ -32,17 +34,22 @@ import { StatePanelComponent } from '../../shared/components/state-panel/state-p
 export class PlayComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly preferences = inject(AppPreferencesService);
+  protected readonly resolver = inject(PokemonAssetResolverService);
   private readonly canvasSlot = viewChild.required<ElementRef<HTMLElement>>('canvasSlot');
 
   private engine: SimulationEngine | null = null;
   private renderer: ThreeWorldRendererAdapter | null = null;
   private loop: AnimationFrameLoopAdapter | null = null;
   private metricsTimerId: ReturnType<typeof setInterval> | null = null;
+  private readonly pressedKeys = new Set<string>();
 
   protected readonly webglSupported = signal(true);
   protected readonly paused = signal(false);
-  protected readonly debugGrid = signal(true);
+  protected readonly debugGrid = signal(false);
   protected readonly pickedTile = signal<string | null>(null);
+  protected readonly selectedStarterDexId = signal<number>(1);
+  protected readonly starterConfirmed = signal<boolean>(false);
+  protected readonly assetDiagnostic = signal<string | null>(null);
   protected readonly metrics = signal<RenderMetrics>({
     fps: 0,
     drawCalls: 0,
@@ -53,6 +60,8 @@ export class PlayComponent implements AfterViewInit {
   });
 
   constructor() {
+    void this.resolver.ensureLoaded();
+
     this.destroyRef.onDestroy(() => {
       if (this.metricsTimerId !== null) {
         clearInterval(this.metricsTimerId);
@@ -68,8 +77,9 @@ export class PlayComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     const container = this.canvasSlot().nativeElement;
-    const engine = new SimulationEngine({ seed: createSeedValue(2026) });
-    this.spawnInitialEntities(engine);
+    const seed = createSeedValue(2026);
+    const engine = new SimulationEngine({ seed });
+    this.spawnForestObstacles(engine);
 
     const renderer = new ThreeWorldRendererAdapter(container, {
       qualityPreset: this.preferences.qualityPreset(),
@@ -84,10 +94,11 @@ export class PlayComponent implements AfterViewInit {
       return;
     }
 
+    renderer.mountProceduralForest(seed);
+
     const loop = new AnimationFrameLoopAdapter();
     this.loop = loop;
 
-    // Initial snapshot render
     const initial = engine.step(0);
     renderer.render(initial.snapshot);
 
@@ -96,10 +107,48 @@ export class PlayComponent implements AfterViewInit {
       renderer.render(result.snapshot);
     });
 
-    // Throttled UI metrics update (2 Hz) so Angular Signals never update at 60Hz
     this.metricsTimerId = setInterval(() => {
       this.metrics.set(renderer.getMetrics());
     }, 500);
+  }
+
+  selectStarter(dexId: number): void {
+    this.selectedStarterDexId.set(dexId);
+  }
+
+  confirmStarter(): void {
+    const bundle = this.resolver.resolvePokemon(this.selectedStarterDexId(), false);
+    if (!bundle || !bundle.activeForm) {
+      this.assetDiagnostic.set(
+        bundle?.diagnostic ??
+          `Starter sprite unavailable for dexId ${this.selectedStarterDexId()}.`,
+      );
+      return;
+    }
+
+    this.assetDiagnostic.set(null);
+    this.renderer?.setPlayerSpriteForm(bundle.activeForm);
+    this.starterConfirmed.set(true);
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    if (!this.starterConfirmed()) {
+      return;
+    }
+    const key = event.key.toLowerCase();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+      this.pressedKeys.add(key);
+      this.applyKeyboardVelocity();
+    }
+  }
+
+  @HostListener('window:keyup', ['$event'])
+  onKeyUp(event: KeyboardEvent): void {
+    const key = event.key.toLowerCase();
+    if (this.pressedKeys.delete(key)) {
+      this.applyKeyboardVelocity();
+    }
   }
 
   zoomIn(): void {
@@ -136,7 +185,7 @@ export class PlayComponent implements AfterViewInit {
   }
 
   onCanvasPointerDown(event: PointerEvent): void {
-    if (!this.renderer || !this.engine) {
+    if (!this.renderer || !this.engine || !this.starterConfirmed()) {
       return;
     }
     const picked = this.renderer.pickGroundPoint(event.clientX, event.clientY);
@@ -153,7 +202,7 @@ export class PlayComponent implements AfterViewInit {
     const dz = picked.worldPoint.z - player.transform.position.z;
     const dist = Math.hypot(dx, dz);
     if (dist > 0.1) {
-      const speed = 3.0;
+      const speed = 3.2;
       this.engine.enqueueCommand({
         type: 'move',
         entityId: createEntityId('player-1'),
@@ -162,7 +211,36 @@ export class PlayComponent implements AfterViewInit {
     }
   }
 
-  private spawnInitialEntities(engine: SimulationEngine): void {
+  getStarterPortrait(dexId: number): string | null {
+    return this.resolver.resolvePokemon(dexId)?.activeForm?.portraitPath ?? null;
+  }
+
+  private applyKeyboardVelocity(): void {
+    if (!this.engine) {
+      return;
+    }
+    let vx = 0;
+    let vz = 0;
+    if (this.pressedKeys.has('w') || this.pressedKeys.has('arrowup')) vz -= 1;
+    if (this.pressedKeys.has('s') || this.pressedKeys.has('arrowdown')) vz += 1;
+    if (this.pressedKeys.has('a') || this.pressedKeys.has('arrowleft')) vx -= 1;
+    if (this.pressedKeys.has('d') || this.pressedKeys.has('arrowright')) vx += 1;
+
+    const len = Math.hypot(vx, vz);
+    if (len === 0) {
+      this.engine.enqueueCommand({ type: 'stop', entityId: createEntityId('player-1') });
+      return;
+    }
+
+    const speed = 3.4;
+    this.engine.enqueueCommand({
+      type: 'move',
+      entityId: createEntityId('player-1'),
+      velocity: vec3((vx / len) * speed, 0, (vz / len) * speed),
+    });
+  }
+
+  private spawnForestObstacles(engine: SimulationEngine): void {
     engine.enqueueCommand({
       type: 'spawn-test-entity',
       entityId: createEntityId('player-1'),
@@ -172,16 +250,9 @@ export class PlayComponent implements AfterViewInit {
     });
     engine.enqueueCommand({
       type: 'spawn-test-entity',
-      entityId: createEntityId('creature-1'),
-      tag: 'creature',
-      position: vec3(2.5, 0, -1.5),
-      collider: { shape: { kind: 'circle', radius: 0.4 }, solid: true },
-    });
-    engine.enqueueCommand({
-      type: 'spawn-test-entity',
       entityId: createEntityId('prop-1'),
       tag: 'prop',
-      position: vec3(-2.5, 0, 1.5),
+      position: vec3(-3, 0, -2),
       collider: { shape: { kind: 'circle', radius: 0.45 }, solid: true },
     });
     engine.runTicks(1);

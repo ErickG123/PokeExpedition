@@ -152,6 +152,33 @@ export interface TranslationDictionary {
       readonly fallenLog: string;
     };
   };
+  readonly spriteLab: {
+    readonly heading: string;
+    readonly description: string;
+    readonly speciesLabel: string;
+    readonly formDefault: string;
+    readonly formShiny: string;
+    readonly animationLabel: string;
+    readonly directionLabel: string;
+    readonly playBtn: string;
+    readonly pauseBtn: string;
+    readonly stepBtn: string;
+    readonly speedLabel: string;
+    readonly zoomLabel: string;
+    readonly gridToggle: string;
+    readonly bboxToggle: string;
+    readonly pivotToggle: string;
+    readonly offsetsToggle: string;
+    readonly creditsTitle: string;
+    readonly missingAnimsTitle: string;
+    readonly frameReadout: string;
+  };
+  readonly starter: {
+    readonly chooseHeading: string;
+    readonly chooseDesc: string;
+    readonly startExpeditionBtn: string;
+    readonly statsLabel: string;
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

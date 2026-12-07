@@ -19,9 +19,9 @@ Este repositório segue **Spec-Driven Development (SDD)**, arquitetura **feature
 ## Governança em `.agents/`
 
 - **Rules (`.agents/rules/`):**
-  - `angular-architecture.md`, `angular-file-separation.md`, `angular-models.md`, `angular-signals-zoneless.md`, `feature-based-architecture.md`, `game-engine-boundaries.md`, `procedural-generation.md`, `typescript-standards.md`, `testing-standards.md`, `documentation-standards.md`, `performance-standards.md`, `definition-of-done.md`.
+  - `angular-architecture.md`, `angular-file-separation.md`, `angular-models.md`, `angular-signals-zoneless.md`, `feature-based-architecture.md`, `game-engine-boundaries.md`, `procedural-generation.md`, `typescript-standards.md`, `testing-standards.md`, `documentation-standards.md`, `performance-standards.md`, `definition-of-done.md`, `pokemon-assets.md`, `pokemon-data-import.md`, `sprite-animation.md`, `asset-provenance.md`.
 - **Skills (`.agents/skills/*/SKILL.md`):**
-  - `angular-component-development`, `angular-feature-development`, `angular-code-refactoring`, `typescript-model-development`, `game-engine-development`, `procedural-asset-development`, `architecture-audit`, `automated-testing`, `specification-driven-development`.
+  - `angular-component-development`, `angular-feature-development`, `angular-code-refactoring`, `typescript-model-development`, `game-engine-development`, `procedural-asset-development`, `architecture-audit`, `automated-testing`, `specification-driven-development`, `pokemon-data-import`, `pokemon-sprite-import`, `pokemon-sprite-rendering`.
 - **Workflows e Checklists:** `.agents/workflows/` e `.agents/checklists/`.
 
 ## Organização Arquitetural

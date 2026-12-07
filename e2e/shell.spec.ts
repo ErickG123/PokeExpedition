@@ -19,6 +19,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools/design-system',
         '/dev-tools/texture-lab',
         '/dev-tools/asset-generator',
+        '/dev-tools/sprite-lab',
         '/settings',
         '/play',
       ]) {
@@ -124,6 +125,17 @@ test.describe('Phase 01 Design System & Shell', () => {
       fullPage: true,
     });
 
+    // Navigate to Sprite Lab, verify imported sprites, controls, credits, and screenshot
+    await page.goto('/dev-tools/sprite-lab');
+    await expect(page.getByRole('heading', { name: 'Sprite Lab' })).toBeVisible();
+    await expect(page.getByTestId('sprite-lab-canvas')).toBeVisible();
+    await page.locator('#slab-species').selectOption('4'); // Charmander
+    await expect(page.getByText('Créditos do SpriteCollab')).toBeVisible();
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-06-aux02/sprite-lab-1366x768.png',
+      fullPage: true,
+    });
+
     // Switch language to EN and theme to Light in Settings
     await page.getByRole('link', { name: 'Configurações' }).click();
     await page.getByRole('button', { name: 'English' }).click();
@@ -133,8 +145,12 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.getByRole('button', { name: 'Light (Parchment)' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    // Verify full-viewport Play route HUD & Three.js orthographic scene
+    // Verify full-viewport Play route: starter selection + Three.js procedural forest + animated sprite
     await page.getByRole('link', { name: 'Play' }).click();
+    await expect(page.getByRole('heading', { name: 'Choose your starter Pokémon' })).toBeVisible();
+    await page.getByRole('button', { name: /Charmander/i }).click();
+    await page.getByRole('button', { name: 'Start expedition' }).click();
+
     await expect(page.getByTestId('game-canvas-slot')).toBeVisible();
     await expect(page.getByText('Simulation active')).toBeVisible();
 
@@ -144,8 +160,17 @@ test.describe('Phase 01 Design System & Shell', () => {
     expect(box?.width).toBeGreaterThan(200);
     expect(box?.height).toBeGreaterThan(200);
 
+    // Move starter in procedural forest with WASD
+    await page.keyboard.down('d');
+    await page.waitForTimeout(250);
+    await page.keyboard.up('d');
+
     await page.getByRole('button', { name: 'Zoom in' }).click();
     await page.getByRole('button', { name: 'Debug Grid' }).click();
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-06-aux02/play-forest-starter-1366x768.png',
+    });
+
     await page.getByRole('button', { name: 'Pause' }).click();
     await expect(page.getByText('Paused')).toBeVisible();
     await page.getByRole('button', { name: 'Resume' }).click();

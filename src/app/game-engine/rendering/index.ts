@@ -2,6 +2,7 @@ export * from './animation-frame-loop.adapter';
 export * from './asset-preview-renderer.adapter';
 export * from './camera-math';
 export * from './instanced-asset.adapter';
+export * from './pokemon-sprite.adapter';
 export * from './procedural-geometry.adapter';
 export * from './procedural-texture.adapter';
 export * from './rendering.model';

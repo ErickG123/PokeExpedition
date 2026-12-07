@@ -34,6 +34,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'dev-tools/sprite-lab',
+    loadComponent: () =>
+      import('./features/sprite-lab/sprite-lab.component').then((m) => m.SpriteLabComponent),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',
