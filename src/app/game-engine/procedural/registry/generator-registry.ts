@@ -1,5 +1,4 @@
 import {
-  RandomStream,
   SeedValue,
   canonicalStringify,
   createDerivedRandomStream,
@@ -12,41 +11,15 @@ import {
   GeneratedResourceManifest,
   GenerationVersion,
   GeometricPrimitiveDescriptor,
-  ProceduralQuality,
 } from '../models/procedural-contracts.model';
-import { validateAssetRecipe } from '../validation/procedural-validator';
 import {
   CachedAssetEntry,
-  ProceduralDescriptorCache,
-  buildProceduralCacheKey,
-} from './descriptor-cache';
-
-export interface GeneratorContext {
-  readonly recipe: AssetRecipe;
-  readonly seed: SeedValue;
-  readonly quality: ProceduralQuality;
-  readonly rng: RandomStream;
-}
-
-export interface ProceduralAssetGenerator {
-  readonly generatorType: string;
-  readonly version: GenerationVersion;
-  generate(ctx: GeneratorContext): Omit<AssetDefinition, 'descriptorHash'>;
-}
-
-export interface GenerateAssetOptions {
-  readonly quality?: ProceduralQuality;
-  readonly variant?: string;
-  readonly chunkKey?: string;
-}
-
-export interface GenerateAssetResult {
-  readonly ok: boolean;
-  readonly definition?: AssetDefinition;
-  readonly manifest?: GeneratedResourceManifest;
-  readonly errors: readonly string[];
-  readonly fromCache: boolean;
-}
+  GenerateAssetOptions,
+  GenerateAssetResult,
+  ProceduralAssetGenerator,
+} from '../models/procedural-runtime.model';
+import { validateAssetRecipe } from '../validation/procedural-validator';
+import { ProceduralDescriptorCache, buildProceduralCacheKey } from './descriptor-cache';
 
 function parseVersionNumber(version: GenerationVersion): number {
   const [major, minor, patch] = version.split('.').map(Number);

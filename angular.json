@@ -11,7 +11,17 @@
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
-          "style": "scss"
+          "style": "scss",
+          "inlineTemplate": false,
+          "inlineStyle": false,
+          "standalone": true,
+          "changeDetection": "OnPush",
+          "skipTests": false,
+          "type": "component"
+        },
+        "@schematics/angular:service": {
+          "skipTests": false,
+          "type": "service"
         }
       },
       "root": "",

@@ -1,12 +1,4 @@
-export interface FixedTimestepConfig {
-  readonly fixedDeltaSeconds?: number;
-  readonly maxCatchUpSeconds?: number;
-}
-
-export interface TimestepAdvanceResult {
-  readonly ticksToRun: number;
-  readonly interpolationAlpha: number;
-}
+import { FixedTimestepConfig, TimestepAdvanceResult } from './simulation.model';
 
 export class FixedTimestepClock {
   readonly fixedDeltaSeconds: number;

@@ -12,17 +12,10 @@ import {
   GroundPickResult,
   QUALITY_PROFILES,
   RenderMetrics,
+  RenderedEntityEntry,
   RendererOptions,
 } from './rendering.model';
 import { ResourceCache } from './resource-cache';
-
-interface RenderedEntityEntry {
-  readonly group: THREE.Group;
-  readonly tag: EntityRecord['tag'];
-  readonly keys: readonly string[];
-  prevPosition: Vec3;
-  currPosition: Vec3;
-}
 
 const DEFAULT_BOUNDS: Bounds2D = { minX: -20, minY: -20, maxX: 20, maxY: 20 };
 const CAMERA_OFFSET = new THREE.Vector3(14, 16, 14);

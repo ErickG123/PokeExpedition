@@ -1,4 +1,5 @@
-import { AnimationFrameLoopAdapter, FrameLoopHost } from './animation-frame-loop.adapter';
+import { AnimationFrameLoopAdapter } from './animation-frame-loop.adapter';
+import { FrameLoopHost } from './rendering.model';
 
 describe('AnimationFrameLoopAdapter', () => {
   it('prevents duplicate RAF loops, resets delta on visibility change, and disposes cleanly', () => {

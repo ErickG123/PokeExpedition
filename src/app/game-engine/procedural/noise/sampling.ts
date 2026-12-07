@@ -1,10 +1,6 @@
 import { Bounds2D, RandomStream, Vec2, vec2 } from '../../domain';
 import { DensityPoint } from '../models/procedural-contracts.model';
-
-export interface WeightedOption<T> {
-  readonly value: T;
-  readonly weight: number;
-}
+import { WeightedOption } from '../models/procedural-runtime.model';
 
 /** Selects one item deterministically using positive weights. */
 export function pickWeighted<T>(

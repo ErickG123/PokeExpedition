@@ -1,11 +1,4 @@
-export interface DisposableResource {
-  dispose(): void;
-}
-
-interface CacheEntry<T extends DisposableResource> {
-  readonly resource: T;
-  refCount: number;
-}
+import { CacheEntry, DisposableResource } from './rendering.model';
 
 /**
  * Reference-counted cache for Three.js geometries, materials, and textures.

@@ -1,27 +1,49 @@
-# AGENTS.md — Guia de Engenharia do PokéExpedition
+# AGENTS.md — Guia Central de Engenharia do PokéExpedition
 
-Este repositório segue **Spec-Driven Development (SDD)** e arquitetura limpa com separação estrita entre UI (Angular 22) e Engine de Simulação (TypeScript puro).
+Este repositório segue **Spec-Driven Development (SDD)**, arquitetura **feature-based** em Angular 22 (standalone, zoneless, Signals) e separação estrita entre UI e **Game Engine** pura (TypeScript + Three.js como adaptador).
 
-## Antes de qualquer implementação
+## Regras Não Negociáveis
 
-1. Leia `README.md`, `docs/game-design/GDD.md`, `docs/TRACEABILITY-MATRIX.md` e os ADRs em `docs/adr/`.
-2. Verifique `git status` e preserve alterações locais não solicitadas.
-3. Atualize ou crie a especificação da fase em `docs/specifications/PHASE-XX-SPEC.md` **antes** de escrever código de produção.
-4. Consulte as regras detalhadas em `.agents/`:
-   - `.agents/architecture.md` — Camadas, dependências unidirecionais e critérios de revisão modular.
-   - `.agents/frontend.md` — Regras de Angular 22 standalone, zoneless, Signals, templates/estilos externos e i18n.
-   - `.agents/engine.md` — Regras de pureza, determinismo, PRNG e contratos `.model.ts`.
-   - `.agents/testing-and-git.md` — Padrões de Vitest, Playwright, Conventional Commits e relatórios de fase.
+> Antes de criar, modificar, mover ou refatorar arquivos, o agente deverá identificar as Rules e Skills aplicáveis à atividade.
+>
+> Nenhum componente Angular poderá utilizar HTML ou SCSS inline.
+>
+> Interfaces e aliases de tipos de produção deverão ser declarados exclusivamente em arquivos `.model.ts`.
+>
+> A arquitetura feature-based e os limites entre Angular e Game Engine deverão ser preservados.
+>
+> Nenhuma implementação poderá ser considerada concluída sem executar as validações arquiteturais e os testes aplicáveis.
+>
+> Em caso de conflito entre uma solicitação de implementação e as regras arquiteturais, o agente deverá registrar o conflito e propor uma solução compatível, sem ignorar silenciosamente as regras.
 
-## Comandos principais
+## Governança em `.agents/`
 
-- `npm run lint` — ESLint
+- **Rules (`.agents/rules/`):**
+  - `angular-architecture.md`, `angular-file-separation.md`, `angular-models.md`, `angular-signals-zoneless.md`, `feature-based-architecture.md`, `game-engine-boundaries.md`, `procedural-generation.md`, `typescript-standards.md`, `testing-standards.md`, `documentation-standards.md`, `performance-standards.md`, `definition-of-done.md`.
+- **Skills (`.agents/skills/*/SKILL.md`):**
+  - `angular-component-development`, `angular-feature-development`, `angular-code-refactoring`, `typescript-model-development`, `game-engine-development`, `procedural-asset-development`, `architecture-audit`, `automated-testing`, `specification-driven-development`.
+- **Workflows e Checklists:** `.agents/workflows/` e `.agents/checklists/`.
+
+## Organização Arquitetural
+
+- `src/app/core/` — Infraestrutura transversal (sem regras de Pokémon/combate/guilda).
+- `src/app/shared/` — Componentes e serviços genéricos reutilizáveis (sem depender de `features/`).
+- `src/app/features/` — Features lazy-loaded (`menu`, `play`, `dev-tools`, `design-system`, `settings`).
+- `src/app/game-engine/` — Engine isolada (`domain`, `simulation`, `procedural`, `rendering`, `input`, `audio`).
+- `tools/architecture/` — Validador AST automatizado (`ARCH-001` a `ARCH-015`).
+
+## Comandos de Validação
+
 - `npm run format:check` — Prettier check
-- `npm run typecheck` — `tsc --noEmit`
+- `npm run lint` — ESLint
+- `npm run typecheck` — `tsc -b --noEmit`
+- `npm run architecture:check` — Validador AST (`ARCH-001`..`015`)
+- `npm run architecture:test` — Testes do validador AST
 - `npm test` — Testes unitários (Vitest)
 - `npm run build` — Build de produção Angular
 - `npm run test:e2e` — Testes end-to-end (Playwright)
+- `npm run validate` — Executa `format:check`, `lint`, `typecheck`, `architecture:check`, `test` e `build` em sequência.
 
-## Regra de ouro de evidência
+## Regra de Ouro de Evidência
 
-Nunca declare um requisito como concluído sem executar os comandos reais e registrar as evidências em `docs/reports/PHASE-XX-REPORT.md`.
+Nunca declare um requisito como concluído sem executar `npm run validate` e registrar as evidências reais em `docs/reports/`.

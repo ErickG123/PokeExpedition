@@ -4,12 +4,7 @@ import {
   GenerationVersion,
   TextureRecipe,
 } from '../models/procedural-contracts.model';
-
-export interface ValidationResult<T> {
-  readonly valid: boolean;
-  readonly value?: T;
-  readonly errors: readonly string[];
-}
+import { ValidationResult } from '../models/procedural-runtime.model';
 
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;

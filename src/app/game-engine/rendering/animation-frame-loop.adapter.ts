@@ -1,12 +1,5 @@
 import { FrameLoopPort } from '../domain';
-
-export interface FrameLoopHost {
-  requestAnimationFrame(cb: (timestampMs: number) => void): number;
-  cancelAnimationFrame(handle: number): void;
-  addVisibilityListener?(listener: () => void): void;
-  removeVisibilityListener?(listener: () => void): void;
-  isHidden?(): boolean;
-}
+import { FrameLoopHost } from './rendering.model';
 
 function createDefaultHost(): FrameLoopHost {
   return {

@@ -1,18 +1,6 @@
 import { SeedValue, canonicalStringify, hashString32 } from '../../domain';
-import { hashString32 as _unused } from '../../domain';
-import {
-  AssetDefinition,
-  AssetRecipe,
-  GeneratedResourceManifest,
-  ProceduralQuality,
-} from '../models/procedural-contracts.model';
-
-export interface CachedAssetEntry {
-  readonly key: string;
-  readonly definition: AssetDefinition;
-  readonly manifest: GeneratedResourceManifest;
-  readonly memoryBytes: number;
-}
+import { AssetRecipe, ProceduralQuality } from '../models/procedural-contracts.model';
+import { CachedAssetEntry } from '../models/procedural-runtime.model';
 
 export function buildProceduralCacheKey(
   recipe: AssetRecipe,

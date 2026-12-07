@@ -1,5 +1,6 @@
+import type * as THREE from 'three';
 import { QualityPreset } from '../../core/models/app-settings.model';
-import { Bounds2D, Vec2, Vec3 } from '../domain';
+import { Bounds2D, EntityRecord, Vec2, Vec3 } from '../domain';
 
 export interface QualityProfile {
   readonly maxDpr: number;
@@ -65,3 +66,34 @@ export const QUALITY_PROFILES: Readonly<Record<QualityPreset, QualityProfile>> =
     antialias: true,
   },
 };
+
+export interface FrameLoopHost {
+  requestAnimationFrame(cb: (timestampMs: number) => void): number;
+  cancelAnimationFrame(handle: number): void;
+  addVisibilityListener?(listener: () => void): void;
+  removeVisibilityListener?(listener: () => void): void;
+  isHidden?(): boolean;
+}
+
+export interface BuiltProceduralMesh {
+  readonly group: THREE.Group;
+  readonly geometryKeys: readonly string[];
+  readonly materialKeys: readonly string[];
+}
+
+export interface DisposableResource {
+  dispose(): void;
+}
+
+export interface CacheEntry<T extends DisposableResource> {
+  readonly resource: T;
+  refCount: number;
+}
+
+export interface RenderedEntityEntry {
+  readonly group: THREE.Group;
+  readonly tag: EntityRecord['tag'];
+  readonly keys: readonly string[];
+  prevPosition: Vec3;
+  currPosition: Vec3;
+}

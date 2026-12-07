@@ -14,19 +14,10 @@ import {
   normalizeSeedInput,
   restoreRandomStream,
 } from '../domain';
-import { FixedTimestepClock, FixedTimestepConfig } from './fixed-timestep-clock';
+import { FixedTimestepClock } from './fixed-timestep-clock';
+import { SimulationEngineConfig, StepResult } from './simulation.model';
 import { SIMULATION_PIPELINE } from './systems/pipeline';
 import { TickStepContext } from './systems/simulation-context.model';
-
-export interface SimulationEngineConfig extends FixedTimestepConfig {
-  readonly seed: SeedValue | string | number;
-  readonly bounds?: Bounds2D;
-}
-
-export interface StepResult {
-  readonly ticksExecuted: number;
-  readonly snapshot: SimulationSnapshot;
-}
 
 const DEFAULT_BOUNDS: Bounds2D = {
   minX: -64,

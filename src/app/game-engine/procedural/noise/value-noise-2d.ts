@@ -1,4 +1,5 @@
 import { SeedValue } from '../../domain';
+import { FbmOptions } from '../models/procedural-runtime.model';
 
 function hashCoords2D(seed: SeedValue, ix: number, iy: number): number {
   let h = (seed ^ Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263)) >>> 0;
@@ -30,12 +31,6 @@ export function valueNoise2D(seed: SeedValue, x: number, y: number): number {
   const n11 = hashCoords2D(seed, ix + 1, iy + 1);
 
   return lerp(lerp(n00, n10, u), lerp(n01, n11, u), v);
-}
-
-export interface FbmOptions {
-  readonly octaves?: number;
-  readonly persistence?: number;
-  readonly lacunarity?: number;
 }
 
 /** Deterministic Fractal Brownian Motion (fBm) in [0, 1]. */

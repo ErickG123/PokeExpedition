@@ -1,12 +1,7 @@
 import * as THREE from 'three';
 import { AssetDefinition, GeometricPrimitiveDescriptor } from '../procedural';
+import { BuiltProceduralMesh } from './rendering.model';
 import { ResourceCache } from './resource-cache';
-
-export interface BuiltProceduralMesh {
-  readonly group: THREE.Group;
-  readonly geometryKeys: readonly string[];
-  readonly materialKeys: readonly string[];
-}
 
 function createGeometryForDescriptor(desc: GeometricPrimitiveDescriptor): THREE.BufferGeometry {
   const [a = 1, b = 1, c = 1, d = 8] = desc.dimensions;

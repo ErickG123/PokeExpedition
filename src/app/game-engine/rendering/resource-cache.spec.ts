@@ -1,4 +1,5 @@
-import { DisposableResource, ResourceCache } from './resource-cache';
+import { DisposableResource } from './rendering.model';
+import { ResourceCache } from './resource-cache';
 
 describe('ResourceCache', () => {
   it('tracks refcounts and disposes only when refCount reaches zero', () => {
