@@ -24,42 +24,75 @@ function makePineGenerator(): ProceduralAssetGenerator {
       const h = ctx.recipe.params['height'] ?? 3.2;
       const r = ctx.recipe.params['radius'] ?? 0.95;
       const seg = Math.max(5, Math.round(ctx.recipe.params['segments'] ?? 6));
-      const tilt = (ctx.rng.nextFloat() - 0.5) * (ctx.recipe.params['tilt'] ?? 0.05);
-      const trunkH = r4(h * 0.36);
+      const tilt = (ctx.rng.nextFloat() - 0.5) * (ctx.recipe.params['tilt'] ?? 0.06);
+      const asymX = (ctx.rng.nextFloat() - 0.5) * r * 0.16;
+      const asymZ = (ctx.rng.nextFloat() - 0.5) * r * 0.16;
+      const trunkH = r4(h * 0.42);
 
       const primitives: readonly GeometricPrimitiveDescriptor[] = [
+        // Tapered main trunk
         {
           kind: 'cylinder',
-          dimensions: [r4(r * 0.14), r4(r * 0.22), trunkH, seg],
+          dimensions: [r4(r * 0.12), r4(r * 0.24), trunkH, seg],
           position: vec3(0, r4(trunkH * 0.5), 0),
-          rotationRadians: vec3(r4(tilt), 0, 0),
+          rotationRadians: vec3(r4(tilt), 0, r4(-tilt * 0.6)),
           colorHex: '#5c4028',
           roughness: 0.9,
           metalness: 0.02,
         },
+        // Flared root buttresses anchored at y = 0
         {
-          kind: 'cone',
-          dimensions: [r4(r), r4(h * 0.44), seg],
-          position: vec3(0, r4(trunkH + h * 0.16), 0),
-          rotationRadians: vec3(r4(tilt * 0.7), 0, 0),
+          kind: 'box',
+          dimensions: [r4(r * 0.44), r4(trunkH * 0.22), r4(r * 0.16)],
+          position: vec3(0, r4(trunkH * 0.1), 0),
+          rotationRadians: vec3(0, 0.5, 0),
+          colorHex: '#4b3320',
+          roughness: 0.92,
+          metalness: 0.02,
+        },
+        {
+          kind: 'box',
+          dimensions: [r4(r * 0.16), r4(trunkH * 0.2), r4(r * 0.42)],
+          position: vec3(0, r4(trunkH * 0.09), 0),
+          rotationRadians: vec3(0, -0.35, 0),
+          colorHex: '#4b3320',
+          roughness: 0.92,
+          metalness: 0.02,
+        },
+        // Asymmetric lower bough clusters
+        {
+          kind: 'dodecahedron',
+          dimensions: [r4(r * 0.72), 0],
+          position: vec3(r4(asymX), r4(trunkH + h * 0.14), r4(asymZ)),
+          rotationRadians: vec3(r4(tilt * 0.7), 0.3, 0.08),
           colorHex: '#2c5e34',
-          roughness: 0.85,
+          roughness: 0.86,
           metalness: 0.02,
         },
         {
+          kind: 'dodecahedron',
+          dimensions: [r4(r * 0.56), 0],
+          position: vec3(r4(-asymX * 1.4 + r * 0.22), r4(trunkH + h * 0.18), r4(-asymZ)),
+          rotationRadians: vec3(0.05, 1.1, -0.06),
+          colorHex: '#336b3b',
+          roughness: 0.85,
+          metalness: 0.02,
+        },
+        // Mid & upper layered crown
+        {
           kind: 'cone',
-          dimensions: [r4(r * 0.76), r4(h * 0.38), seg],
-          position: vec3(0, r4(trunkH + h * 0.38), 0),
-          rotationRadians: vec3(r4(tilt * 0.5), 0.4, 0),
+          dimensions: [r4(r * 0.74), r4(h * 0.36), seg],
+          position: vec3(r4(-asymX * 0.5), r4(trunkH + h * 0.36), r4(asymZ * 0.5)),
+          rotationRadians: vec3(r4(tilt * 0.5), 0.45, 0.04),
           colorHex: '#3a7842',
-          roughness: 0.85,
+          roughness: 0.84,
           metalness: 0.02,
         },
         {
           kind: 'cone',
-          dimensions: [r4(r * 0.48), r4(h * 0.3), seg],
-          position: vec3(0, r4(trunkH + h * 0.56), 0),
-          rotationRadians: vec3(0, 0.8, 0),
+          dimensions: [r4(r * 0.44), r4(h * 0.28), seg],
+          position: vec3(r4(asymX * 0.4), r4(trunkH + h * 0.54), r4(-asymZ * 0.4)),
+          rotationRadians: vec3(0, 0.9, -0.04),
           colorHex: '#4b9252',
           roughness: 0.82,
           metalness: 0.02,
@@ -71,7 +104,7 @@ function makePineGenerator(): ProceduralAssetGenerator {
         recipe: ctx.recipe,
         bounds: { min: vec3(-r, 0, -r), max: vec3(r, h, r) },
         collider: { kind: 'circle', radius: r4(r * 0.38), solid: true },
-        estimatedTriangles: seg * 8,
+        estimatedTriangles: seg * 12,
         primitives,
       };
     },
@@ -90,40 +123,52 @@ function makeRoundTreeGenerator(): ProceduralAssetGenerator {
       const trunkH = r4(h * 0.48);
 
       const primitives: readonly GeometricPrimitiveDescriptor[] = [
+        // Tapered trunk with root flare
         {
           kind: 'cylinder',
-          dimensions: [r4(r * 0.16), r4(r * 0.24), trunkH, seg],
+          dimensions: [r4(r * 0.15), r4(r * 0.28), trunkH, seg],
           position: vec3(0, r4(trunkH * 0.5), 0),
-          rotationRadians: vec3(0, 0, r4(tilt)),
-          colorHex: '#634329',
+          rotationRadians: vec3(r4(tilt), 0, r4(-tilt * 0.5)),
+          colorHex: '#63442b',
           roughness: 0.9,
           metalness: 0.02,
         },
+        // Branch fork
+        {
+          kind: 'cylinder',
+          dimensions: [r4(r * 0.08), r4(r * 0.12), r4(trunkH * 0.48), seg],
+          position: vec3(r4(r * 0.18), r4(trunkH * 0.85), r4(r * 0.08)),
+          rotationRadians: vec3(0.25, 0, -0.45),
+          colorHex: '#5c3f27',
+          roughness: 0.9,
+          metalness: 0.02,
+        },
+        // Asymmetric multi-lobe organic canopy
         {
           kind: 'dodecahedron',
-          dimensions: [r4(r * 0.72), 0],
-          position: vec3(0, r4(trunkH + r * 0.32), 0),
-          rotationRadians: vec3(0, r4(ctx.rng.nextFloat() * 1.5), 0),
-          colorHex: '#3f7d44',
+          dimensions: [r4(r * 0.68), 0],
+          position: vec3(r4(-r * 0.14), r4(trunkH + r * 0.32), r4(r * 0.08)),
+          rotationRadians: vec3(0.2, 0.4, 0.1),
+          colorHex: '#3c7c41',
           roughness: 0.84,
           metalness: 0.02,
         },
         {
           kind: 'dodecahedron',
-          dimensions: [r4(r * 0.52), 0],
-          position: vec3(r4(r * 0.32), r4(trunkH + r * 0.18), r4(r * 0.18)),
-          rotationRadians: vec3(0.2, 0.7, 0),
-          colorHex: '#559c57',
-          roughness: 0.84,
+          dimensions: [r4(r * 0.54), 0],
+          position: vec3(r4(r * 0.32), r4(trunkH + r * 0.24), r4(-r * 0.16)),
+          rotationRadians: vec3(-0.1, 1.2, 0.15),
+          colorHex: '#4d914e',
+          roughness: 0.83,
           metalness: 0.02,
         },
         {
           kind: 'dodecahedron',
           dimensions: [r4(r * 0.46), 0],
-          position: vec3(r4(-r * 0.28), r4(trunkH + r * 0.24), r4(-r * 0.2)),
-          rotationRadians: vec3(-0.2, 1.1, 0),
-          colorHex: '#4b8c4e',
-          roughness: 0.84,
+          position: vec3(r4(r * 0.04), r4(trunkH + r * 0.58), r4(-r * 0.06)),
+          rotationRadians: vec3(0.15, 2.0, -0.1),
+          colorHex: '#5aa357',
+          roughness: 0.81,
           metalness: 0.02,
         },
       ];
