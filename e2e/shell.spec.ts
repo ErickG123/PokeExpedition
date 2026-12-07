@@ -1,7 +1,55 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Phase 00 Shell', () => {
-  test('renders in PT-BR, switches to EN, navigates routes, and makes no external network calls', async ({
+const VIEWPORTS = [
+  { name: 'mobile', width: 360, height: 800 },
+  { name: 'tablet', width: 768, height: 1024 },
+  { name: 'desktop', width: 1366, height: 768 },
+] as const;
+
+test.describe('Phase 01 Design System & Shell', () => {
+  for (const vp of VIEWPORTS) {
+    test(`has zero horizontal overflow at ${vp.width}x${vp.height} across routes`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+
+      for (const route of ['/', '/dev-tools', '/dev-tools/design-system', '/settings', '/play']) {
+        await page.goto(route);
+        const overflow = await page.evaluate(() => {
+          return document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        });
+        expect(overflow, `Overflow detected on ${route} at ${vp.width}x${vp.height}`).toBe(false);
+      }
+
+      if (vp.name === 'mobile') {
+        await page.goto('/');
+        await page.screenshot({
+          path: 'docs/reports/assets/phase-01/menu-360x800.png',
+          fullPage: true,
+        });
+      }
+      if (vp.name === 'tablet') {
+        await page.goto('/play');
+        await page.screenshot({
+          path: 'docs/reports/assets/phase-01/play-hud-768x1024.png',
+        });
+      }
+      if (vp.name === 'desktop') {
+        await page.goto('/');
+        await page.screenshot({
+          path: 'docs/reports/assets/phase-01/menu-1366x768.png',
+          fullPage: true,
+        });
+        await page.goto('/dev-tools/design-system');
+        await page.screenshot({
+          path: 'docs/reports/assets/phase-01/design-system-1366x768.png',
+          fullPage: true,
+        });
+      }
+    });
+  }
+
+  test('supports keyboard, modal focus/Escape, toasts, i18n, and offline zero-network runtime', async ({
     page,
   }) => {
     const externalRequests: string[] = [];
@@ -20,32 +68,41 @@ test.describe('Phase 00 Shell', () => {
       }
     });
 
+    await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'PokéExpedition' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Base da Guilda' })).toBeVisible();
 
-    // Navigate to Play and verify explicit unavailable notice
-    await page.getByRole('link', { name: 'Jogar' }).click();
-    await expect(page.getByRole('heading', { name: 'Expedição (Jogar)' })).toBeVisible();
-    await expect(page.getByText('Recurso ainda em construção')).toBeVisible();
+    // Continue must be disabled without local save
+    await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
 
-    // Navigate to Lab
-    await page.getByRole('link', { name: 'Laboratório' }).click();
-    await expect(page.getByRole('heading', { name: 'Laboratório Procedural' })).toBeVisible();
+    // Open New Game modal and close via Escape
+    await page.getByRole('button', { name: 'Novo jogo' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
 
-    // Navigate to Settings and switch language to EN and theme to Light
+    // Navigate to Design System and trigger toast
+    await page.getByRole('link', { name: 'Dev Tools' }).click();
+    await page.getByRole('link', { name: 'Abrir ferramenta' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Demonstração do Design System' }),
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Exibir toast de status' }).click();
+    await expect(page.getByText('Preferência de interface validada com sucesso.')).toBeVisible();
+
+    // Switch language to EN and theme to Light in Settings
     await page.getByRole('link', { name: 'Configurações' }).click();
     await page.getByRole('button', { name: 'English' }).click();
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
-    await page.getByRole('button', { name: 'Light' }).click();
+    await page.getByRole('button', { name: 'Light (Parchment)' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    // Keyboard navigation back to Menu
-    await page.getByRole('link', { name: 'Back to menu' }).focus();
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { name: 'Guild Base' })).toBeVisible();
+    // Verify full-viewport Play route HUD
+    await page.getByRole('link', { name: 'Play' }).click();
+    await expect(page.getByTestId('game-canvas-slot')).toBeVisible();
+    await expect(page.getByText('HUD ready')).toBeVisible();
 
     expect(externalRequests).toEqual([]);
     expect(consoleErrors).toEqual([]);

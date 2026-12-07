@@ -1,0 +1,64 @@
+<section class="ds-page" aria-labelledby="ds-heading">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="ds-header">
+    <h2 id="ds-heading">{{ 'designSystem.heading' | transloco }}</h2>
+    <p>{{ 'designSystem.description' | transloco }}</p>
+  </header>
+
+  <section class="ds-section" aria-labelledby="ds-tokens-heading">
+    <h3 id="ds-tokens-heading">{{ 'designSystem.tokensSection' | transloco }}</h3>
+    <div class="swatch-grid">
+      <div class="swatch swatch--bg">bg</div>
+      <div class="swatch swatch--elevated">elevated</div>
+      <div class="swatch swatch--wood">wood</div>
+      <div class="swatch swatch--accent">accent</div>
+      <div class="swatch swatch--warm">warm</div>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-icons-heading">
+    <h3 id="ds-icons-heading">{{ 'designSystem.iconsSection' | transloco }}</h3>
+    <div class="icon-grid">
+      @for (icon of iconList; track icon) {
+        <div class="icon-chip">
+          <app-icon [name]="icon" [size]="20" />
+          <span>{{ icon }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-states-heading">
+    <h3 id="ds-states-heading">{{ 'designSystem.statesSection' | transloco }}</h3>
+    <div class="state-grid">
+      <app-state-panel state="loading" title="Loading" description="Estado de carregamento." />
+      <app-state-panel state="empty" title="Empty" description="Nenhum item encontrado." />
+      <app-state-panel state="error" title="Error" description="Falha simulada de exemplo." />
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-overlays-heading">
+    <h3 id="ds-overlays-heading">{{ 'designSystem.overlaysSection' | transloco }}</h3>
+    <div class="overlay-actions">
+      <button type="button" class="btn-primary" (click)="openModal()">
+        {{ 'designSystem.openModalBtn' | transloco }}
+      </button>
+      <button type="button" class="btn-secondary" (click)="triggerToast()">
+        {{ 'designSystem.showToastBtn' | transloco }}
+      </button>
+    </div>
+  </section>
+</section>
+
+<app-modal-dialog
+  [open]="modalOpen()"
+  [title]="'designSystem.modalTitle' | transloco"
+  [closeLabel]="'status.close' | transloco"
+  (closed)="closeModal()"
+>
+  <p class="modal-text">{{ 'designSystem.modalBody' | transloco }}</p>
+  <button type="button" class="btn-primary" (click)="closeModal()">
+    {{ 'status.close' | transloco }}
+  </button>
+</app-modal-dialog>

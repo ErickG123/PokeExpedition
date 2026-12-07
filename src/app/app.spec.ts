@@ -36,7 +36,7 @@ describe('App Shell', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('PokéExpedition');
     expect(compiled.textContent).toContain('Jogar');
-    expect(compiled.textContent).toContain('Laboratório');
+    expect(compiled.textContent).toContain('Dev Tools');
     expect(compiled.textContent).toContain('Configurações');
   });
 
@@ -52,7 +52,7 @@ describe('App Shell', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Play');
-    expect(compiled.textContent).toContain('Laboratory');
+    expect(compiled.textContent).toContain('Dev Tools');
     expect(compiled.textContent).toContain('Settings');
   });
 });

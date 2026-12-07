@@ -1,0 +1,19 @@
+<section
+  class="state-panel"
+  [attr.data-state]="state()"
+  [attr.role]="state() === 'error' ? 'alert' : 'status'"
+>
+  <div class="state-header">
+    <app-icon
+      [name]="state() === 'error' || state() === 'unavailable' ? 'warning' : 'info'"
+      [size]="20"
+    />
+    <h3>{{ title() }}</h3>
+  </div>
+  <p>{{ description() }}</p>
+  @if (actionLabel()) {
+    <button type="button" class="state-action" (click)="actionTriggered.emit()">
+      {{ actionLabel() }}
+    </button>
+  }
+</section>

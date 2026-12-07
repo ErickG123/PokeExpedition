@@ -1,54 +1,119 @@
-<section class="settings-card" aria-labelledby="settings-heading">
-  <h2 id="settings-heading">{{ 'settings.heading' | transloco }}</h2>
+<section class="settings-page" aria-labelledby="settings-heading">
+  <app-breadcrumbs [items]="breadcrumbs()" />
 
-  <fieldset class="setting-group">
-    <legend>{{ 'settings.languageLabel' | transloco }}</legend>
-    <div class="option-row">
+  <div class="settings-card">
+    <h2 id="settings-heading">{{ 'settings.heading' | transloco }}</h2>
+
+    <fieldset class="setting-group">
+      <legend>{{ 'settings.languageLabel' | transloco }}</legend>
+      <div class="option-row">
+        <button
+          type="button"
+          class="option-btn"
+          [attr.aria-pressed]="preferences.language() === 'pt-BR'"
+          [class.is-active]="preferences.language() === 'pt-BR'"
+          (click)="setLanguage('pt-BR')"
+        >
+          {{ 'settings.languagePtBr' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="option-btn"
+          [attr.aria-pressed]="preferences.language() === 'en'"
+          [class.is-active]="preferences.language() === 'en'"
+          (click)="setLanguage('en')"
+        >
+          {{ 'settings.languageEn' | transloco }}
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset class="setting-group">
+      <legend>{{ 'settings.themeLabel' | transloco }}</legend>
+      <div class="option-row">
+        <button
+          type="button"
+          class="option-btn"
+          [attr.aria-pressed]="preferences.theme() === 'dark'"
+          [class.is-active]="preferences.theme() === 'dark'"
+          (click)="setTheme('dark')"
+        >
+          {{ 'settings.themeDark' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="option-btn"
+          [attr.aria-pressed]="preferences.theme() === 'light'"
+          [class.is-active]="preferences.theme() === 'light'"
+          (click)="setTheme('light')"
+        >
+          {{ 'settings.themeLight' | transloco }}
+        </button>
+      </div>
+    </fieldset>
+
+    <div class="setting-group">
+      <label class="range-label" for="master-volume">
+        <span>{{ 'settings.volumeLabel' | transloco }}</span>
+        <span class="range-value">{{ preferences.masterVolume() }}%</span>
+      </label>
+      <input
+        id="master-volume"
+        type="range"
+        min="0"
+        max="100"
+        [value]="preferences.masterVolume()"
+        (input)="onVolumeChange($event)"
+      />
+    </div>
+
+    <fieldset class="setting-group">
+      <legend>{{ 'settings.qualityLabel' | transloco }}</legend>
+      <div class="option-row">
+        <button
+          type="button"
+          class="option-btn"
+          [attr.aria-pressed]="preferences.qualityPreset() === 'low'"
+          [class.is-active]="preferences.qualityPreset() === 'low'"
+          (click)="setQuality('low')"
+        >
+          {{ 'settings.qualityLow' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="option-btn"
+          [attr.aria-pressed]="preferences.qualityPreset() === 'medium'"
+          [class.is-active]="preferences.qualityPreset() === 'medium'"
+          (click)="setQuality('medium')"
+        >
+          {{ 'settings.qualityMedium' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="option-btn"
+          [attr.aria-pressed]="preferences.qualityPreset() === 'high'"
+          [class.is-active]="preferences.qualityPreset() === 'high'"
+          (click)="setQuality('high')"
+        >
+          {{ 'settings.qualityHigh' | transloco }}
+        </button>
+      </div>
+    </fieldset>
+
+    <div class="setting-group">
+      <span class="group-title">{{ 'settings.reducedMotionLabel' | transloco }}</span>
       <button
         type="button"
         class="option-btn"
-        [attr.aria-pressed]="preferences.language() === 'pt-BR'"
-        [class.is-active]="preferences.language() === 'pt-BR'"
-        (click)="setLanguage('pt-BR')"
+        [attr.aria-pressed]="preferences.reducedMotion()"
+        [class.is-active]="preferences.reducedMotion()"
+        (click)="toggleReducedMotion()"
       >
-        {{ 'settings.languagePtBr' | transloco }}
-      </button>
-      <button
-        type="button"
-        class="option-btn"
-        [attr.aria-pressed]="preferences.language() === 'en'"
-        [class.is-active]="preferences.language() === 'en'"
-        (click)="setLanguage('en')"
-      >
-        {{ 'settings.languageEn' | transloco }}
+        {{ 'settings.reducedMotionToggle' | transloco }}
       </button>
     </div>
-  </fieldset>
 
-  <fieldset class="setting-group">
-    <legend>{{ 'settings.themeLabel' | transloco }}</legend>
-    <div class="option-row">
-      <button
-        type="button"
-        class="option-btn"
-        [attr.aria-pressed]="preferences.theme() === 'dark'"
-        [class.is-active]="preferences.theme() === 'dark'"
-        (click)="setTheme('dark')"
-      >
-        {{ 'settings.themeDark' | transloco }}
-      </button>
-      <button
-        type="button"
-        class="option-btn"
-        [attr.aria-pressed]="preferences.theme() === 'light'"
-        [class.is-active]="preferences.theme() === 'light'"
-        (click)="setTheme('light')"
-      >
-        {{ 'settings.themeLight' | transloco }}
-      </button>
-    </div>
-  </fieldset>
-
-  <p class="saved-note" role="status">{{ 'settings.savedNote' | transloco }}</p>
-  <a class="back-link" routerLink="/">{{ 'nav.backToMenu' | transloco }}</a>
+    <p class="saved-note" role="status">{{ 'settings.savedNote' | transloco }}</p>
+    <a class="back-link" routerLink="/">{{ 'nav.backToMenu' | transloco }}</a>
+  </div>
 </section>

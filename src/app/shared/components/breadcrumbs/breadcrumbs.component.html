@@ -1,0 +1,18 @@
+<nav class="breadcrumbs" [attr.aria-label]="ariaLabel()">
+  <ol class="breadcrumb-list">
+    @for (item of items(); track item.label; let isLast = $last) {
+      <li class="breadcrumb-entry">
+        @if (item.route && !isLast) {
+          <a class="breadcrumb-link" [routerLink]="item.route">{{ item.label }}</a>
+        } @else {
+          <span class="breadcrumb-current" [attr.aria-current]="isLast ? 'page' : null">{{
+            item.label
+          }}</span>
+        }
+        @if (!isLast) {
+          <app-icon name="chevron-right" [size]="14" />
+        }
+      </li>
+    }
+  </ol>
+</nav>

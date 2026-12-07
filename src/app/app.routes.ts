@@ -10,8 +10,21 @@ export const routes: Routes = [
     loadComponent: () => import('./features/play/play.component').then((m) => m.PlayComponent),
   },
   {
+    path: 'dev-tools',
+    loadComponent: () =>
+      import('./features/dev-tools/dev-tools.component').then((m) => m.DevToolsComponent),
+  },
+  {
+    path: 'dev-tools/design-system',
+    loadComponent: () =>
+      import('./features/design-system/design-system-demo.component').then(
+        (m) => m.DesignSystemDemoComponent,
+      ),
+  },
+  {
     path: 'lab',
-    loadComponent: () => import('./features/lab/lab.component').then((m) => m.LabComponent),
+    redirectTo: 'dev-tools',
+    pathMatch: 'full',
   },
   {
     path: 'settings',

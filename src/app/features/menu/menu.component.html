@@ -1,35 +1,85 @@
 <section class="menu-section" aria-labelledby="menu-heading">
   <header class="menu-header">
-    <h2 id="menu-heading">{{ 'menu.heading' | transloco }}</h2>
+    <div class="heading-row">
+      <app-icon name="compass" [size]="24" />
+      <h2 id="menu-heading">{{ 'menu.heading' | transloco }}</h2>
+    </div>
     <p>{{ 'menu.description' | transloco }}</p>
   </header>
 
   <div class="menu-grid">
-    <article class="menu-card">
+    <article class="menu-card menu-card--wood">
       <div class="card-top">
-        <h3>{{ 'menu.playCardTitle' | transloco }}</h3>
+        <div class="card-title">
+          <app-icon name="play" [size]="18" />
+          <h3>{{ 'menu.newGame' | transloco }}</h3>
+        </div>
         <span class="status-pill status-pill--pending">{{ 'menu.statusPreview' | transloco }}</span>
       </div>
-      <p>{{ 'menu.playCardDesc' | transloco }}</p>
-      <a class="card-action" routerLink="/play">{{ 'menu.openAction' | transloco }}</a>
+      <p>{{ 'menu.newGameDesc' | transloco }}</p>
+      <button type="button" class="card-action" (click)="openNewGameModal()">
+        {{ 'menu.newGame' | transloco }}
+      </button>
     </article>
 
     <article class="menu-card">
       <div class="card-top">
-        <h3>{{ 'menu.labCardTitle' | transloco }}</h3>
-        <span class="status-pill status-pill--pending">{{ 'menu.statusPreview' | transloco }}</span>
+        <div class="card-title">
+          <app-icon name="continue" [size]="18" />
+          <h3>{{ 'menu.continueGame' | transloco }}</h3>
+        </div>
+        <span class="status-pill status-pill--locked">{{ 'menu.statusLocked' | transloco }}</span>
       </div>
-      <p>{{ 'menu.labCardDesc' | transloco }}</p>
-      <a class="card-action" routerLink="/lab">{{ 'menu.openAction' | transloco }}</a>
+      <p>{{ 'menu.continueDisabledHint' | transloco }}</p>
+      <button
+        type="button"
+        class="card-action"
+        [disabled]="!saveAvailability.hasLocalSave()"
+        routerLink="/play"
+      >
+        {{ 'menu.continueGame' | transloco }}
+      </button>
     </article>
 
     <article class="menu-card">
       <div class="card-top">
-        <h3>{{ 'menu.settingsCardTitle' | transloco }}</h3>
+        <div class="card-title">
+          <app-icon name="wrench" [size]="18" />
+          <h3>{{ 'menu.devToolsTitle' | transloco }}</h3>
+        </div>
         <span class="status-pill status-pill--ready">{{ 'menu.statusAvailable' | transloco }}</span>
       </div>
-      <p>{{ 'menu.settingsCardDesc' | transloco }}</p>
+      <p>{{ 'menu.devToolsDesc' | transloco }}</p>
+      <a class="card-action" routerLink="/dev-tools">{{ 'menu.openAction' | transloco }}</a>
+    </article>
+
+    <article class="menu-card">
+      <div class="card-top">
+        <div class="card-title">
+          <app-icon name="settings" [size]="18" />
+          <h3>{{ 'menu.settingsTitle' | transloco }}</h3>
+        </div>
+        <span class="status-pill status-pill--ready">{{ 'menu.statusAvailable' | transloco }}</span>
+      </div>
+      <p>{{ 'menu.settingsDesc' | transloco }}</p>
       <a class="card-action" routerLink="/settings">{{ 'menu.openAction' | transloco }}</a>
     </article>
   </div>
 </section>
+
+<app-modal-dialog
+  [open]="newGameModalOpen()"
+  [title]="'menu.newGameModalTitle' | transloco"
+  [closeLabel]="'status.close' | transloco"
+  (closed)="closeNewGameModal()"
+>
+  <p class="modal-copy">{{ 'menu.newGameModalBody' | transloco }}</p>
+  <div class="modal-actions">
+    <button type="button" class="btn-secondary" (click)="closeNewGameModal()">
+      {{ 'status.close' | transloco }}
+    </button>
+    <button type="button" class="card-action" (click)="proceedToViewportPreview()">
+      {{ 'menu.openViewportPreview' | transloco }}
+    </button>
+  </div>
+</app-modal-dialog>

@@ -3,7 +3,7 @@
 | Fase | Especificação                                          | ADRs Relacionados   | Entregável Principal                                            | Status                                                          |
 | ---- | ------------------------------------------------------ | ------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
 | 00   | [PHASE-00-SPEC.md](../specifications/PHASE-00-SPEC.md) | ADR-0001 a ADR-0006 | Fundação Angular 22, SDD, CI/CD, Engine contracts, Shell mínimo | Concluído ([PHASE-00-REPORT.md](../reports/PHASE-00-REPORT.md)) |
-| 01   | A definir na Fase 01                                   | ADR-0001            | Shell, design system, navegação, responsividade e i18n completo | Pendente                                                        |
+| 01   | [PHASE-01-SPEC.md](../specifications/PHASE-01-SPEC.md) | ADR-0001            | Shell, design system, navegação, responsividade e i18n completo | Concluído ([PHASE-01-REPORT.md](../reports/PHASE-01-REPORT.md)) |
 | 02   | A definir na Fase 02                                   | ADR-0001, ADR-0002  | Engine pura, relógio determinístico e snapshots                 | Pendente                                                        |
 | 03   | A definir na Fase 03                                   | ADR-0005            | Renderer Three.js, câmera ortográfica e 3 entidades geométricas | Pendente                                                        |
 | 04   | A definir na Fase 04                                   | ADR-0002, ADR-0006  | Núcleo procedural e contratos de assets                         | Pendente                                                        |

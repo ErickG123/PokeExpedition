@@ -1,0 +1,25 @@
+<div class="toast-region" aria-live="polite" aria-atomic="false">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast-item" [attr.data-tone]="toast.tone" role="status">
+      <app-icon
+        [name]="
+          toast.tone === 'success'
+            ? 'check'
+            : toast.tone === 'warning' || toast.tone === 'error'
+              ? 'warning'
+              : 'info'
+        "
+        [size]="18"
+      />
+      <span class="toast-text">{{ toast.text }}</span>
+      <button
+        type="button"
+        class="toast-dismiss"
+        [attr.aria-label]="dismissLabel()"
+        (click)="toastService.dismiss(toast.id)"
+      >
+        <app-icon name="close" [size]="16" />
+      </button>
+    </div>
+  }
+</div>

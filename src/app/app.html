@@ -1,43 +1,45 @@
 <a class="skip-link" href="#main-content">{{ 'app.skipToContent' | transloco }}</a>
 
-<div class="shell">
-  <header class="shell-header">
-    <div class="brand">
-      <div class="brand-title-row">
-        <h1>{{ 'app.title' | transloco }}</h1>
-        <span class="phase-badge">{{ 'app.phaseBadge' | transloco }}</span>
+<div class="shell" [class.shell--viewport]="isViewportRoute()">
+  @if (!isViewportRoute()) {
+    <header class="shell-header">
+      <div class="brand">
+        <div class="brand-title-row">
+          <h1>{{ 'app.title' | transloco }}</h1>
+          <span class="phase-badge">{{ 'app.phaseBadge' | transloco }}</span>
+        </div>
+        <p class="brand-subtitle">{{ 'app.subtitle' | transloco }}</p>
       </div>
-      <p class="brand-subtitle">{{ 'app.subtitle' | transloco }}</p>
-    </div>
 
-    <nav class="shell-nav" aria-label="Navegação principal">
-      <a
-        routerLink="/"
-        routerLinkActive="is-active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="nav-link"
-      >
-        {{ 'nav.menu' | transloco }}
-      </a>
-      <a routerLink="/play" routerLinkActive="is-active" class="nav-link">
-        {{ 'nav.play' | transloco }}
-      </a>
-      <a routerLink="/lab" routerLinkActive="is-active" class="nav-link">
-        {{ 'nav.lab' | transloco }}
-      </a>
-      <a routerLink="/settings" routerLinkActive="is-active" class="nav-link">
-        {{ 'nav.settings' | transloco }}
-      </a>
-      <button
-        type="button"
-        class="lang-toggle"
-        [attr.aria-label]="preferences.language()"
-        (click)="toggleLanguage()"
-      >
-        {{ preferences.language() }}
-      </button>
-    </nav>
-  </header>
+      <nav class="shell-nav" [attr.aria-label]="'app.mainNavLabel' | transloco">
+        <a
+          routerLink="/"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link"
+        >
+          {{ 'nav.menu' | transloco }}
+        </a>
+        <a routerLink="/play" routerLinkActive="is-active" class="nav-link">
+          {{ 'nav.play' | transloco }}
+        </a>
+        <a routerLink="/dev-tools" routerLinkActive="is-active" class="nav-link">
+          {{ 'nav.devTools' | transloco }}
+        </a>
+        <a routerLink="/settings" routerLinkActive="is-active" class="nav-link">
+          {{ 'nav.settings' | transloco }}
+        </a>
+        <button
+          type="button"
+          class="lang-toggle"
+          [attr.aria-label]="preferences.language()"
+          (click)="toggleLanguage()"
+        >
+          {{ preferences.language() }}
+        </button>
+      </nav>
+    </header>
+  }
 
   <main id="main-content" class="shell-main" tabindex="-1">
     @if (preferences.isLoading()) {
@@ -54,3 +56,5 @@
     <router-outlet />
   </main>
 </div>
+
+<app-toast-container [dismissLabel]="'status.dismiss' | transloco" />

@@ -2,11 +2,21 @@ export type AppLanguage = 'pt-BR' | 'en';
 
 export type AppTheme = 'light' | 'dark';
 
+export type QualityPreset = 'low' | 'medium' | 'high';
+
 export type AppLoadStatus = 'ready' | 'loading' | 'error';
 
 export interface AppPreferences {
   readonly language: AppLanguage;
   readonly theme: AppTheme;
+  readonly masterVolume: number;
+  readonly qualityPreset: QualityPreset;
+  readonly reducedMotion: boolean;
+}
+
+export interface PreferencesStorageAdapter {
+  load(): Partial<AppPreferences> | null;
+  save(preferences: AppPreferences): void;
 }
 
 export interface TranslationDictionary {
@@ -15,11 +25,13 @@ export interface TranslationDictionary {
     readonly subtitle: string;
     readonly skipToContent: string;
     readonly phaseBadge: string;
+    readonly mainNavLabel: string;
   };
   readonly nav: {
     readonly menu: string;
     readonly play: string;
-    readonly lab: string;
+    readonly devTools: string;
+    readonly designSystem: string;
     readonly settings: string;
     readonly backToMenu: string;
   };
@@ -28,29 +40,66 @@ export interface TranslationDictionary {
     readonly errorPrefix: string;
     readonly retry: string;
     readonly unavailableTitle: string;
+    readonly dismiss: string;
+    readonly close: string;
   };
   readonly menu: {
     readonly heading: string;
     readonly description: string;
-    readonly playCardTitle: string;
-    readonly playCardDesc: string;
-    readonly labCardTitle: string;
-    readonly labCardDesc: string;
-    readonly settingsCardTitle: string;
-    readonly settingsCardDesc: string;
+    readonly newGame: string;
+    readonly newGameDesc: string;
+    readonly continueGame: string;
+    readonly continueDisabledHint: string;
+    readonly devToolsTitle: string;
+    readonly devToolsDesc: string;
+    readonly settingsTitle: string;
+    readonly settingsDesc: string;
     readonly openAction: string;
     readonly statusAvailable: string;
     readonly statusPreview: string;
+    readonly statusLocked: string;
+    readonly newGameModalTitle: string;
+    readonly newGameModalBody: string;
+    readonly openViewportPreview: string;
   };
   readonly play: {
     readonly heading: string;
-    readonly notice: string;
-    readonly roadmapHint: string;
+    readonly canvasSlotTitle: string;
+    readonly canvasSlotDesc: string;
+    readonly hudZoneLabel: string;
+    readonly hudTeamLabel: string;
+    readonly hudStatusReady: string;
+    readonly hudExit: string;
+    readonly hudBag: string;
+    readonly hudActionUnavailable: string;
   };
-  readonly lab: {
+  readonly devTools: {
     readonly heading: string;
-    readonly notice: string;
-    readonly roadmapHint: string;
+    readonly description: string;
+    readonly designSystemTitle: string;
+    readonly designSystemDesc: string;
+    readonly textureLabTitle: string;
+    readonly textureLabDesc: string;
+    readonly assetGenTitle: string;
+    readonly assetGenDesc: string;
+    readonly biomeEditorTitle: string;
+    readonly biomeEditorDesc: string;
+    readonly spriteLabTitle: string;
+    readonly spriteLabDesc: string;
+    readonly openTool: string;
+  };
+  readonly designSystem: {
+    readonly heading: string;
+    readonly description: string;
+    readonly tokensSection: string;
+    readonly iconsSection: string;
+    readonly statesSection: string;
+    readonly overlaysSection: string;
+    readonly openModalBtn: string;
+    readonly showToastBtn: string;
+    readonly modalTitle: string;
+    readonly modalBody: string;
+    readonly toastSample: string;
   };
   readonly settings: {
     readonly heading: string;
@@ -60,6 +109,13 @@ export interface TranslationDictionary {
     readonly themeLabel: string;
     readonly themeDark: string;
     readonly themeLight: string;
+    readonly volumeLabel: string;
+    readonly qualityLabel: string;
+    readonly qualityLow: string;
+    readonly qualityMedium: string;
+    readonly qualityHigh: string;
+    readonly reducedMotionLabel: string;
+    readonly reducedMotionToggle: string;
     readonly savedNote: string;
   };
 }

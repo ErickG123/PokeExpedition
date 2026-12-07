@@ -1,0 +1,68 @@
+<section class="dev-tools-page" aria-labelledby="devtools-heading">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="page-header">
+    <h2 id="devtools-heading">{{ 'devTools.heading' | transloco }}</h2>
+    <p>{{ 'devTools.description' | transloco }}</p>
+  </header>
+
+  <div class="tools-grid">
+    <article class="tool-card tool-card--active">
+      <div class="tool-top">
+        <div class="tool-title">
+          <app-icon name="palette" [size]="18" />
+          <h3>{{ 'devTools.designSystemTitle' | transloco }}</h3>
+        </div>
+        <span class="pill pill--ready">{{ 'menu.statusAvailable' | transloco }}</span>
+      </div>
+      <p>{{ 'devTools.designSystemDesc' | transloco }}</p>
+      <a class="tool-link" routerLink="/dev-tools/design-system">{{
+        'devTools.openTool' | transloco
+      }}</a>
+    </article>
+
+    <article class="tool-card">
+      <div class="tool-top">
+        <div class="tool-title">
+          <app-icon name="leaf" [size]="18" />
+          <h3>{{ 'devTools.textureLabTitle' | transloco }}</h3>
+        </div>
+        <span class="pill pill--pending">{{ 'status.unavailableTitle' | transloco }}</span>
+      </div>
+      <p>{{ 'devTools.textureLabDesc' | transloco }}</p>
+    </article>
+
+    <article class="tool-card">
+      <div class="tool-top">
+        <div class="tool-title">
+          <app-icon name="wrench" [size]="18" />
+          <h3>{{ 'devTools.assetGenTitle' | transloco }}</h3>
+        </div>
+        <span class="pill pill--pending">{{ 'status.unavailableTitle' | transloco }}</span>
+      </div>
+      <p>{{ 'devTools.assetGenDesc' | transloco }}</p>
+    </article>
+
+    <article class="tool-card">
+      <div class="tool-top">
+        <div class="tool-title">
+          <app-icon name="compass" [size]="18" />
+          <h3>{{ 'devTools.biomeEditorTitle' | transloco }}</h3>
+        </div>
+        <span class="pill pill--pending">{{ 'status.unavailableTitle' | transloco }}</span>
+      </div>
+      <p>{{ 'devTools.biomeEditorDesc' | transloco }}</p>
+    </article>
+
+    <article class="tool-card">
+      <div class="tool-top">
+        <div class="tool-title">
+          <app-icon name="info" [size]="18" />
+          <h3>{{ 'devTools.spriteLabTitle' | transloco }}</h3>
+        </div>
+        <span class="pill pill--pending">{{ 'status.unavailableTitle' | transloco }}</span>
+      </div>
+      <p>{{ 'devTools.spriteLabDesc' | transloco }}</p>
+    </article>
+  </div>
+</section>
