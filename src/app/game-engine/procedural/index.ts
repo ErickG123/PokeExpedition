@@ -1,2 +1,6 @@
-/** Procedural generation layer entry point (implemented in Phase 04). */
-export const PROCEDURAL_LAYER_VERSION = '0.0.0-phase00';
+export * from './models/procedural-contracts.model';
+export * from './validation/procedural-validator';
+export * from './noise/value-noise-2d';
+export * from './noise/sampling';
+export * from './registry/descriptor-cache';
+export * from './registry/generator-registry';

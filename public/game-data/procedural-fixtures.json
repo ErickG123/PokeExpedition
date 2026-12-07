@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "recipes": [
+    {
+      "id": "marker-guild-waystone",
+      "family": "markers",
+      "generatorType": "geometric-marker",
+      "generatorVersion": "1.0.0",
+      "maxTriangles": 120,
+      "maxInstances": 64,
+      "params": {
+        "height": 1.35
+      }
+    }
+  ],
+  "biomes": [
+    {
+      "id": "forest",
+      "name": "Emerald Canopy",
+      "version": "1.0.0",
+      "baseColorHex": "#2d4a32",
+      "elevationScale": 0.08,
+      "moistureScale": 0.06,
+      "densityCurve": [
+        { "t": 0, "density": 0.2 },
+        { "t": 0.5, "density": 0.7 },
+        { "t": 1, "density": 0.45 }
+      ],
+      "allowedAssetIds": ["marker-guild-waystone"]
+    }
+  ]
+}

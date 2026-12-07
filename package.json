@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b --noEmit",
+    "procedural:validate": "node tools/validate-manifests.mjs",
     "prepare": "husky"
   },
   "private": true,
