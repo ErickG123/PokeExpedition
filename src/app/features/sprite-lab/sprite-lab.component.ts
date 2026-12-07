@@ -17,6 +17,7 @@ import { PmdDirectionIndex, SpriteAnimationSpec } from '../../game-engine/domain
 import { BreadcrumbsComponent } from '../../shared/components/breadcrumbs/breadcrumbs.component';
 import { StatePanelComponent } from '../../shared/components/state-panel/state-panel.component';
 import { BreadcrumbItem } from '../../shared/models/ui.model';
+import { ToastService } from '../../shared/services/toast.service';
 
 @Component({
   selector: 'app-sprite-lab',
@@ -30,6 +31,7 @@ export class SpriteLabComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly transloco = inject(TranslocoService);
   private readonly preferences = inject(AppPreferencesService);
+  private readonly toast = inject(ToastService);
   protected readonly resolver = inject(PokemonAssetResolverService);
 
   private readonly spriteCanvas = viewChild<ElementRef<HTMLCanvasElement>>('spriteCanvas');
@@ -53,6 +55,11 @@ export class SpriteLabComponent implements AfterViewInit {
   protected readonly showBbox = signal<boolean>(true);
   protected readonly showPivot = signal<boolean>(true);
   protected readonly showOffsets = signal<boolean>(false);
+  protected readonly demoMode = signal<boolean>(false);
+  protected readonly scaleOverride = signal<number>(1);
+  protected readonly pivotOffsetX = signal<number>(0);
+  protected readonly pivotOffsetY = signal<number>(0);
+  protected readonly exportedOverrideJson = signal<string>('');
 
   protected readonly resolvedBundle = computed(() =>
     this.resolver.resolvePokemon(this.selectedDexId(), this.preferShiny()),
@@ -179,6 +186,48 @@ export class SpriteLabComponent implements AfterViewInit {
     }
   }
 
+  onScaleOverrideChange(event: Event): void {
+    const val = Number((event.target as HTMLInputElement).value);
+    if (Number.isFinite(val)) {
+      this.scaleOverride.set(Math.min(2, Math.max(0.5, Number(val.toFixed(2)))));
+    }
+  }
+
+  onPivotOffsetXChange(event: Event): void {
+    const val = Number((event.target as HTMLInputElement).value);
+    if (Number.isFinite(val)) {
+      this.pivotOffsetX.set(Math.min(16, Math.max(-16, Math.round(val))));
+    }
+  }
+
+  onPivotOffsetYChange(event: Event): void {
+    const val = Number((event.target as HTMLInputElement).value);
+    if (Number.isFinite(val)) {
+      this.pivotOffsetY.set(Math.min(16, Math.max(-16, Math.round(val))));
+    }
+  }
+
+  exportOverrideJson(): void {
+    const payload = {
+      schemaVersion: '1.0.0',
+      dexId: this.selectedDexId(),
+      shiny: this.preferShiny(),
+      scaleOverride: this.scaleOverride(),
+      pivotOffsetX: this.pivotOffsetX(),
+      pivotOffsetY: this.pivotOffsetY(),
+    };
+    const json = JSON.stringify(payload, null, 2);
+    this.exportedOverrideJson.set(json);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sprite-override-${this.selectedDexId()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this.toast.show(`Override #${this.selectedDexId()}`, 'success');
+  }
+
   private ensureImagesLoaded(anim: SpriteAnimationSpec): void {
     if (this.loadedSheetPath === anim.spriteSheetPath) {
       return;
@@ -207,14 +256,16 @@ export class SpriteLabComponent implements AfterViewInit {
   private drawFrame(): void {
     const canvas = this.spriteCanvas()?.nativeElement;
     const anim = this.activeAnim();
-    if (!canvas || !anim) {
+    if (!canvas) {
       return;
     }
 
-    const scale = this.zoom();
+    const scale = this.zoom() * this.scaleOverride();
     const pad = 16;
-    const drawW = anim.frameWidth * scale;
-    const drawH = anim.frameHeight * scale;
+    const baseW = anim ? anim.frameWidth : 32;
+    const baseH = anim ? anim.frameHeight : 32;
+    const drawW = Math.round(baseW * scale);
+    const drawH = Math.round(baseH * scale);
     canvas.width = Math.max(180, drawW + pad * 2);
     canvas.height = Math.max(180, drawH + pad * 2);
 
@@ -246,30 +297,46 @@ export class SpriteLabComponent implements AfterViewInit {
       }
     }
 
-    const cols = Math.max(1, anim.durations.length);
-    const col = this.frameIndex() % cols;
-    const row = this.direction() % Math.max(1, anim.directionCount);
-    const sx = col * anim.frameWidth;
-    const sy = row * anim.frameHeight;
+    if (this.demoMode() || !anim) {
+      this.drawGeometricDemoCreature(ctx, ox, oy, drawW, drawH);
+    } else {
+      const cols = Math.max(1, anim.durations.length);
+      const col = this.frameIndex() % cols;
+      const row = this.direction() % Math.max(1, anim.directionCount);
+      const sx = col * anim.frameWidth;
+      const sy = row * anim.frameHeight;
 
-    if (this.sheetImg && this.sheetImg.complete && this.sheetImg.naturalWidth > 0) {
-      ctx.drawImage(this.sheetImg, sx, sy, anim.frameWidth, anim.frameHeight, ox, oy, drawW, drawH);
-    }
+      if (this.sheetImg && this.sheetImg.complete && this.sheetImg.naturalWidth > 0) {
+        ctx.drawImage(
+          this.sheetImg,
+          sx,
+          sy,
+          anim.frameWidth,
+          anim.frameHeight,
+          ox,
+          oy,
+          drawW,
+          drawH,
+        );
+      } else {
+        this.drawGeometricDemoCreature(ctx, ox, oy, drawW, drawH);
+      }
 
-    if (this.showOffsets() && this.offsetsImg && this.offsetsImg.complete) {
-      ctx.globalAlpha = 0.65;
-      ctx.drawImage(
-        this.offsetsImg,
-        sx,
-        sy,
-        anim.frameWidth,
-        anim.frameHeight,
-        ox,
-        oy,
-        drawW,
-        drawH,
-      );
-      ctx.globalAlpha = 1;
+      if (this.showOffsets() && this.offsetsImg && this.offsetsImg.complete) {
+        ctx.globalAlpha = 0.65;
+        ctx.drawImage(
+          this.offsetsImg,
+          sx,
+          sy,
+          anim.frameWidth,
+          anim.frameHeight,
+          ox,
+          oy,
+          drawW,
+          drawH,
+        );
+        ctx.globalAlpha = 1;
+      }
     }
 
     if (this.showBbox()) {
@@ -279,8 +346,8 @@ export class SpriteLabComponent implements AfterViewInit {
     }
 
     if (this.showPivot()) {
-      const px = ox + drawW / 2;
-      const py = oy + drawH;
+      const px = ox + drawW / 2 + this.pivotOffsetX() * this.zoom();
+      const py = oy + drawH + this.pivotOffsetY() * this.zoom();
       ctx.strokeStyle = '#5cb874';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -290,5 +357,35 @@ export class SpriteLabComponent implements AfterViewInit {
       ctx.lineTo(px, py + 8);
       ctx.stroke();
     }
+  }
+
+  private drawGeometricDemoCreature(
+    ctx: CanvasRenderingContext2D,
+    ox: number,
+    oy: number,
+    drawW: number,
+    drawH: number,
+  ): void {
+    const cx = ox + drawW / 2;
+    const cy = oy + drawH / 2;
+    const radius = Math.max(10, Math.min(drawW, drawH) * 0.34);
+    const angle = (this.direction() * Math.PI) / 4 + Math.PI / 2;
+    const bob = Math.sin(this.frameIndex() * 0.9) * 3;
+
+    ctx.fillStyle = '#4f9f6f';
+    ctx.beginPath();
+    ctx.arc(cx, cy + bob, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#f1f5f2';
+    ctx.beginPath();
+    ctx.arc(
+      cx + Math.cos(angle) * radius * 0.45,
+      cy + bob + Math.sin(angle) * radius * 0.45,
+      Math.max(3, radius * 0.2),
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
   }
 }

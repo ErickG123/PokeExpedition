@@ -130,7 +130,75 @@
           >
             {{ 'spriteLab.offsetsToggle' | transloco }}
           </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            [attr.aria-pressed]="demoMode()"
+            data-testid="slab-demo-toggle"
+            (click)="demoMode.set(!demoMode())"
+          >
+            {{ 'spriteLab.demoModeToggle' | transloco }}
+          </button>
         </div>
+
+        <div class="field">
+          <label for="slab-scale-override">
+            {{ 'spriteLab.scaleOverrideLabel' | transloco }}: {{ scaleOverride() }}x
+          </label>
+          <input
+            id="slab-scale-override"
+            type="range"
+            min="0.5"
+            max="2"
+            step="0.1"
+            [value]="scaleOverride()"
+            data-testid="slab-scale-override"
+            (input)="onScaleOverrideChange($event)"
+          />
+        </div>
+
+        <div class="row-btns">
+          <div class="field">
+            <label for="slab-pivot-x">{{ 'spriteLab.pivotXLabel' | transloco }}</label>
+            <input
+              id="slab-pivot-x"
+              type="number"
+              min="-16"
+              max="16"
+              [value]="pivotOffsetX()"
+              (input)="onPivotOffsetXChange($event)"
+            />
+          </div>
+          <div class="field">
+            <label for="slab-pivot-y">{{ 'spriteLab.pivotYLabel' | transloco }}</label>
+            <input
+              id="slab-pivot-y"
+              type="number"
+              min="-16"
+              max="16"
+              [value]="pivotOffsetY()"
+              (input)="onPivotOffsetYChange($event)"
+            />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-primary"
+          data-testid="slab-export-override"
+          (click)="exportOverrideJson()"
+        >
+          {{ 'spriteLab.exportOverrideBtn' | transloco }}
+        </button>
+
+        @if (exportedOverrideJson(); as overrideJson) {
+          <textarea
+            readonly
+            rows="5"
+            [value]="overrideJson"
+            data-testid="slab-override-json"
+          ></textarea>
+        }
       </div>
 
       <div class="stage-card">

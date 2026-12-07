@@ -188,6 +188,11 @@ export interface TranslationDictionary {
     readonly creditsTitle: string;
     readonly missingAnimsTitle: string;
     readonly frameReadout: string;
+    readonly demoModeToggle: string;
+    readonly scaleOverrideLabel: string;
+    readonly pivotXLabel: string;
+    readonly pivotYLabel: string;
+    readonly exportOverrideBtn: string;
   };
   readonly starter: {
     readonly chooseHeading: string;

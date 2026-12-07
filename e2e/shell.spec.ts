@@ -221,6 +221,19 @@ test.describe('Phase 01 Design System & Shell', () => {
       fullPage: true,
     });
 
+    // Navigate to Sprite Lab, test scale override export, geometric demo mode, and screenshot
+    await page.goto('/dev-tools/sprite-lab');
+    await expect(page.getByRole('heading', { name: 'Sprite Lab' })).toBeVisible();
+    await expect(page.getByTestId('sprite-lab-canvas')).toBeVisible();
+    await page.getByTestId('slab-export-override').click();
+    await expect(page.getByTestId('slab-override-json')).toHaveValue(/"scaleOverride": 1/);
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-12/sprite-lab-1366x768.png',
+      fullPage: true,
+    });
+    await page.getByTestId('slab-demo-toggle').click();
+    await expect(page.getByTestId('slab-demo-toggle')).toHaveAttribute('aria-pressed', 'true');
+
     // Switch language to EN and theme to Light in Settings
     await page.getByRole('link', { name: 'Configurações' }).click();
     await page.getByRole('button', { name: 'English' }).click();

@@ -178,6 +178,11 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     creditsTitle: 'SpriteCollab Credits',
     missingAnimsTitle: 'Missing logical animations diagnostic',
     frameReadout: 'Frame',
+    demoModeToggle: 'Original Geometric Demo Mode',
+    scaleOverrideLabel: 'Scale override',
+    pivotXLabel: 'Pivot X',
+    pivotYLabel: 'Pivot Y',
+    exportOverrideBtn: 'Export Override JSON',
   },
   starter: {
     chooseHeading: 'Choose your starter Pokémon',

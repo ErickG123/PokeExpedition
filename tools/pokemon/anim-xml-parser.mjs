@@ -69,7 +69,7 @@ export function parseAnimDataXml(xmlText) {
       ...a,
       frameWidth: a.frameWidth || target.frameWidth,
       frameHeight: a.frameHeight || target.frameHeight,
-      durations: a.durations.length > 0 ? a.durations : target.durations,
+      durations: a.durations.length > 0 ? a.durations : [...target.durations],
       rushFrame: a.rushFrame ?? target.rushFrame,
       hitFrame: a.hitFrame ?? target.hitFrame,
       returnFrame: a.returnFrame ?? target.returnFrame,
@@ -77,4 +77,79 @@ export function parseAnimDataXml(xmlText) {
   });
 
   return { shadowSize, anims: resolved };
+}
+
+/** Strict validator for AnimData.xml catching malformed tags, orphan CopyOf, and invalid dimensions/durations. */
+export function validateAnimDataXml(xmlText) {
+  const errors = [];
+  if (
+    typeof xmlText !== 'string' ||
+    !/<AnimData[\s>]/i.test(xmlText) ||
+    !/<\/AnimData>/i.test(xmlText)
+  ) {
+    return {
+      valid: false,
+      errors: ['Malformed XML: missing <AnimData> root element.'],
+      shadowSize: 1,
+      anims: [],
+    };
+  }
+
+  const parsed = parseAnimDataXml(xmlText);
+  if (parsed.anims.length === 0) {
+    errors.push('AnimData.xml contains zero valid <Anim> entries.');
+  }
+
+  const names = new Set(parsed.anims.map((a) => a.name));
+  for (const anim of parsed.anims) {
+    if (anim.copyOf && !names.has(anim.copyOf)) {
+      errors.push(`Animation "${anim.name}" has orphan CopyOf="${anim.copyOf}".`);
+    }
+    if (!Number.isInteger(anim.frameWidth) || anim.frameWidth <= 0) {
+      errors.push(`Animation "${anim.name}" has invalid FrameWidth=${anim.frameWidth}.`);
+    }
+    if (!Number.isInteger(anim.frameHeight) || anim.frameHeight <= 0) {
+      errors.push(`Animation "${anim.name}" has invalid FrameHeight=${anim.frameHeight}.`);
+    }
+    if (
+      !Array.isArray(anim.durations) ||
+      anim.durations.length === 0 ||
+      anim.durations.some((d) => d <= 0)
+    ) {
+      errors.push(`Animation "${anim.name}" has missing or non-positive <Duration> entries.`);
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    shadowSize: parsed.shadowSize,
+    anims: parsed.anims,
+  };
+}
+
+/** Validates spritesheet pixel dimensions against FrameWidth, FrameHeight, frame count, and direction count. */
+export function validateSpriteSheetDimensions({
+  frameWidth,
+  frameHeight,
+  frameCount,
+  directionCount,
+  imageWidth,
+  imageHeight,
+}) {
+  const errors = [];
+  if (frameWidth <= 0 || frameHeight <= 0) {
+    errors.push(`Invalid frame dimensions ${frameWidth}x${frameHeight}.`);
+  }
+  if (imageWidth < frameWidth * frameCount || imageWidth % frameWidth !== 0) {
+    errors.push(
+      `Sheet width ${imageWidth} incompatible with frameWidth=${frameWidth} x ${frameCount} frames.`,
+    );
+  }
+  if (imageHeight < frameHeight * directionCount || imageHeight % frameHeight !== 0) {
+    errors.push(
+      `Sheet height ${imageHeight} incompatible with frameHeight=${frameHeight} x ${directionCount} directions.`,
+    );
+  }
+  return { valid: errors.length === 0, errors };
 }

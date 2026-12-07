@@ -178,6 +178,11 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
     creditsTitle: 'Créditos do SpriteCollab',
     missingAnimsTitle: 'Diagnóstico de animações lógicas ausentes',
     frameReadout: 'Frame',
+    demoModeToggle: 'Modo Demo Geométrico Original',
+    scaleOverrideLabel: 'Override de escala',
+    pivotXLabel: 'Pivô X',
+    pivotYLabel: 'Pivô Y',
+    exportOverrideBtn: 'Exportar Override JSON',
   },
   starter: {
     chooseHeading: 'Escolha seu Pokémon inicial',
