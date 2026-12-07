@@ -2,6 +2,7 @@ import {
   CollectionState,
   GuildBaseState,
   IdleSystemState,
+  InventoryState,
   SaveJournalEntry,
 } from '../../game-engine/domain';
 
@@ -18,5 +19,6 @@ export interface GameplaySessionState {
   readonly guild: GuildBaseState;
   readonly idle: IdleSystemState;
   readonly collection: CollectionState;
+  readonly inventory?: InventoryState;
   readonly journalEntries: readonly SaveJournalEntry[];
 }

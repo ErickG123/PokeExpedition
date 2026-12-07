@@ -23,6 +23,7 @@ export interface PokemonInstance {
   readonly nickname?: string;
   readonly moveIds?: readonly string[];
   readonly friendship?: number;
+  readonly heldItemId?: string | null;
 }
 
 export interface PokedexEntryState {

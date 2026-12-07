@@ -11,9 +11,11 @@ import {
   attemptCapture,
   awardXpAndCheckEvolution,
   completeExpeditionSession,
+  consumeInventoryItem,
   createInitialGuildState,
   createInitialIdleState,
   createPokemonInstance,
+  createStarterInventory,
   startExpeditionSession,
 } from '../../game-engine/domain';
 import { GameplaySessionState } from '../models/gameplay-session.model';
@@ -46,6 +48,7 @@ export class GameplaySessionService {
     guild: createInitialGuildState(),
     idle: createInitialIdleState(),
     collection: createEmptyCollection(),
+    inventory: createStarterInventory(),
     journalEntries: [],
   });
 
@@ -212,9 +215,13 @@ export class GameplaySessionService {
       ballKind,
       statusBonus,
     );
+    const inv = st.inventory ?? createStarterInventory();
+    const consumedBall = consumeInventoryItem(inv, ballKind, 1);
+    const nextInv = consumedBall.success ? consumedBall.inventory : inv;
     this.state.update((prev) => ({
       ...prev,
       pokeballs: prev.pokeballs - 1,
+      inventory: nextInv,
       collection: res.updatedCollection,
       guild: {
         ...prev.guild,

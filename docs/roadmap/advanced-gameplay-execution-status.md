@@ -1,8 +1,8 @@
 # PokéExpedition v0.3.0 — Advanced Gameplay Execution Status
 
-- **Fase Atual:** `ADV-09` concluída (`CONCLUÍDA`)
-- **Último Checkpoint:** `Checkpoint 01` concluído (após `ADV-04` — Bloco A completo)
-- **Próxima Atividade:** `ADV-10 — Inventário, itens e equipamentos`
+- **Fase Atual:** `ADV-10` concluída (`CONCLUÍDA`)
+- **Último Checkpoint:** `Checkpoint 02` concluído (após `ADV-10` — Blocos A e B completos)
+- **Próxima Atividade:** `ADV-11 — Mundo conectado e mapa-múndi`
 - **Bloqueio Conhecido:** `npm run test:coverage` requer `@vitest/coverage-v8` no ambiente offline (`ADV-28`).
 
 ---
@@ -40,7 +40,7 @@
 | `ADV-07` | Captura e recrutamento                      | Seleção de item de captura, cálculo por HP/status/raridade, envio para armazenamento quando equipe cheia       | `ADV-05`, `ADV-06` | **CONCLUÍDA** |
 | `ADV-08` | Experiência, atributos e evolução           | Curvas de XP, recálculo de atributos, aprendizado/troca de golpes e evolução preservando identidade individual | `ADV-05`, `ADV-07` | **CONCLUÍDA** |
 | `ADV-09` | Pokédex, coleção e gerenciamento de equipes | Pokédex completa (visto/capturado/formas/shiny), presets de equipe e bloqueio de atribuição incompatível       | `ADV-07`, `ADV-08` | **CONCLUÍDA** |
-| `ADV-10` | Inventário, itens e equipamentos            | Consumíveis, berries, pedras evolutivas, acessórios/itens segurados com operações transacionais                | `ADV-07`..`09`     | Pendente      |
+| `ADV-10` | Inventário, itens e equipamentos            | Consumíveis, berries, pedras evolutivas, acessórios/itens segurados com operações transacionais                | `ADV-07`..`09`     | **CONCLUÍDA** |
 
 ### Bloco C — Mundo, Exploração e Conteúdo (Checkpoint 03 após `ADV-15`)
 

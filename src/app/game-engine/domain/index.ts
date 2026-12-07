@@ -14,6 +14,8 @@ export * from './expedition/guild-npc.model';
 export * from './expedition/guild-npc-catalog';
 export * from './idle/idle-expedition.model';
 export * from './idle/idle-expedition';
+export * from './inventory/inventory.model';
+export * from './inventory/inventory-rules';
 export * from './progression/progression.model';
 export * from './progression/progression-rules';
 export * from './save/save-game.model';
