@@ -6,19 +6,62 @@
     <p>{{ 'assetGen.description' | transloco }}</p>
   </header>
 
-  <div class="gallery-bar" role="group" [attr.aria-label]="'assetGen.galleryLabel' | transloco">
-    @for (preset of presets; track preset.id) {
-      <button
-        type="button"
-        class="gallery-btn"
-        [attr.aria-pressed]="selectedPresetId() === preset.id"
-        [class.is-active]="selectedPresetId() === preset.id"
-        (click)="selectPreset(preset.id)"
-      >
-        {{ preset.labelKey | transloco }}
-      </button>
-    }
+  <div class="gallery-bar" role="group">
+    <button
+      type="button"
+      class="gallery-btn"
+      [class.is-active]="mode() === 'flora'"
+      (click)="setMode('flora')"
+    >
+      {{ 'assetGen.modeFlora' | transloco }}
+    </button>
+    <button
+      type="button"
+      class="gallery-btn"
+      [class.is-active]="mode() === 'structures'"
+      (click)="setMode('structures')"
+    >
+      {{ 'assetGen.modeStructures' | transloco }}
+    </button>
+    <button
+      type="button"
+      class="gallery-btn"
+      [class.is-active]="mode() === 'village'"
+      (click)="setMode('village')"
+    >
+      {{ 'assetGen.modeVillage' | transloco }}
+    </button>
   </div>
+
+  @if (mode() === 'flora') {
+    <div class="gallery-bar" role="group" [attr.aria-label]="'assetGen.galleryLabel' | transloco">
+      @for (preset of presets; track preset.id) {
+        <button
+          type="button"
+          class="gallery-btn"
+          [attr.aria-pressed]="selectedPresetId() === preset.id"
+          [class.is-active]="selectedPresetId() === preset.id"
+          (click)="selectPreset(preset.id)"
+        >
+          {{ preset.labelKey | transloco }}
+        </button>
+      }
+    </div>
+  } @else if (mode() === 'structures') {
+    <div class="gallery-bar" role="group">
+      @for (st of structurePresets; track st.id) {
+        <button
+          type="button"
+          class="gallery-btn"
+          [attr.aria-pressed]="selectedStructureId() === st.id"
+          [class.is-active]="selectedStructureId() === st.id"
+          (click)="selectStructure(st.id)"
+        >
+          {{ st.labelKey | transloco }}
+        </button>
+      }
+    </div>
+  }
 
   <div class="agen-workspace">
     <div class="controls-card">
@@ -27,50 +70,75 @@
         <input id="agen-seed" type="number" [value]="seedInput()" (input)="onSeedChange($event)" />
       </div>
 
-      <div class="field">
-        <label for="agen-height">
-          {{ 'assetGen.heightLabel' | transloco }}: {{ activeRecipe().params['height'] }}
-        </label>
-        <input
-          id="agen-height"
-          type="range"
-          min="0.3"
-          max="4.5"
-          step="0.1"
-          [value]="activeRecipe().params['height']"
-          (input)="onParamChange('height', $event)"
-        />
-      </div>
+      @if (mode() !== 'village') {
+        <div class="field">
+          <label for="agen-height">
+            {{ 'assetGen.heightLabel' | transloco }}: {{ activeRecipe().params['height'] }}
+          </label>
+          <input
+            id="agen-height"
+            type="range"
+            min="0.3"
+            max="4.5"
+            step="0.1"
+            [value]="activeRecipe().params['height']"
+            (input)="onParamChange('height', $event)"
+          />
+        </div>
+      }
 
-      <div class="field">
-        <label for="agen-radius">
-          {{ 'assetGen.radiusLabel' | transloco }}: {{ activeRecipe().params['radius'] }}
-        </label>
-        <input
-          id="agen-radius"
-          type="range"
-          min="0.2"
-          max="1.6"
-          step="0.05"
-          [value]="activeRecipe().params['radius']"
-          (input)="onParamChange('radius', $event)"
-        />
-      </div>
+      @if (mode() === 'flora') {
+        <div class="field">
+          <label for="agen-radius">
+            {{ 'assetGen.radiusLabel' | transloco }}: {{ activeRecipe().params['radius'] }}
+          </label>
+          <input
+            id="agen-radius"
+            type="range"
+            min="0.2"
+            max="1.6"
+            step="0.05"
+            [value]="activeRecipe().params['radius']"
+            (input)="onParamChange('radius', $event)"
+          />
+        </div>
 
-      <div class="field">
-        <label for="agen-count">
-          {{ 'assetGen.countLabel' | transloco }}: {{ instanceCount() }}
-        </label>
-        <input
-          id="agen-count"
-          type="range"
-          min="1"
-          max="600"
-          step="1"
-          [value]="instanceCount()"
-          (input)="onCountChange($event)"
-        />
-      </div>
+        <div class="field">
+          <label for="agen-count">
+            {{ 'assetGen.countLabel' | transloco }}: {{ instanceCount() }}
+          </label>
+          <input
+            id="agen-count"
+            type="range"
+            min="1"
+            max="600"
+            step="1"
+            [value]="instanceCount()"
+            (input)="onCountChange($event)"
+          />
+        </div>
+      } @else if (mode() === 'structures') {
+        <div class="field">
+          <label for="agen-width">
+            {{ 'assetGen.widthLabel' | transloco }}: {{ activeRecipe().params['width'] }}
+          </label>
+          <input
+            id="agen-width"
+            type="range"
+            min="0.5"
+            max="5.0"
+            step="0.1"
+            [value]="activeRecipe().params['width']"
+            (input)="onParamChange('width', $event)"
+          />
+        </div>
+
+        @if (selectedStructureId() === 'cabin' || selectedStructureId() === 'chest') {
+          <button type="button" class="btn-secondary" (click)="toggleOpenState()">
+            {{ 'assetGen.toggleOpenState' | transloco }}
+          </button>
+        }
+      }
 
       <div class="action-row">
         <button

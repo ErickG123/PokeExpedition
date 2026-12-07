@@ -138,6 +138,11 @@ export interface TranslationDictionary {
     readonly exportJsonBtn: string;
     readonly stress500Btn: string;
     readonly metricsLabel: string;
+    readonly modeFlora: string;
+    readonly modeStructures: string;
+    readonly modeVillage: string;
+    readonly toggleOpenState: string;
+    readonly widthLabel: string;
     readonly presets: {
       readonly treePine: string;
       readonly treeRound: string;
@@ -150,6 +155,17 @@ export interface TranslationDictionary {
       readonly rock: string;
       readonly crystal: string;
       readonly fallenLog: string;
+    };
+    readonly structures: {
+      readonly cabin: string;
+      readonly bridge: string;
+      readonly fence: string;
+      readonly chest: string;
+      readonly portal: string;
+      readonly signpost: string;
+      readonly well: string;
+      readonly bench: string;
+      readonly lamppost: string;
     };
   };
   readonly spriteLab: {

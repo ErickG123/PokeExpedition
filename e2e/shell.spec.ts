@@ -125,6 +125,17 @@ test.describe('Phase 01 Design System & Shell', () => {
       fullPage: true,
     });
 
+    // Switch to Structures & Village Demo (Phase 07)
+    await page.getByRole('button', { name: 'Estruturas (9)' }).click();
+    await page.getByRole('button', { name: 'Cabana' }).click();
+    await page.getByRole('button', { name: 'Alternar Aberto/Fechado' }).click();
+    await page.getByRole('button', { name: 'Vila Demo' }).click();
+    await expect(page.getByTestId('asset-metrics')).toContainText('12 inst');
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-07/village-demo-1366x768.png',
+      fullPage: true,
+    });
+
     // Navigate to Sprite Lab, verify imported sprites, controls, credits, and screenshot
     await page.goto('/dev-tools/sprite-lab');
     await expect(page.getByRole('heading', { name: 'Sprite Lab' })).toBeVisible();

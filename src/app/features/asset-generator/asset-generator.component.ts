@@ -12,13 +12,18 @@ import {
 } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AppPreferencesService } from '../../core/services/app-preferences.service';
-import { createSeedValue } from '../../game-engine/domain';
+import { createSeedValue, vec3 } from '../../game-engine/domain';
 import {
   AssetDefinition,
   AssetRecipe,
+  STRUCTURE_PRESETS,
+  StructureDescriptor,
+  StructurePresetId,
   VEGETATION_ROCKS_PRESETS,
   createExtendedProceduralRegistry,
   generateAssetInstanceBatch,
+  generateStructureDescriptor,
+  generateVillageDemoSet,
 } from '../../game-engine/procedural';
 import { AssetPreviewMetrics, AssetPreviewRendererAdapter } from '../../game-engine/rendering';
 import { BreadcrumbsComponent } from '../../shared/components/breadcrumbs/breadcrumbs.component';
@@ -45,8 +50,11 @@ export class AssetGeneratorComponent implements AfterViewInit {
   private previewRenderer: AssetPreviewRendererAdapter | null = null;
   private readonly viewReady = signal(false);
 
+  protected readonly mode = signal<'flora' | 'structures' | 'village'>('flora');
   protected readonly presets = VEGETATION_ROCKS_PRESETS;
+  protected readonly structurePresets = STRUCTURE_PRESETS;
   protected readonly selectedPresetId = signal<string>(VEGETATION_ROCKS_PRESETS[0].id);
+  protected readonly selectedStructureId = signal<StructurePresetId>('cabin');
   protected readonly activeRecipe = signal<AssetRecipe>(VEGETATION_ROCKS_PRESETS[0].recipe);
   protected readonly seedInput = signal<number>(303);
   protected readonly instanceCount = signal<number>(1);
@@ -60,7 +68,21 @@ export class AssetGeneratorComponent implements AfterViewInit {
     webglSupported: true,
   });
 
+  protected readonly generatedStructure = computed<StructureDescriptor | null>(() => {
+    if (this.mode() !== 'structures') {
+      return null;
+    }
+    return generateStructureDescriptor(
+      this.selectedStructureId(),
+      this.activeRecipe(),
+      createSeedValue(this.seedInput()),
+    );
+  });
+
   protected readonly generatedDefinition = computed<AssetDefinition | null>(() => {
+    if (this.mode() === 'structures') {
+      return this.generatedStructure()?.definition ?? null;
+    }
     const res = this.registry.generateAsset(this.activeRecipe(), createSeedValue(this.seedInput()));
     return res.ok && res.definition ? res.definition : null;
   });
@@ -84,11 +106,31 @@ export class AssetGeneratorComponent implements AfterViewInit {
       if (!this.viewReady() || !this.previewRenderer) {
         return;
       }
+
+      if (this.mode() === 'village') {
+        const village = generateVillageDemoSet(createSeedValue(this.seedInput()));
+        this.previewRenderer.setMultiAssetPreview(
+          village.map((v) => ({
+            definition: v.descriptor.definition,
+            instance: {
+              instanceId: v.id,
+              assetId: v.descriptor.definition.id,
+              seed: v.seed,
+              position: v.position,
+              rotationYRadians: v.rotationYRadians,
+              scale: vec3(1, 1, 1),
+            },
+          })),
+        );
+        this.metrics.set(this.previewRenderer.getMetrics());
+        return;
+      }
+
       const def = this.generatedDefinition();
       if (!def) {
         return;
       }
-      const count = this.instanceCount();
+      const count = this.mode() === 'flora' ? this.instanceCount() : 1;
       const instances =
         count > 1
           ? generateAssetInstanceBatch(def.recipe, createSeedValue(this.seedInput()), count, {
@@ -112,6 +154,15 @@ export class AssetGeneratorComponent implements AfterViewInit {
     this.viewReady.set(true);
   }
 
+  setMode(nextMode: 'flora' | 'structures' | 'village'): void {
+    this.mode.set(nextMode);
+    if (nextMode === 'flora') {
+      this.selectPreset(this.selectedPresetId());
+    } else if (nextMode === 'structures') {
+      this.selectStructure(this.selectedStructureId());
+    }
+  }
+
   selectPreset(presetId: string): void {
     const found = this.presets.find((p) => p.id === presetId);
     if (!found) {
@@ -121,12 +172,29 @@ export class AssetGeneratorComponent implements AfterViewInit {
     this.activeRecipe.set(found.recipe);
   }
 
+  selectStructure(id: StructurePresetId): void {
+    const found = this.structurePresets.find((s) => s.id === id);
+    if (!found) {
+      return;
+    }
+    this.selectedStructureId.set(found.id);
+    this.activeRecipe.set(found.recipe);
+  }
+
+  toggleOpenState(): void {
+    const curr = this.activeRecipe().params['open'] ?? 0;
+    this.activeRecipe.update((r) => ({
+      ...r,
+      params: { ...r.params, open: curr >= 0.5 ? 0 : 1 },
+    }));
+  }
+
   onSeedChange(event: Event): void {
     const val = Number((event.target as HTMLInputElement).value);
     this.seedInput.set(Number.isFinite(val) ? Math.trunc(val) : 0);
   }
 
-  onParamChange(key: 'height' | 'radius', event: Event): void {
+  onParamChange(key: 'height' | 'radius' | 'width', event: Event): void {
     const val = Number((event.target as HTMLInputElement).value);
     if (!Number.isFinite(val) || val <= 0) {
       return;
@@ -145,6 +213,7 @@ export class AssetGeneratorComponent implements AfterViewInit {
   }
 
   setStress520(): void {
+    this.mode.set('flora');
     this.instanceCount.set(520);
   }
 
@@ -169,7 +238,11 @@ export class AssetGeneratorComponent implements AfterViewInit {
   }
 
   resetRecipe(): void {
-    this.selectPreset(this.selectedPresetId());
+    if (this.mode() === 'structures') {
+      this.selectStructure(this.selectedStructureId());
+    } else {
+      this.selectPreset(this.selectedPresetId());
+    }
     this.seedInput.set(303);
     this.instanceCount.set(1);
     this.exportedJson.set('');

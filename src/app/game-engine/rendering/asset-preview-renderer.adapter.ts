@@ -19,7 +19,7 @@ export class AssetPreviewRendererAdapter {
 
   private renderer: THREE.WebGLRenderer | null = null;
   private resizeObserver: ResizeObserver | null = null;
-  private currentBatch: InstancedBatchHandle | null = null;
+  private currentBatches: InstancedBatchHandle[] = [];
 
   private webglSupported = true;
   private disposed = false;
@@ -94,11 +94,11 @@ export class AssetPreviewRendererAdapter {
       return;
     }
 
-    if (this.currentBatch) {
-      this.contentGroup.remove(this.currentBatch.group);
-      disposeInstancedBatch(this.currentBatch, this.geometryCache, this.materialCache);
-      this.currentBatch = null;
+    for (const batch of this.currentBatches) {
+      this.contentGroup.remove(batch.group);
+      disposeInstancedBatch(batch, this.geometryCache, this.materialCache);
     }
+    this.currentBatches = [];
 
     const batchInstances: readonly AssetInstance[] =
       instances && instances.length > 0
@@ -114,16 +114,48 @@ export class AssetPreviewRendererAdapter {
             },
           ];
 
-    this.currentBatch = buildInstancedAssetBatch(
+    const handle = buildInstancedAssetBatch(
       definition,
       batchInstances,
       this.geometryCache,
       this.materialCache,
     );
-    this.contentGroup.add(this.currentBatch.group);
+    this.currentBatches.push(handle);
+    this.contentGroup.add(handle.group);
 
     this.rebuildHelpers(definition);
-    this.zoom = batchInstances.length > 10 ? 0.35 : 1.4;
+    this.zoom = batchInstances.length > 10 ? 0.35 : 1.1;
+    this.resize(this.container.clientWidth, this.container.clientHeight);
+    this.renderOnce();
+  }
+
+  /** Renders multiple distinct AssetDefinitions/Instances (e.g. procedural Village Demo). */
+  setMultiAssetPreview(
+    items: readonly { readonly definition: AssetDefinition; readonly instance: AssetInstance }[],
+  ): void {
+    if (!this.webglSupported || this.disposed) {
+      return;
+    }
+
+    for (const batch of this.currentBatches) {
+      this.contentGroup.remove(batch.group);
+      disposeInstancedBatch(batch, this.geometryCache, this.materialCache);
+    }
+    this.currentBatches = [];
+
+    for (const item of items) {
+      const handle = buildInstancedAssetBatch(
+        item.definition,
+        [item.instance],
+        this.geometryCache,
+        this.materialCache,
+      );
+      this.currentBatches.push(handle);
+      this.contentGroup.add(handle.group);
+    }
+
+    this.helperGroup.clear();
+    this.zoom = 0.42;
     this.resize(this.container.clientWidth, this.container.clientHeight);
     this.renderOnce();
   }
@@ -153,10 +185,11 @@ export class AssetPreviewRendererAdapter {
 
   getMetrics(): AssetPreviewMetrics {
     const info = this.renderer?.info.render;
+    const totalInstances = this.currentBatches.reduce((sum, b) => sum + b.instanceCount, 0);
     return {
       drawCalls: info?.calls ?? 0,
       triangles: info?.triangles ?? 0,
-      instances: this.currentBatch?.instanceCount ?? 0,
+      instances: totalInstances,
       webglSupported: this.webglSupported,
     };
   }
@@ -169,10 +202,10 @@ export class AssetPreviewRendererAdapter {
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
 
-    if (this.currentBatch) {
-      disposeInstancedBatch(this.currentBatch, this.geometryCache, this.materialCache);
-      this.currentBatch = null;
+    for (const batch of this.currentBatches) {
+      disposeInstancedBatch(batch, this.geometryCache, this.materialCache);
     }
+    this.currentBatches = [];
 
     this.helperGroup.clear();
     this.geometryCache.disposeAll();
