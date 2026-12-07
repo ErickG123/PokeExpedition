@@ -1,0 +1,123 @@
+<section class="texture-lab-page" aria-labelledby="tlab-heading">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="tlab-header">
+    <h2 id="tlab-heading">{{ 'textureLab.heading' | transloco }}</h2>
+    <p>{{ 'textureLab.description' | transloco }}</p>
+  </header>
+
+  <div class="preset-bar" role="group" [attr.aria-label]="'textureLab.recipeLabel' | transloco">
+    @for (preset of presets; track preset.id) {
+      <button
+        type="button"
+        class="preset-btn"
+        [attr.aria-pressed]="selectedPresetId() === preset.id"
+        [class.is-active]="selectedPresetId() === preset.id"
+        (click)="selectPreset(preset.id)"
+      >
+        {{ preset.labelKey | transloco }}
+      </button>
+    }
+  </div>
+
+  <div class="tlab-workspace">
+    <div class="controls-panel">
+      <div class="field">
+        <label for="tlab-seed">{{ 'textureLab.seedLabel' | transloco }}</label>
+        <input id="tlab-seed" type="number" [value]="seedInput()" (input)="onSeedChange($event)" />
+      </div>
+
+      <div class="field">
+        <label for="tlab-res">{{ 'textureLab.resolutionLabel' | transloco }}</label>
+        <select
+          id="tlab-res"
+          [value]="activeRecipe().resolution"
+          (change)="onResolutionChange($event)"
+        >
+          <option [value]="64">64×64</option>
+          <option [value]="128">128×128</option>
+          <option [value]="256">256×256</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="field-label">{{ 'textureLab.paletteLabel' | transloco }}</span>
+        <div class="palette-row">
+          @for (color of activeRecipe().palette; track $index) {
+            <input
+              type="color"
+              class="color-swatch"
+              [value]="color"
+              [attr.aria-label]="'Color ' + ($index + 1)"
+              (input)="onPaletteColorChange($index, $event)"
+            />
+          }
+        </div>
+      </div>
+
+      <p class="hash-readout">
+        {{ 'textureLab.hashLabel' | transloco }}
+        <code>{{ primaryBuffer().bufferHash }}</code>
+      </p>
+
+      <div class="action-row">
+        <button type="button" class="btn-secondary" (click)="resetRecipe()">
+          {{ 'textureLab.resetBtn' | transloco }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="exportPng()">
+          {{ 'textureLab.exportPngBtn' | transloco }}
+        </button>
+        <button type="button" class="btn-primary" (click)="exportJson()">
+          {{ 'textureLab.exportJsonBtn' | transloco }}
+        </button>
+      </div>
+    </div>
+
+    <div class="previews-grid">
+      <figure class="preview-card">
+        <figcaption>{{ 'textureLab.previewZoomTitle' | transloco }}</figcaption>
+        <canvas #zoomCanvas class="pixel-canvas" data-testid="texture-zoom-canvas"></canvas>
+      </figure>
+
+      <figure class="preview-card">
+        <figcaption>{{ 'textureLab.previewTiledTitle' | transloco }}</figcaption>
+        <canvas #tiledCanvas class="pixel-canvas" data-testid="texture-tiled-canvas"></canvas>
+      </figure>
+
+      <figure class="preview-card">
+        <figcaption>{{ 'textureLab.variantCompareTitle' | transloco }}</figcaption>
+        <canvas #variantCanvas class="pixel-canvas" data-testid="texture-variant-canvas"></canvas>
+      </figure>
+    </div>
+  </div>
+
+  <div class="io-grid">
+    <div class="io-card">
+      <label for="tlab-json">{{ 'textureLab.importJsonLabel' | transloco }}</label>
+      <textarea
+        id="tlab-json"
+        rows="6"
+        [value]="jsonInput()"
+        (input)="onJsonInputChange($event)"
+      ></textarea>
+      <button type="button" class="btn-primary" (click)="applyImportedJson()">
+        {{ 'textureLab.importJsonBtn' | transloco }}
+      </button>
+      @if (importError()) {
+        <app-state-panel state="error" title="JSON" [description]="importError()!" />
+      }
+    </div>
+
+    <div class="io-card">
+      <h3>{{ 'textureLab.historyTitle' | transloco }}</h3>
+      <ul class="history-list">
+        @for (item of history(); track item.id) {
+          <li>
+            <code>{{ item.recipeId }}</code> · seed {{ item.seed }} · {{ item.resolution }}px ·
+            <code>{{ item.bufferHash }}</code>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

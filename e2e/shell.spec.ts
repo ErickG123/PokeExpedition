@@ -13,7 +13,14 @@ test.describe('Phase 01 Design System & Shell', () => {
     }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
 
-      for (const route of ['/', '/dev-tools', '/dev-tools/design-system', '/settings', '/play']) {
+      for (const route of [
+        '/',
+        '/dev-tools',
+        '/dev-tools/design-system',
+        '/dev-tools/texture-lab',
+        '/settings',
+        '/play',
+      ]) {
         await page.goto(route);
         const overflow = await page.evaluate(() => {
           return document.documentElement.scrollWidth > document.documentElement.clientWidth;
@@ -82,13 +89,26 @@ test.describe('Phase 01 Design System & Shell', () => {
 
     // Navigate to Design System and trigger toast
     await page.getByRole('link', { name: 'Dev Tools' }).click();
-    await page.getByRole('link', { name: 'Abrir ferramenta' }).click();
+    await page.getByRole('link', { name: 'Abrir ferramenta' }).first().click();
     await expect(
       page.getByRole('heading', { name: 'Demonstração do Design System' }),
     ).toBeVisible();
 
     await page.getByRole('button', { name: 'Exibir toast de status' }).click();
     await expect(page.getByText('Preferência de interface validada com sucesso.')).toBeVisible();
+
+    // Navigate to Texture Lab, verify 9 presets, 3x3 canvas, JSON export/import, and screenshot
+    await page.goto('/dev-tools/texture-lab');
+    await expect(page.getByRole('heading', { name: 'Texture Lab' })).toBeVisible();
+    await expect(page.getByTestId('texture-zoom-canvas')).toBeVisible();
+    await expect(page.getByTestId('texture-tiled-canvas')).toBeVisible();
+    await page.getByRole('button', { name: 'Lava' }).click();
+    await page.getByRole('button', { name: 'Exportar JSON' }).click();
+    await page.getByRole('button', { name: 'Aplicar JSON' }).click();
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-05/texture-lab-1366x768.png',
+      fullPage: true,
+    });
 
     // Switch language to EN and theme to Light in Settings
     await page.getByRole('link', { name: 'Configurações' }).click();

@@ -93,6 +93,35 @@ export interface TranslationDictionary {
     readonly spriteLabDesc: string;
     readonly openTool: string;
   };
+  readonly textureLab: {
+    readonly heading: string;
+    readonly description: string;
+    readonly recipeLabel: string;
+    readonly seedLabel: string;
+    readonly resolutionLabel: string;
+    readonly paletteLabel: string;
+    readonly previewZoomTitle: string;
+    readonly previewTiledTitle: string;
+    readonly variantCompareTitle: string;
+    readonly hashLabel: string;
+    readonly resetBtn: string;
+    readonly exportPngBtn: string;
+    readonly exportJsonBtn: string;
+    readonly importJsonLabel: string;
+    readonly importJsonBtn: string;
+    readonly historyTitle: string;
+    readonly presets: {
+      readonly grass: string;
+      readonly dirt: string;
+      readonly stone: string;
+      readonly sand: string;
+      readonly snow: string;
+      readonly lava: string;
+      readonly wood: string;
+      readonly roof: string;
+      readonly water: string;
+    };
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

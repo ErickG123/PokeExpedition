@@ -19,7 +19,19 @@ export type ColliderDescriptor =
   | { readonly kind: 'circle'; readonly radius: number; readonly solid: boolean }
   | { readonly kind: 'aabb'; readonly halfExtents: Vec2; readonly solid: boolean };
 
-export type TextureKind = 'noise' | 'brick' | 'wood' | 'foliage' | 'water' | 'stone';
+export type TextureKind =
+  | 'grass'
+  | 'dirt'
+  | 'stone'
+  | 'sand'
+  | 'snow'
+  | 'lava'
+  | 'wood'
+  | 'roof'
+  | 'water'
+  | 'noise'
+  | 'brick'
+  | 'foliage';
 
 export interface TextureRecipe {
   readonly id: string;

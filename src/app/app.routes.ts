@@ -22,6 +22,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'dev-tools/texture-lab',
+    loadComponent: () =>
+      import('./features/texture-lab/texture-lab.component').then((m) => m.TextureLabComponent),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

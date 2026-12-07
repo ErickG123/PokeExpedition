@@ -97,3 +97,10 @@ export interface RenderedEntityEntry {
   prevPosition: Vec3;
   currPosition: Vec3;
 }
+
+export interface TextureAdapterOptions {
+  readonly isColorMap?: boolean;
+  readonly repeatX?: number;
+  readonly repeatY?: number;
+  readonly pixelArtFilter?: boolean;
+}
