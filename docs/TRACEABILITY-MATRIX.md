@@ -22,5 +22,5 @@
 | 17   | [PHASE-17-SPEC.md](specifications/PHASE-17-SPEC.md)    | ADR-0004                     | Persistência local (Dexie), versionamento e exportação          | Concluído ([PHASE-17-REPORT.md](reports/PHASE-17-REPORT.md))    |
 | 18   | [PHASE-18-SPEC.md](specifications/PHASE-18-SPEC.md)    | ADR-0001, ADR-0004           | Base da guilda e expedição ativa mínima                         | Concluído ([PHASE-18-REPORT.md](reports/PHASE-18-REPORT.md))    |
 | 19   | [PHASE-19-SPEC.md](specifications/PHASE-19-SPEC.md)    | ADR-0004                     | Expedições idle e progresso offline inicial                     | Concluído ([PHASE-19-REPORT.md](reports/PHASE-19-REPORT.md))    |
-| 20   | A definir na Fase 20                                   | ADR-0005, ADR-0006           | Áudio procedural, VFX e polimento visual                        | Pendente                                                        |
+| 20   | [PHASE-20-SPEC.md](specifications/PHASE-20-SPEC.md)    | ADR-0005, ADR-0006           | Áudio procedural, VFX e polimento visual                        | Concluído ([PHASE-20-REPORT.md](reports/PHASE-20-REPORT.md))    |
 | 21   | A definir na Fase 21                                   | ADR-0006                     | Auditoria da base, testes e publicação estática                 | Pendente                                                        |

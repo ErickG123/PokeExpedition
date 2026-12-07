@@ -12,3 +12,5 @@ export * from './rendering.model';
 export * from './resource-cache';
 export * from './terrain-chunk.adapter';
 export * from './three-world-renderer.adapter';
+export * from './vfx/vfx.model';
+export * from './vfx/vfx-pool';

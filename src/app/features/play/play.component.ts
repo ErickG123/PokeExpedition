@@ -13,11 +13,13 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AppPreferencesService } from '../../core/services/app-preferences.service';
 import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-resolver.service';
+import { ProceduralAudioAdapter } from '../../game-engine/audio';
 import { createEntityId, createSeedValue, vec3 } from '../../game-engine/domain';
 import { resolveMovementVector, shouldIgnoreGameKeyEvent } from '../../game-engine/input';
 import { BIOME_TERRAIN_PRESETS, WorldDescriptor, composeWorld } from '../../game-engine/procedural';
 import {
   AnimationFrameLoopAdapter,
+  ProceduralVfxPool,
   RenderMetrics,
   ThreeWorldRendererAdapter,
 } from '../../game-engine/rendering';
@@ -51,6 +53,8 @@ export class PlayComponent implements AfterViewInit {
   private loop: AnimationFrameLoopAdapter | null = null;
   private metricsTimerId: ReturnType<typeof setInterval> | null = null;
   private readonly pressedKeys = new Set<string>();
+  private readonly audio = new ProceduralAudioAdapter();
+  private readonly vfxPool = new ProceduralVfxPool(64);
   private worldDescriptor: WorldDescriptor | null = null;
   private solidBlockedTiles = new Set<number>();
   private clickMoveState: ClickToMoveState | null = null;
@@ -83,6 +87,7 @@ export class PlayComponent implements AfterViewInit {
       this.loop = null;
       this.renderer?.dispose();
       this.renderer = null;
+      this.audio.dispose();
       this.engine = null;
     });
   }
@@ -124,6 +129,7 @@ export class PlayComponent implements AfterViewInit {
 
     loop.start((dt) => {
       this.updateNavigationAndGrounding(engine);
+      this.vfxPool.step(dt);
       const result = engine.step(dt);
       renderer.render(result.snapshot);
     });
@@ -148,6 +154,15 @@ export class PlayComponent implements AfterViewInit {
     }
 
     this.assetDiagnostic.set(null);
+    this.audio.unlockFromGesture();
+    this.audio.setMixer({
+      masterVolume: this.preferences.masterVolume() / 100,
+      sfxVolume: 0.85,
+      ambientVolume: 0.5,
+      muted: false,
+    });
+    this.vfxPool.setReducedMotion(this.preferences.reducedMotion());
+    this.audio.playSfx('ui-click');
     this.renderer?.setPlayerSpriteForm(bundle.activeForm);
     this.starterConfirmed.set(true);
   }
