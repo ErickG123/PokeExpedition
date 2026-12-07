@@ -1,8 +1,8 @@
 # PokéExpedition v0.3.0 — Advanced Gameplay Execution Status
 
-- **Fase Atual:** `ADV-03` concluída (`CONCLUÍDA`)
-- **Último Checkpoint:** Nenhum (Checkpoint 01 ocorre após `ADV-04`)
-- **Próxima Atividade:** `ADV-04 — Movimentação e formação de equipes`
+- **Fase Atual:** `ADV-04` concluída (`CONCLUÍDA`)
+- **Último Checkpoint:** `Checkpoint 01` concluído (após `ADV-04` — Bloco A completo)
+- **Próxima Atividade:** `ADV-05 — Sistema avançado de combate`
 - **Bloqueio Conhecido:** `npm run test:coverage` requer `@vitest/coverage-v8` no ambiente offline (`ADV-28`).
 
 ---
@@ -29,7 +29,7 @@
 | `ADV-01` | Consolidação do ciclo principal de gameplay           | Sessão contínua Menu → Guilda → Expedição → Combate → Captura → Retorno sem Dev Tools, com persistência                                                               | `ADV-00`           | **CONCLUÍDA** |
 | `ADV-02` | Spawn, ecossistema e encontros                        | Tabelas por bioma/região/terreno/água, grupos, raros, respawn/despawn e áreas seguras                                                                                 | `ADV-01`           | **CONCLUÍDA** |
 | `ADV-03` | Inteligência artificial avançada                      | Perfis comportamentais (`Pacífico`, `Agressivo`, `Territorial`, `Medroso`, `Protetor`), estados (`Patrol`, `Retreat`, `Flee`, `FollowLeader`) e budget de pathfinding | `ADV-02`           | **CONCLUÍDA** |
-| `ADV-04` | Movimentação e formação de equipes                    | Líder + até 2 seguidores ativos com formações (`Linha`, `Triângulo`, `Livre`, `Defensiva`), troca de líder e recuperação de presos                                    | `ADV-02`, `ADV-03` | Pendente      |
+| `ADV-04` | Movimentação e formação de equipes                    | Líder + até 2 seguidores ativos com formações (`Linha`, `Triângulo`, `Livre`, `Defensiva`), troca de líder e recuperação de presos                                    | `ADV-02`, `ADV-03` | **CONCLUÍDA** |
 
 ### Bloco B — Combate, Captura e Progressão (Checkpoint 02 após `ADV-10`)
 

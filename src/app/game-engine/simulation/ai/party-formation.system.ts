@@ -1,7 +1,12 @@
 import { vec3 } from '../../domain';
 import { WorldGrid } from '../../procedural';
 import { isCircleWalkable, resolveGridMovementWithSliding } from '../navigation/grid-collision';
-import { PartyFormationState, PartySlotMember, PartyStepResult } from './ai-party.model';
+import {
+  PartyFormationMode,
+  PartyFormationState,
+  PartySlotMember,
+  PartyStepResult,
+} from './ai-party.model';
 
 const FOLLOWER_SPEED = 3.2;
 const MAX_STUCK_TICKS = 20;
@@ -19,8 +24,64 @@ export function swapPartyLeader(
   };
 }
 
+export function setPartyFormationMode(
+  party: PartyFormationState,
+  formationMode: PartyFormationMode,
+): PartyFormationState {
+  return {
+    ...party,
+    formationMode,
+  };
+}
+
+function computeFormationSlotTarget(
+  leaderX: number,
+  leaderZ: number,
+  leaderYawRadians: number,
+  followerRank: number,
+  mode: PartyFormationMode,
+): { x: number; z: number } {
+  const side = followerRank === 1 ? -1 : 1;
+
+  switch (mode) {
+    case 'line': {
+      const angle = leaderYawRadians + Math.PI;
+      const dist = 1.45 * followerRank;
+      return {
+        x: leaderX + Math.sin(angle) * dist,
+        z: leaderZ + Math.cos(angle) * dist,
+      };
+    }
+    case 'free': {
+      const angle = leaderYawRadians + Math.PI + side * 1.05;
+      const dist = 2.4;
+      return {
+        x: leaderX + Math.sin(angle) * dist,
+        z: leaderZ + Math.cos(angle) * dist,
+      };
+    }
+    case 'defensive': {
+      const angle = leaderYawRadians + side * (Math.PI / 2);
+      const dist = 1.25;
+      return {
+        x: leaderX + Math.sin(angle) * dist,
+        z: leaderZ + Math.cos(angle) * dist,
+      };
+    }
+    case 'triangle':
+    default: {
+      const angle = leaderYawRadians + Math.PI + side * 0.65;
+      const dist = 1.65;
+      return {
+        x: leaderX + Math.sin(angle) * dist,
+        z: leaderZ + Math.cos(angle) * dist,
+      };
+    }
+  }
+}
+
 /**
- * Updates party follower positions toward formation slots behind the active leader,
+ * Updates party follower positions toward formation slots behind/around the active leader,
  * applying grid sliding and recovering stuck followers explicitly.
  */
 export function stepPartyFormation(
@@ -37,6 +98,7 @@ export function stepPartyFormation(
     return { party, stuckRecoveriesThisTick: 0 };
   }
 
+  const mode: PartyFormationMode = party.formationMode ?? 'triangle';
   let stuckRecoveriesThisTick = 0;
   let followerRank = 0;
   const updatedMembers: PartySlotMember[] = [];
@@ -53,14 +115,16 @@ export function stepPartyFormation(
     }
 
     followerRank++;
-    const side = followerRank === 1 ? -1 : 1;
-    const slotAngle = leaderYawRadians + Math.PI + side * 0.65;
-    const slotDist = 1.65;
-    const targetX = leaderX + Math.sin(slotAngle) * slotDist;
-    const targetZ = leaderZ + Math.cos(slotAngle) * slotDist;
+    const target = computeFormationSlotTarget(
+      leaderX,
+      leaderZ,
+      leaderYawRadians,
+      followerRank,
+      mode,
+    );
 
-    const dx = targetX - member.position.x;
-    const dz = targetZ - member.position.z;
+    const dx = target.x - member.position.x;
+    const dz = target.z - member.position.z;
     const dist = Math.hypot(dx, dz);
 
     if (dist <= 0.35) {
@@ -85,12 +149,11 @@ export function stepPartyFormation(
     const nextStuck = progress < 0.01 && dist > 3.5 ? member.stuckTicks + 1 : 0;
 
     if (nextStuck >= MAX_STUCK_TICKS || dist > 9) {
-      // Explicit recovery: snap to nearest walkable tile near leader
-      const safeX = isCircleWalkable(targetX, targetZ, 0.3, grid, solidBlockedTiles)
-        ? targetX
+      const safeX = isCircleWalkable(target.x, target.z, 0.3, grid, solidBlockedTiles)
+        ? target.x
         : leaderX;
-      const safeZ = isCircleWalkable(targetX, targetZ, 0.3, grid, solidBlockedTiles)
-        ? targetZ
+      const safeZ = isCircleWalkable(target.x, target.z, 0.3, grid, solidBlockedTiles)
+        ? target.z
         : leaderZ;
       stuckRecoveriesThisTick++;
       updatedMembers.push({
@@ -98,14 +161,13 @@ export function stepPartyFormation(
         position: vec3(safeX, moved.y, safeZ),
         stuckTicks: 0,
       });
-      continue;
+    } else {
+      updatedMembers.push({
+        ...member,
+        position: vec3(moved.x, moved.y, moved.z),
+        stuckTicks: nextStuck,
+      });
     }
-
-    updatedMembers.push({
-      ...member,
-      position: vec3(moved.x, moved.y, moved.z),
-      stuckTicks: nextStuck,
-    });
   }
 
   return {

@@ -81,8 +81,11 @@ export interface PartySlotMember {
   readonly stuckTicks: number;
 }
 
+export type PartyFormationMode = 'triangle' | 'line' | 'free' | 'defensive';
+
 export interface PartyFormationState {
   readonly leaderIndex: 0 | 1 | 2;
+  readonly formationMode?: PartyFormationMode;
   readonly members: readonly PartySlotMember[];
 }
 

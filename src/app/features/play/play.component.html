@@ -109,6 +109,29 @@
     </div>
 
     <div class="hud-actions-top">
+      @if (starterConfirmed() && partyFormation(); as party) {
+        <button
+          type="button"
+          class="hud-action-btn"
+          data-testid="play-formation-btn"
+          (click)="cyclePartyFormation()"
+        >
+          Formação [F]: {{ party.formationMode ?? 'triangle' }}
+        </button>
+        @if (party.members.length > 1) {
+          @for (member of party.members; track member.entityId) {
+            <button
+              type="button"
+              class="hud-action-btn"
+              [attr.aria-pressed]="member.slotIndex === party.leaderIndex"
+              [attr.data-testid]="'play-leader-slot-' + member.slotIndex"
+              (click)="swapLeader(member.slotIndex)"
+            >
+              #{{ member.dexId }}
+            </button>
+          }
+        }
+      }
       <button
         type="button"
         class="hud-action-btn"

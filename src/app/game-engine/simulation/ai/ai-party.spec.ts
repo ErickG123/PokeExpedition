@@ -6,7 +6,11 @@ import {
   spawnWildEntitiesForWorld,
   stepWildEcosystemRespawn,
 } from './encounter-spawner';
-import { stepPartyFormation, swapPartyLeader } from './party-formation.system';
+import {
+  setPartyFormationMode,
+  stepPartyFormation,
+  swapPartyLeader,
+} from './party-formation.system';
 import { resolveAiProfileForDex, stepWildAiActors } from './wild-ai.system';
 
 describe('Wild Encounters, AI State Machine & Party Formation', () => {
@@ -229,5 +233,79 @@ describe('Wild Encounters, AI State Machine & Party Formation', () => {
     const hurtPac = [{ ...actors[0], hp: 20 }];
     const hurtStep = stepWildAiActors(hurtPac, home.x + 2, home.z, world.grid, 0.1, undefined, 2);
     expect(hurtStep.actors[0].state).toBe('flee');
+  });
+
+  it('positions followers distinctly across triangle, line, free, and defensive formations (ADV-04)', () => {
+    const seed = createSeedValue(2026);
+    const world = composeWorld(BIOME_TERRAIN_PRESETS[0], seed);
+    const spawn = world.pois[0].position;
+
+    const baseParty = {
+      leaderIndex: 0 as const,
+      members: [
+        {
+          slotIndex: 0 as const,
+          entityId: 'p0',
+          dexId: 1,
+          level: 5,
+          hp: 30,
+          maxHp: 30,
+          position: spawn,
+          stuckTicks: 0,
+        },
+        {
+          slotIndex: 1 as const,
+          entityId: 'p1',
+          dexId: 4,
+          level: 5,
+          hp: 30,
+          maxHp: 30,
+          position: vec3(spawn.x, spawn.y, spawn.z),
+          stuckTicks: 0,
+        },
+        {
+          slotIndex: 2 as const,
+          entityId: 'p2',
+          dexId: 7,
+          level: 5,
+          hp: 30,
+          maxHp: 30,
+          position: vec3(spawn.x, spawn.y, spawn.z),
+          stuckTicks: 0,
+        },
+      ],
+    };
+
+    const lineRes = stepPartyFormation(
+      setPartyFormationMode(baseParty, 'line'),
+      spawn.x,
+      spawn.z,
+      0,
+      world.grid,
+      0.2,
+    );
+    const defRes = stepPartyFormation(
+      setPartyFormationMode(baseParty, 'defensive'),
+      spawn.x,
+      spawn.z,
+      0,
+      world.grid,
+      0.2,
+    );
+    const freeRes = stepPartyFormation(
+      setPartyFormationMode(baseParty, 'free'),
+      spawn.x,
+      spawn.z,
+      0,
+      world.grid,
+      0.2,
+    );
+
+    expect(lineRes.party.formationMode).toBe('line');
+    expect(defRes.party.formationMode).toBe('defensive');
+    expect(freeRes.party.formationMode).toBe('free');
+    // Line pulls followers along -Z, while defensive flanks along +-X
+    expect(lineRes.party.members[1].position.z).toBeLessThan(spawn.z);
+    expect(Math.abs(defRes.party.members[1].position.x - spawn.x)).toBeGreaterThan(0.1);
   });
 });

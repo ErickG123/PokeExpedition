@@ -39,6 +39,8 @@ import {
   ClickToMoveState,
   CombatActorState,
   CuratedMoveSpec,
+  PartyFormationMode,
+  PartyFormationState,
   SimulationEngine,
   WildActorState,
   WorldCircleCollider,
@@ -50,9 +52,12 @@ import {
   resolveEntityCircleMovement,
   resolveSpeciesMoveset,
   sampleTerrainHeight,
+  setPartyFormationMode,
   spawnWildEntitiesForWorld,
+  stepPartyFormation,
   stepWildAiActors,
   stepWildEcosystemRespawn,
+  swapPartyLeader,
 } from '../../game-engine/simulation';
 import { AppIconComponent } from '../../shared/components/icon/app-icon.component';
 import { StatePanelComponent } from '../../shared/components/state-panel/state-panel.component';
@@ -100,6 +105,7 @@ export class PlayComponent implements AfterViewInit {
   private clickMoveState: ClickToMoveState | null = null;
   private moveCatalog: readonly PokemonMoveRecord[] = [];
   private wildTick = 0;
+  private leaderYawRadians = 0;
 
   protected readonly webglSupported = signal(true);
   protected readonly paused = signal(false);
@@ -117,6 +123,7 @@ export class PlayComponent implements AfterViewInit {
   protected readonly combatFeedback = signal<string | null>(null);
   protected readonly playerXp = signal<number>(0);
   protected readonly defeatedCount = signal<number>(0);
+  protected readonly partyFormation = signal<PartyFormationState | null>(null);
 
   protected readonly selectedTarget = computed(() => {
     const id = this.selectedTargetId();
@@ -229,6 +236,7 @@ export class PlayComponent implements AfterViewInit {
     loop.start((dt) => {
       if (!this.paused()) {
         this.updateNavigationAndGrounding(engine, dt);
+        this.stepPartyFollowers(engine, dt);
         this.stepWildEntities(engine, dt);
         this.tickMoveCooldowns(dt);
         this.vfxPool.step(dt);
@@ -286,7 +294,105 @@ export class PlayComponent implements AfterViewInit {
         );
       }
     }
+    this.initializePartyFormation();
     this.starterConfirmed.set(true);
+  }
+
+  cyclePartyFormation(): void {
+    const current = this.partyFormation();
+    if (!current) return;
+    const order: readonly PartyFormationMode[] = ['triangle', 'line', 'free', 'defensive'];
+    const idx = order.indexOf(current.formationMode ?? 'triangle');
+    const nextMode = order[(idx + 1) % order.length];
+    this.partyFormation.set(setPartyFormationMode(current, nextMode));
+    this.audio.playSfx('ui-click');
+  }
+
+  swapLeader(slotIndex: 0 | 1 | 2): void {
+    const current = this.partyFormation();
+    if (!current || slotIndex >= current.members.length || slotIndex === current.leaderIndex) {
+      return;
+    }
+    const nextParty = swapPartyLeader(current, slotIndex);
+    this.partyFormation.set(nextParty);
+    const newLeader = nextParty.members[nextParty.leaderIndex];
+    if (!newLeader) return;
+
+    this.selectedStarterDexId.set(newLeader.dexId);
+    const bundle = this.resolver.resolvePokemon(newLeader.dexId, false);
+    if (bundle?.activeForm) {
+      this.renderer?.setPlayerSpriteForm(bundle.activeForm, newLeader.dexId);
+      const moves = resolveSpeciesMoveset(bundle.species, this.moveCatalog);
+      this.equippedMoves.set(moves);
+    }
+    this.syncFollowerSprites(nextParty);
+    this.audio.playSfx('ui-click');
+  }
+
+  private initializePartyFormation(): void {
+    const engine = this.engine;
+    const player = engine?.getWorldState().entities['player-1'];
+    if (!engine || !player) return;
+
+    const collection = this.gameplaySession.state().collection;
+    const sessionParty = collection.activePartyIds
+      .map((id) => collection.roster.find((entry) => entry.instanceId === id))
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== undefined);
+    const leaderPos = player.transform.position;
+    const members =
+      sessionParty.length > 0
+        ? sessionParty.slice(0, 3).map((p, idx) => ({
+            slotIndex: idx as 0 | 1 | 2,
+            entityId: idx === 0 ? 'player-1' : `party-follower-${idx}`,
+            dexId: p.dexId,
+            level: p.level,
+            hp: p.hp,
+            maxHp: p.maxHp,
+            position:
+              idx === 0 ? leaderPos : vec3(leaderPos.x - idx * 1.2, leaderPos.y, leaderPos.z - 1.2),
+            stuckTicks: 0,
+          }))
+        : [
+            {
+              slotIndex: 0 as const,
+              entityId: 'player-1',
+              dexId: this.selectedStarterDexId(),
+              level: 5,
+              hp: 40,
+              maxHp: 40,
+              position: leaderPos,
+              stuckTicks: 0,
+            },
+          ];
+
+    const formation: PartyFormationState = {
+      leaderIndex: 0,
+      formationMode: 'triangle',
+      members,
+    };
+    this.partyFormation.set(formation);
+
+    for (const member of members) {
+      if (member.slotIndex === formation.leaderIndex) continue;
+      engine.enqueueCommand({
+        type: 'spawn-test-entity',
+        entityId: createEntityId(member.entityId),
+        tag: 'creature',
+        position: member.position,
+        collider: { shape: { kind: 'circle', radius: 0.3 }, solid: false },
+      });
+    }
+    this.syncFollowerSprites(formation);
+  }
+
+  private syncFollowerSprites(party: PartyFormationState): void {
+    for (const member of party.members) {
+      if (member.slotIndex === party.leaderIndex) continue;
+      const bundle = this.resolver.resolvePokemon(member.dexId, false);
+      if (bundle?.activeForm) {
+        this.renderer?.setWildSpriteForm(member.entityId, bundle.activeForm, member.dexId);
+      }
+    }
   }
 
   private attachWildSprites(): void {
@@ -311,6 +417,19 @@ export class PlayComponent implements AfterViewInit {
     const key = event.key.toLowerCase();
     if (key === 'c') {
       this.captureTarget();
+      return;
+    }
+    if (key === 'f') {
+      this.cyclePartyFormation();
+      return;
+    }
+    if (key === 'tab') {
+      const party = this.partyFormation();
+      if (party && party.members.length > 1) {
+        event.preventDefault();
+        const nextIdx = ((party.leaderIndex + 1) % party.members.length) as 0 | 1 | 2;
+        this.swapLeader(nextIdx);
+      }
       return;
     }
     if (key === '1' || key === '2' || key === '3' || key === '4') {
@@ -768,6 +887,32 @@ export class PlayComponent implements AfterViewInit {
       this.circleColliders,
     );
     engine.setEntityPosition('player-1', vec3(resolved.x, resolved.y, resolved.z));
+    if (Math.hypot(vel.x, vel.z) > 0.05) {
+      this.leaderYawRadians = Math.atan2(vel.x, vel.z);
+    }
+  }
+
+  private stepPartyFollowers(engine: SimulationEngine, dt: number): void {
+    const world = this.worldDescriptor;
+    const party = this.partyFormation();
+    const player = engine.getWorldState().entities['player-1'];
+    if (!world || !party || !player || !this.starterConfirmed() || party.members.length <= 1) {
+      return;
+    }
+    const res = stepPartyFormation(
+      party,
+      player.transform.position.x,
+      player.transform.position.z,
+      this.leaderYawRadians,
+      world.grid,
+      dt,
+      this.solidBlockedTiles,
+    );
+    this.partyFormation.set(res.party);
+    for (const member of res.party.members) {
+      if (member.slotIndex === res.party.leaderIndex) continue;
+      engine.setEntityPosition(member.entityId, member.position);
+    }
   }
 
   private stepWildEntities(engine: SimulationEngine, dt: number): void {
@@ -834,6 +979,10 @@ export class PlayComponent implements AfterViewInit {
         position: spawned.position,
         collider: { shape: { kind: 'circle', radius: 0.34 }, solid: true },
       });
+      const bundle = this.resolver.resolvePokemon(spawned.dexId, false);
+      if (bundle?.activeForm) {
+        this.renderer?.setWildSpriteForm(spawned.id, bundle.activeForm, spawned.dexId);
+      }
     }
     this.wildActors.set(ecosystem.actors);
   }
