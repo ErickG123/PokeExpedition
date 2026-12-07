@@ -14,12 +14,21 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AppPreferencesService } from '../../core/services/app-preferences.service';
 import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-resolver.service';
 import { createEntityId, createSeedValue, vec3 } from '../../game-engine/domain';
+import { resolveMovementVector, shouldIgnoreGameKeyEvent } from '../../game-engine/input';
+import { BIOME_TERRAIN_PRESETS, WorldDescriptor, composeWorld } from '../../game-engine/procedural';
 import {
   AnimationFrameLoopAdapter,
   RenderMetrics,
   ThreeWorldRendererAdapter,
 } from '../../game-engine/rendering';
-import { SimulationEngine } from '../../game-engine/simulation';
+import {
+  ClickToMoveState,
+  SimulationEngine,
+  computeClickToMoveStep,
+  createClickToMovePlan,
+  isCircleWalkable,
+  sampleTerrainHeight,
+} from '../../game-engine/simulation';
 import { AppIconComponent } from '../../shared/components/icon/app-icon.component';
 import { StatePanelComponent } from '../../shared/components/state-panel/state-panel.component';
 
@@ -42,6 +51,9 @@ export class PlayComponent implements AfterViewInit {
   private loop: AnimationFrameLoopAdapter | null = null;
   private metricsTimerId: ReturnType<typeof setInterval> | null = null;
   private readonly pressedKeys = new Set<string>();
+  private worldDescriptor: WorldDescriptor | null = null;
+  private solidBlockedTiles = new Set<number>();
+  private clickMoveState: ClickToMoveState | null = null;
 
   protected readonly webglSupported = signal(true);
   protected readonly paused = signal(false);
@@ -78,8 +90,16 @@ export class PlayComponent implements AfterViewInit {
   ngAfterViewInit(): void {
     const container = this.canvasSlot().nativeElement;
     const seed = createSeedValue(2026);
+    const composed = composeWorld(BIOME_TERRAIN_PRESETS[0], seed);
+    this.worldDescriptor = composed;
+    this.solidBlockedTiles = new Set(
+      composed.placements
+        .filter((p) => p.solid)
+        .map((p) => p.tileZ * composed.grid.width + p.tileX),
+    );
+
     const engine = new SimulationEngine({ seed });
-    this.spawnForestObstacles(engine);
+    this.spawnForestObstacles(engine, composed);
 
     const renderer = new ThreeWorldRendererAdapter(container, {
       qualityPreset: this.preferences.qualityPreset(),
@@ -103,6 +123,7 @@ export class PlayComponent implements AfterViewInit {
     renderer.render(initial.snapshot);
 
     loop.start((dt) => {
+      this.updateNavigationAndGrounding(engine);
       const result = engine.step(dt);
       renderer.render(result.snapshot);
     });
@@ -133,11 +154,16 @@ export class PlayComponent implements AfterViewInit {
 
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
-    if (!this.starterConfirmed()) {
+    const targetTag = (event.target as HTMLElement | null)?.tagName;
+    if (!this.starterConfirmed() || shouldIgnoreGameKeyEvent(targetTag)) {
       return;
     }
     const key = event.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+      if (key.startsWith('arrow')) {
+        event.preventDefault();
+      }
+      this.clickMoveState = null;
       this.pressedKeys.add(key);
       this.applyKeyboardVelocity();
     }
@@ -198,6 +224,22 @@ export class PlayComponent implements AfterViewInit {
     if (!player) {
       return;
     }
+
+    if (this.worldDescriptor) {
+      const plan = createClickToMovePlan(
+        player.transform.position.x,
+        player.transform.position.z,
+        picked.worldPoint.x,
+        picked.worldPoint.z,
+        this.worldDescriptor.grid,
+        this.solidBlockedTiles,
+      );
+      if (plan) {
+        this.clickMoveState = plan;
+        return;
+      }
+    }
+
     const dx = picked.worldPoint.x - player.transform.position.x;
     const dz = picked.worldPoint.z - player.transform.position.z;
     const dist = Math.hypot(dx, dz);
@@ -219,15 +261,8 @@ export class PlayComponent implements AfterViewInit {
     if (!this.engine) {
       return;
     }
-    let vx = 0;
-    let vz = 0;
-    if (this.pressedKeys.has('w') || this.pressedKeys.has('arrowup')) vz -= 1;
-    if (this.pressedKeys.has('s') || this.pressedKeys.has('arrowdown')) vz += 1;
-    if (this.pressedKeys.has('a') || this.pressedKeys.has('arrowleft')) vx -= 1;
-    if (this.pressedKeys.has('d') || this.pressedKeys.has('arrowright')) vx += 1;
-
-    const len = Math.hypot(vx, vz);
-    if (len === 0) {
+    const dir = resolveMovementVector(this.pressedKeys);
+    if (dir.x === 0 && dir.z === 0) {
       this.engine.enqueueCommand({ type: 'stop', entityId: createEntityId('player-1') });
       return;
     }
@@ -236,23 +271,73 @@ export class PlayComponent implements AfterViewInit {
     this.engine.enqueueCommand({
       type: 'move',
       entityId: createEntityId('player-1'),
-      velocity: vec3((vx / len) * speed, 0, (vz / len) * speed),
+      velocity: vec3(dir.x * speed, 0, dir.z * speed),
     });
   }
 
-  private spawnForestObstacles(engine: SimulationEngine): void {
+  private updateNavigationAndGrounding(engine: SimulationEngine): void {
+    const world = this.worldDescriptor;
+    const player = engine.getWorldState().entities['player-1'];
+    if (!world || !player) {
+      return;
+    }
+
+    if (this.clickMoveState && this.pressedKeys.size === 0) {
+      const step = computeClickToMoveStep(
+        player.transform.position.x,
+        player.transform.position.z,
+        this.clickMoveState,
+        3.2,
+        world.grid,
+        this.solidBlockedTiles,
+      );
+      this.clickMoveState = step.nextState;
+      if (step.nextState) {
+        engine.enqueueCommand({
+          type: 'move',
+          entityId: createEntityId('player-1'),
+          velocity: vec3(step.vx, 0, step.vz),
+        });
+      } else {
+        engine.enqueueCommand({ type: 'stop', entityId: createEntityId('player-1') });
+      }
+    }
+
+    // Keep player grounded & prevent stepping into unwalkable/water tiles
+    const pos = player.transform.position;
+    const vel = player.velocity;
+    const nextX = pos.x + vel.x * 0.016;
+    const nextZ = pos.z + vel.z * 0.016;
+    if (
+      (vel.x !== 0 || vel.z !== 0) &&
+      !isCircleWalkable(nextX, nextZ, 0.35, world.grid, this.solidBlockedTiles)
+    ) {
+      const slideX = isCircleWalkable(nextX, pos.z, 0.35, world.grid, this.solidBlockedTiles);
+      const slideZ = isCircleWalkable(pos.x, nextZ, 0.35, world.grid, this.solidBlockedTiles);
+      engine.enqueueCommand({
+        type: 'move',
+        entityId: createEntityId('player-1'),
+        velocity: vec3(slideX ? vel.x : 0, 0, slideZ ? vel.z : 0),
+      });
+    }
+    sampleTerrainHeight(pos.x, pos.z, world.grid);
+  }
+
+  private spawnForestObstacles(engine: SimulationEngine, world: WorldDescriptor): void {
+    const spawnPoi = world.pois[0];
+    const spawnPos = spawnPoi ? spawnPoi.position : vec3(0, 0, 0);
     engine.enqueueCommand({
       type: 'spawn-test-entity',
       entityId: createEntityId('player-1'),
       tag: 'player',
-      position: vec3(0, 0, 0),
+      position: vec3(spawnPos.x, 0, spawnPos.z),
       collider: { shape: { kind: 'circle', radius: 0.45 }, solid: true },
     });
     engine.enqueueCommand({
       type: 'spawn-test-entity',
       entityId: createEntityId('prop-1'),
       tag: 'prop',
-      position: vec3(-3, 0, -2),
+      position: vec3(spawnPos.x - 3, 0, spawnPos.z - 2),
       collider: { shape: { kind: 'circle', radius: 0.45 }, solid: true },
     });
     engine.runTicks(1);
