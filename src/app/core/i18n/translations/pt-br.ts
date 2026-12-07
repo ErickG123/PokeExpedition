@@ -48,15 +48,20 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
   },
   play: {
     heading: 'Viewport de Expedição',
-    canvasSlotTitle: 'Slot dedicado de renderização Three.js / WebGL2',
-    canvasSlotDesc:
-      'A cena 3D ortográfica será montada nesta área na Fase 03. A HUD em HTML e as áreas seguras já operam sem sobreposição.',
-    hudZoneLabel: 'Zona: Base da Guilda (Preview)',
-    hudTeamLabel: 'Equipe: 0/3',
-    hudStatusReady: 'HUD pronta',
+    webglUnavailableTitle: 'WebGL2 indisponível neste dispositivo',
+    webglUnavailableDesc:
+      'Não foi possível inicializar o contexto WebGL. Verifique a aceleração de hardware do navegador.',
+    hudZoneLabel: 'Zona: Clareira Inicial (Three.js)',
+    hudTeamLabel: 'Entidades: 3',
+    hudStatusReady: 'Simulação ativa',
+    hudStatusPaused: 'Pausada',
     hudExit: 'Sair para o menu',
-    hudBag: 'Mochila',
-    hudActionUnavailable: 'Ação de expedição indisponível na Fase 01.',
+    hudZoomIn: 'Aproximar',
+    hudZoomOut: 'Afastar',
+    hudDebugGrid: 'Grade Debug',
+    hudPause: 'Pausar',
+    hudResume: 'Retomar',
+    hudPickedTile: 'Tile alvo:',
   },
   devTools: {
     heading: 'Developer Tools Hub',

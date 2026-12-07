@@ -64,14 +64,19 @@ export interface TranslationDictionary {
   };
   readonly play: {
     readonly heading: string;
-    readonly canvasSlotTitle: string;
-    readonly canvasSlotDesc: string;
+    readonly webglUnavailableTitle: string;
+    readonly webglUnavailableDesc: string;
     readonly hudZoneLabel: string;
     readonly hudTeamLabel: string;
     readonly hudStatusReady: string;
+    readonly hudStatusPaused: string;
     readonly hudExit: string;
-    readonly hudBag: string;
-    readonly hudActionUnavailable: string;
+    readonly hudZoomIn: string;
+    readonly hudZoomOut: string;
+    readonly hudDebugGrid: string;
+    readonly hudPause: string;
+    readonly hudResume: string;
+    readonly hudPickedTile: string;
   };
   readonly devTools: {
     readonly heading: string;

@@ -1,15 +1,21 @@
 <div class="game-viewport" [attr.aria-label]="'play.heading' | transloco">
-  <!-- Dedicated Three.js / WebGL2 canvas container (mounted in Phase 03) -->
-  <div class="viewport-canvas-slot" data-testid="game-canvas-slot">
-    <div class="canvas-placeholder-card">
-      <app-icon name="compass" [size]="28" />
-      <h2>{{ 'play.canvasSlotTitle' | transloco }}</h2>
-      <p>{{ 'play.canvasSlotDesc' | transloco }}</p>
-    </div>
+  <div
+    #canvasSlot
+    class="viewport-canvas-slot"
+    data-testid="game-canvas-slot"
+    (pointerdown)="onCanvasPointerDown($event)"
+  >
+    @if (!webglSupported()) {
+      <app-state-panel
+        state="error"
+        [title]="'play.webglUnavailableTitle' | transloco"
+        [description]="'play.webglUnavailableDesc' | transloco"
+      />
+    }
   </div>
 
-  @if (hudVisible()) {
-    <header class="hud-top-bar">
+  <header class="hud-top-bar">
+    <div class="hud-group">
       <div class="hud-chip">
         <app-icon name="leaf" [size]="16" />
         <span>{{ 'play.hudZoneLabel' | transloco }}</span>
@@ -17,23 +23,51 @@
       <div class="hud-chip">
         <span>{{ 'play.hudTeamLabel' | transloco }}</span>
       </div>
-      <a class="hud-exit-btn" routerLink="/">
-        <app-icon name="close" [size]="16" />
-        <span>{{ 'play.hudExit' | transloco }}</span>
-      </a>
-    </header>
+      @if (pickedTile()) {
+        <div class="hud-chip">
+          <span>{{ 'play.hudPickedTile' | transloco }} {{ pickedTile() }}</span>
+        </div>
+      }
+    </div>
 
-    <footer class="hud-bottom-bar">
-      <div class="hud-status-badge">
-        <app-icon name="check" [size]="16" />
-        <span>{{ 'play.hudStatusReady' | transloco }}</span>
-      </div>
-      <div class="hud-actions">
-        <button type="button" class="hud-action-btn" (click)="onUnavailableAction()">
-          <app-icon name="backpack" [size]="16" />
-          <span>{{ 'play.hudBag' | transloco }}</span>
-        </button>
-      </div>
-    </footer>
-  }
+    <a class="hud-exit-btn" routerLink="/">
+      <app-icon name="close" [size]="16" />
+      <span>{{ 'play.hudExit' | transloco }}</span>
+    </a>
+  </header>
+
+  <footer class="hud-bottom-bar">
+    <div class="hud-status-badge">
+      <app-icon [name]="paused() ? 'warning' : 'check'" [size]="16" />
+      <span>{{ (paused() ? 'play.hudStatusPaused' : 'play.hudStatusReady') | transloco }}</span>
+      <span class="hud-metrics" data-testid="render-metrics">
+        {{ metrics().fps }} FPS · {{ metrics().drawCalls }} DC · {{ metrics().triangles }} TRI
+      </span>
+    </div>
+
+    <div class="hud-actions">
+      <button type="button" class="hud-action-btn" (click)="zoomOut()">
+        {{ 'play.hudZoomOut' | transloco }}
+      </button>
+      <button type="button" class="hud-action-btn" (click)="zoomIn()">
+        {{ 'play.hudZoomIn' | transloco }}
+      </button>
+      <button
+        type="button"
+        class="hud-action-btn"
+        [attr.aria-pressed]="debugGrid()"
+        (click)="toggleDebugGrid()"
+      >
+        {{ 'play.hudDebugGrid' | transloco }}
+      </button>
+      <button
+        type="button"
+        class="hud-action-btn"
+        [attr.aria-pressed]="paused()"
+        (click)="togglePause()"
+      >
+        {{ (paused() ? 'play.hudResume' : 'play.hudPause') | transloco }}
+      </button>
+    </div>
+  </footer>
 </div>

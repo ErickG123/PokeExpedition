@@ -48,15 +48,20 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   },
   play: {
     heading: 'Expedition Viewport',
-    canvasSlotTitle: 'Dedicated Three.js / WebGL2 rendering slot',
-    canvasSlotDesc:
-      'The orthographic 3D scene will mount in this area in Phase 03. The HTML HUD and safe areas already operate without overlap.',
-    hudZoneLabel: 'Zone: Guild Base (Preview)',
-    hudTeamLabel: 'Team: 0/3',
-    hudStatusReady: 'HUD ready',
+    webglUnavailableTitle: 'WebGL2 unavailable on this device',
+    webglUnavailableDesc:
+      'Could not initialize a WebGL context. Please check browser hardware acceleration settings.',
+    hudZoneLabel: 'Zone: Starter Clearing (Three.js)',
+    hudTeamLabel: 'Entities: 3',
+    hudStatusReady: 'Simulation active',
+    hudStatusPaused: 'Paused',
     hudExit: 'Exit to menu',
-    hudBag: 'Bag',
-    hudActionUnavailable: 'Expedition action unavailable in Phase 01.',
+    hudZoomIn: 'Zoom in',
+    hudZoomOut: 'Zoom out',
+    hudDebugGrid: 'Debug Grid',
+    hudPause: 'Pause',
+    hudResume: 'Resume',
+    hudPickedTile: 'Target tile:',
   },
   devTools: {
     heading: 'Developer Tools Hub',

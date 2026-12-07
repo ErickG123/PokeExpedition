@@ -99,10 +99,35 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.getByRole('button', { name: 'Light (Parchment)' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    // Verify full-viewport Play route HUD
+    // Verify full-viewport Play route HUD & Three.js orthographic scene
     await page.getByRole('link', { name: 'Play' }).click();
     await expect(page.getByTestId('game-canvas-slot')).toBeVisible();
-    await expect(page.getByText('HUD ready')).toBeVisible();
+    await expect(page.getByText('Simulation active')).toBeVisible();
+
+    const canvas = page.locator('canvas.three-viewport-canvas');
+    await expect(canvas).toBeVisible();
+    const box = await canvas.boundingBox();
+    expect(box?.width).toBeGreaterThan(200);
+    expect(box?.height).toBeGreaterThan(200);
+
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.getByRole('button', { name: 'Debug Grid' }).click();
+    await page.getByRole('button', { name: 'Pause' }).click();
+    await expect(page.getByText('Paused')).toBeVisible();
+    await page.getByRole('button', { name: 'Resume' }).click();
+
+    await page.screenshot({ path: 'docs/reports/assets/phase-03/scene-1366x768.png' });
+
+    // Route exit & re-entry to verify clean teardown without leaks/errors
+    await page.getByRole('link', { name: 'Exit to menu' }).click();
+    await expect(page.getByRole('heading', { name: 'Guild Base' })).toBeVisible();
+    await page.getByRole('link', { name: 'Play' }).click();
+    await expect(canvas).toBeVisible();
+
+    // Mobile screenshot of 3D scene
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect(canvas).toBeVisible();
+    await page.screenshot({ path: 'docs/reports/assets/phase-03/scene-360x800.png' });
 
     expect(externalRequests).toEqual([]);
     expect(consoleErrors).toEqual([]);

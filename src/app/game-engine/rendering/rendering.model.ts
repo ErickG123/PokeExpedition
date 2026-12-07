@@ -1,0 +1,67 @@
+import { QualityPreset } from '../../core/models/app-settings.model';
+import { Bounds2D, Vec2, Vec3 } from '../domain';
+
+export interface QualityProfile {
+  readonly maxDpr: number;
+  readonly shadowsEnabled: boolean;
+  readonly shadowMapSize: number;
+  readonly antialias: boolean;
+}
+
+export interface OrthoFrustum {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+export interface GridCoord {
+  readonly tileX: number;
+  readonly tileZ: number;
+}
+
+export interface RenderMetrics {
+  readonly fps: number;
+  readonly drawCalls: number;
+  readonly triangles: number;
+  readonly activeEntities: number;
+  readonly webglSupported: boolean;
+  readonly contextLost: boolean;
+}
+
+export interface RendererOptions {
+  readonly qualityPreset?: QualityPreset;
+  readonly baseViewSize?: number;
+  readonly initialZoom?: number;
+  readonly minZoom?: number;
+  readonly maxZoom?: number;
+  readonly worldBounds?: Bounds2D;
+  readonly debugHelpers?: boolean;
+}
+
+export type GroundPickResult = {
+  readonly worldPoint: Vec3;
+  readonly gridCoord: GridCoord;
+  readonly ndc: Vec2;
+};
+
+export const QUALITY_PROFILES: Readonly<Record<QualityPreset, QualityProfile>> = {
+  low: {
+    maxDpr: 1,
+    shadowsEnabled: false,
+    shadowMapSize: 512,
+    antialias: false,
+  },
+  medium: {
+    maxDpr: 1.5,
+    shadowsEnabled: true,
+    shadowMapSize: 1024,
+    antialias: true,
+  },
+  high: {
+    maxDpr: 2,
+    shadowsEnabled: true,
+    shadowMapSize: 2048,
+    antialias: true,
+  },
+};
