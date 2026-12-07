@@ -44,6 +44,11 @@ export function buildProceduralThreeGroup(
     materialKeys.push(matKey);
 
     const geometry = geometryCache.acquire(geomKey, () => createGeometryForDescriptor(prim));
+    const isEmissiveCrystal =
+      prim.colorHex === '#47c4ff' ||
+      prim.colorHex === '#55d0ff' ||
+      prim.colorHex === '#7ae0ff' ||
+      prim.colorHex === '#6be3ff';
     const material = materialCache.acquire(
       matKey,
       () =>
@@ -51,6 +56,8 @@ export function buildProceduralThreeGroup(
           color: prim.colorHex,
           roughness: prim.roughness,
           metalness: prim.metalness,
+          emissive: isEmissiveCrystal ? prim.colorHex : '#000000',
+          emissiveIntensity: isEmissiveCrystal ? 0.42 : 0,
         }),
     );
 

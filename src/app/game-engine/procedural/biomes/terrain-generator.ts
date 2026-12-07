@@ -169,19 +169,21 @@ export function generateWorldGrid(config: BiomeTerrainConfig, seed: SeedValue): 
 
       if (config.kind === 'cave' && caveWalls) {
         const isWall = caveWalls[idxOf(x, z, width)] === 1;
-        elevation = isWall ? config.heightScale * (0.75 + rawNoise * 0.25) : 0;
+        elevation = isWall
+          ? Number((config.heightScale * (0.45 + rawNoise * 0.7 + moisture * 0.35)).toFixed(3))
+          : 0;
         water = !isWall && rawNoise < config.waterLevel * 0.6;
         walkable = !isWall && !water && !border;
-        surfaceKind = isWall ? (rawNoise > 0.68 ? 'crystal' : 'stone') : water ? 'water' : 'stone';
+        surfaceKind = isWall ? (rawNoise > 0.62 ? 'crystal' : 'stone') : water ? 'water' : 'stone';
       } else if (config.kind === 'coast') {
         const coastSlope = z / Math.max(1, height - 1); // south (+Z) approaches ocean
         const landValue = Math.max(0, Math.min(1, rawNoise * 0.65 + (1 - coastSlope) * 0.55));
         water = landValue < config.waterLevel;
         const isBeach = !water && landValue < config.waterLevel + 0.14;
         elevation = water
-          ? -0.25
+          ? Number(Math.max(-0.35, (landValue - config.waterLevel) * 1.4).toFixed(3))
           : isBeach
-            ? 0.05
+            ? Number((0.02 + (landValue - config.waterLevel) * 0.9).toFixed(3))
             : Number(((landValue - config.waterLevel) * config.heightScale).toFixed(3));
         walkable = !water && !border && elevation <= config.heightScale * 0.85;
         surfaceKind = water ? 'water' : isBeach ? 'sand' : landValue > 0.78 ? 'stone' : 'grass';
@@ -329,6 +331,27 @@ export function buildTerrainChunkMeshes(grid: WorldGrid): readonly TerrainChunkM
             r = midRgb.r + (highRgb.r - midRgb.r) * k;
             g = midRgb.g + (highRgb.g - midRgb.g) * k;
             b = midRgb.b + (highRgb.b - midRgb.b) * k;
+          }
+
+          // Soft wet-sand & shoreline blending for coast, crystal vein highlight for cave
+          if (grid.config.kind === 'coast' && !tile.water) {
+            const left = gx > 0 ? grid.tiles[idxOf(gx - 1, gz, grid.width)] : undefined;
+            const right =
+              gx < grid.width - 1 ? grid.tiles[idxOf(gx + 1, gz, grid.width)] : undefined;
+            const up = gz > 0 ? grid.tiles[idxOf(gx, gz - 1, grid.width)] : undefined;
+            const down =
+              gz < grid.height - 1 ? grid.tiles[idxOf(gx, gz + 1, grid.width)] : undefined;
+            const nearWater = left?.water || right?.water || up?.water || down?.water;
+            if (nearWater) {
+              // Wet sand transition toward shallow turquoise-taupe shore
+              r = r * 0.78 + 145 * 0.22;
+              g = g * 0.78 + 158 * 0.22;
+              b = b * 0.78 + 132 * 0.22;
+            }
+          } else if (grid.config.kind === 'cave' && tile.surfaceKind === 'crystal') {
+            r = Math.min(255, r * 0.7 + 72 * 0.3);
+            g = Math.min(255, g * 0.7 + 160 * 0.3);
+            b = Math.min(255, b * 0.7 + 235 * 0.3);
           }
 
           // Soft dirt path & neighbor edge blending so WorldSnapshot A* paths read clearly
