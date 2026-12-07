@@ -44,6 +44,13 @@ export const routes: Routes = [
       import('./features/biome-editor/biome-editor.component').then((m) => m.BiomeEditorComponent),
   },
   {
+    path: 'dev-tools/world-generator',
+    loadComponent: () =>
+      import('./features/world-generator/world-generator.component').then(
+        (m) => m.WorldGeneratorComponent,
+      ),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

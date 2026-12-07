@@ -21,6 +21,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools/asset-generator',
         '/dev-tools/sprite-lab',
         '/dev-tools/biome-editor',
+        '/dev-tools/world-generator',
         '/settings',
         '/play',
       ]) {
@@ -170,6 +171,19 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.getByRole('button', { name: 'Aplicar JSON' }).click();
     await page.screenshot({
       path: 'docs/reports/assets/phase-08/biome-editor-coast-1366x768.png',
+      fullPage: true,
+    });
+
+    // Navigate to World Generator, verify connected report, Scene Inspector, JSON export, and screenshot
+    await page.goto('/dev-tools/world-generator');
+    await expect(page.getByRole('heading', { name: 'World Generator' })).toBeVisible();
+    await expect(page.getByTestId('world-map-canvas')).toBeVisible();
+    await expect(page.getByTestId('world-validation')).toContainText('true');
+    await page.getByTestId('world-map-canvas').click({ position: { x: 120, y: 120 } });
+    await expect(page.getByTestId('scene-inspector')).toContainText('Tile (');
+    await page.getByRole('button', { name: 'Exportar JSON' }).click();
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-09/world-generator-1366x768.png',
       fullPage: true,
     });
 

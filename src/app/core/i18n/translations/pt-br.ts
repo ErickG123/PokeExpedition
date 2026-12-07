@@ -209,6 +209,24 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
       coast: 'Costa Azul',
     },
   },
+  worldGen: {
+    heading: 'World Generator',
+    description:
+      'Composição determinística de mundo (POIs, caminhos A*, corredores reservados, scattering e validação de conectividade).',
+    randomSeedBtn: 'Seed Aleatória',
+    regenerateBtn: 'Regenerar',
+    exportJsonBtn: 'Exportar JSON',
+    layerElevation: 'Elevação',
+    layerWater: 'Água',
+    layerCollision: 'Colisão',
+    layerPaths: 'Caminhos',
+    layerSpawns: 'Spawns',
+    layerHeatmap: 'Heatmap',
+    validationTitle: 'Relatório de validação',
+    connectedLabel: 'Conectado (Spawn -> Saída)',
+    inspectorTitle: 'Scene Inspector',
+    inspectorHint: 'Clique no mapa para inspecionar tile, POI ou objeto.',
+  },
   designSystem: {
     heading: 'Demonstração do Design System',
     description:

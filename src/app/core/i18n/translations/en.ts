@@ -209,6 +209,24 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
       coast: 'Blue Coast',
     },
   },
+  worldGen: {
+    heading: 'World Generator',
+    description:
+      'Deterministic world composition (POIs, A* paths, reserved corridors, spatial scattering, and connectivity validation).',
+    randomSeedBtn: 'Random Seed',
+    regenerateBtn: 'Regenerate',
+    exportJsonBtn: 'Export JSON',
+    layerElevation: 'Elevation',
+    layerWater: 'Water',
+    layerCollision: 'Collision',
+    layerPaths: 'Paths',
+    layerSpawns: 'Spawns',
+    layerHeatmap: 'Heatmap',
+    validationTitle: 'Validation report',
+    connectedLabel: 'Connected (Spawn -> Exit)',
+    inspectorTitle: 'Scene Inspector',
+    inspectorHint: 'Click on the map to inspect a tile, POI, or placement.',
+  },
   designSystem: {
     heading: 'Design System Showcase',
     description:

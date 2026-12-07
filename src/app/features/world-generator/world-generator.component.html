@@ -1,0 +1,125 @@
+<section class="wgen-page" aria-labelledby="wgen-heading">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="wgen-header">
+    <h2 id="wgen-heading">{{ 'worldGen.heading' | transloco }}</h2>
+    <p>{{ 'worldGen.description' | transloco }}</p>
+  </header>
+
+  <div class="biome-bar" role="group">
+    @for (biome of biomes; track biome.id) {
+      <button
+        type="button"
+        class="biome-btn"
+        [attr.aria-pressed]="selectedBiomeId() === biome.id"
+        [class.is-active]="selectedBiomeId() === biome.id"
+        (click)="selectBiome(biome.id)"
+      >
+        {{ biome.labelKey | transloco }}
+      </button>
+    }
+  </div>
+
+  <div class="wgen-workspace">
+    <div class="controls-card">
+      <div class="field">
+        <label for="wgen-seed">{{ 'biomeEditor.seedLabel' | transloco }}</label>
+        <input id="wgen-seed" type="number" [value]="seedInput()" (input)="onSeedChange($event)" />
+      </div>
+
+      <div class="row-btns">
+        <button type="button" class="btn-secondary" (click)="pickRandomSeed()">
+          {{ 'worldGen.randomSeedBtn' | transloco }}
+        </button>
+        <button type="button" class="btn-primary" (click)="regenerate()">
+          {{ 'worldGen.regenerateBtn' | transloco }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="exportJson()">
+          {{ 'worldGen.exportJsonBtn' | transloco }}
+        </button>
+      </div>
+
+      <div class="row-btns">
+        <button
+          type="button"
+          class="btn-secondary"
+          [attr.aria-pressed]="showElevation()"
+          (click)="showElevation.set(!showElevation())"
+        >
+          {{ 'worldGen.layerElevation' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          [attr.aria-pressed]="showWater()"
+          (click)="showWater.set(!showWater())"
+        >
+          {{ 'worldGen.layerWater' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          [attr.aria-pressed]="showCollision()"
+          (click)="showCollision.set(!showCollision())"
+        >
+          {{ 'worldGen.layerCollision' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          [attr.aria-pressed]="showPaths()"
+          (click)="showPaths.set(!showPaths())"
+        >
+          {{ 'worldGen.layerPaths' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          [attr.aria-pressed]="showSpawns()"
+          (click)="showSpawns.set(!showSpawns())"
+        >
+          {{ 'worldGen.layerSpawns' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          [attr.aria-pressed]="showHeatmap()"
+          (click)="showHeatmap.set(!showHeatmap())"
+        >
+          {{ 'worldGen.layerHeatmap' | transloco }}
+        </button>
+      </div>
+
+      <div class="validation-box" data-testid="world-validation">
+        <h3>{{ 'worldGen.validationTitle' | transloco }}</h3>
+        <p>
+          {{ 'worldGen.connectedLabel' | transloco }}:
+          <strong>{{ world().validation.connectedSpawnToExit }}</strong>
+        </p>
+        <p>
+          Hash: <code>{{ world().worldHash }}</code> · POIs: {{ world().pois.length }} · Props:
+          {{ world().placements.length }} · Spawns: {{ world().enemySpawns.length }} · Repairs:
+          {{ world().validation.repairCount }} · {{ world().validation.generationTimeMs }} ms
+        </p>
+      </div>
+
+      <div class="inspector-box" data-testid="scene-inspector">
+        <h3>{{ 'worldGen.inspectorTitle' | transloco }}</h3>
+        <p>{{ inspectedSummary() ?? ('worldGen.inspectorHint' | transloco) }}</p>
+      </div>
+
+      @if (exportedJson()) {
+        <textarea rows="5" readonly [value]="exportedJson()"></textarea>
+      }
+    </div>
+
+    <div class="map-card">
+      <canvas
+        #mapCanvas
+        class="world-map-canvas"
+        data-testid="world-map-canvas"
+        (click)="onCanvasClick($event)"
+      ></canvas>
+    </div>
+  </div>
+</section>

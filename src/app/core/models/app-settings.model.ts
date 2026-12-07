@@ -218,6 +218,23 @@ export interface TranslationDictionary {
       readonly coast: string;
     };
   };
+  readonly worldGen: {
+    readonly heading: string;
+    readonly description: string;
+    readonly randomSeedBtn: string;
+    readonly regenerateBtn: string;
+    readonly exportJsonBtn: string;
+    readonly layerElevation: string;
+    readonly layerWater: string;
+    readonly layerCollision: string;
+    readonly layerPaths: string;
+    readonly layerSpawns: string;
+    readonly layerHeatmap: string;
+    readonly validationTitle: string;
+    readonly connectedLabel: string;
+    readonly inspectorTitle: string;
+    readonly inspectorHint: string;
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;
