@@ -358,5 +358,7 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
     exposureLabel: 'Exposição (ACESFilmic)',
     fogFarLabel: 'Distância da Neblina',
     qualityLabel: 'Qualidade Gráfica',
+    telemetryLabel: 'Telemetria (WebGL)',
+    resetBtn: 'Restaurar Padrão',
   },
 };

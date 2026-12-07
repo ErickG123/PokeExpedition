@@ -327,6 +327,8 @@ export interface TranslationDictionary {
     readonly exposureLabel: string;
     readonly fogFarLabel: string;
     readonly qualityLabel: string;
+    readonly telemetryLabel: string;
+    readonly resetBtn: string;
   };
   readonly designSystem: {
     readonly heading: string;

@@ -358,5 +358,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     exposureLabel: 'Exposure (ACESFilmic)',
     fogFarLabel: 'Fog Far Distance',
     qualityLabel: 'Graphics Quality',
+    telemetryLabel: 'Telemetry (WebGL)',
+    resetBtn: 'Reset Defaults',
   },
 };

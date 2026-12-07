@@ -86,8 +86,19 @@
         />
       </label>
 
+      <div class="pill-row">
+        <button
+          type="button"
+          class="btn"
+          data-testid="vl-reset-btn"
+          (click)="resetProfileToBiome()"
+        >
+          {{ 'visualLab.resetBtn' | transloco }}
+        </button>
+      </div>
+
       <div class="vl-card" data-testid="vl-metrics-card">
-        <strong>Telemetry</strong>
+        <strong>{{ 'visualLab.telemetryLabel' | transloco }}</strong>
         <p>
           {{ metrics().fps }} FPS · {{ metrics().drawCalls }} DC · {{ metrics().triangles }} TRI
         </p>
