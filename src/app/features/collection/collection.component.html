@@ -1,0 +1,89 @@
+<section class="collection-page">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="col-header">
+    <div>
+      <h1>{{ 'collection.heading' | transloco }}</h1>
+      <p>{{ 'collection.description' | transloco }}</p>
+    </div>
+  </header>
+
+  <div class="col-toolbar">
+    <input
+      type="search"
+      [value]="searchQuery()"
+      placeholder="Filter..."
+      data-testid="col-search-input"
+      (input)="onSearchInput($event)"
+    />
+    <select [value]="selectedType()" (change)="onTypeChange($event)">
+      <option value="all">All types</option>
+      <option value="grass">grass</option>
+      <option value="fire">fire</option>
+      <option value="water">water</option>
+      <option value="electric">electric</option>
+      <option value="bug">bug</option>
+      <option value="rock">rock</option>
+    </select>
+    <button
+      type="button"
+      class="btn btn-primary"
+      data-testid="col-capture-btn"
+      (click)="simulateCapture()"
+    >
+      {{ 'collection.simulateCaptureBtn' | transloco }}
+    </button>
+    <span class="dex-badge" data-testid="col-pokedex-badge">
+      Pokédex: {{ pokedexSummary().recruited }} recruited / {{ pokedexSummary().seen }} seen
+    </span>
+  </div>
+
+  @if (feedbackText(); as fb) {
+    <div class="feedback-banner" data-testid="col-feedback">{{ fb }}</div>
+  }
+
+  <div class="col-section">
+    <h2>{{ 'collection.partyTitle' | transloco }} ({{ activeParty().length }}/3)</h2>
+    <div class="card-grid">
+      @for (m of activeParty(); track m.instanceId) {
+        <article class="pk-card">
+          <strong>{{ m.name }} · Lv.{{ m.level }}</strong>
+          <span>{{ m.types.join(' / ') }} · HP {{ m.hp }}/{{ m.maxHp }}</span>
+          <small>{{ m.instanceId }} ({{ m.origin }})</small>
+        </article>
+      }
+    </div>
+  </div>
+
+  <div class="col-section">
+    <h2>{{ 'collection.rosterTitle' | transloco }} ({{ filteredRoster().length }})</h2>
+    <div class="card-grid" data-testid="col-roster-grid">
+      @for (r of filteredRoster(); track r.instanceId) {
+        <article class="pk-card">
+          <div class="pk-top">
+            @if (getPortrait(r.dexId); as portrait) {
+              <img [src]="portrait" [alt]="r.name" class="pk-portrait" />
+            }
+            <div>
+              <strong>{{ r.name }} (Lv.{{ r.level }})</strong>
+              <p>{{ r.types.join(' / ') }} · XP {{ r.xp }}/{{ r.xpToNextLevel }}</p>
+            </div>
+          </div>
+          <div class="pk-actions">
+            <button
+              type="button"
+              class="btn"
+              [attr.data-testid]="'col-train-' + r.instanceId"
+              (click)="trainInstance(r.instanceId)"
+            >
+              {{ 'collection.trainXpBtn' | transloco }}
+            </button>
+            <button type="button" class="btn" (click)="toggleParty(r.instanceId)">
+              {{ 'collection.togglePartyBtn' | transloco }}
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

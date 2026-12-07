@@ -319,4 +319,14 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     resetBtn: 'Reset Battle',
     logTitle: 'Combat Event Log',
   },
+  collection: {
+    heading: 'Collection, Pokédex & Party',
+    description:
+      'Manage recruited Pokémon instances, XP progression, supported level-up evolution, Pokédex, and active 3-slot party.',
+    partyTitle: 'Active Party (max 3)',
+    rosterTitle: 'Collection & Pokédex (Test Fixtures)',
+    trainXpBtn: 'Train (+2000 XP)',
+    simulateCaptureBtn: 'Simulate Capture (Fixture)',
+    togglePartyBtn: 'Toggle Party',
+  },
 };

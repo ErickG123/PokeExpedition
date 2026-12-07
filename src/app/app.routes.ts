@@ -77,6 +77,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'collection',
+    loadComponent: () =>
+      import('./features/collection/collection.component').then((m) => m.CollectionComponent),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

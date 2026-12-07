@@ -291,6 +291,15 @@ export interface TranslationDictionary {
     readonly resetBtn: string;
     readonly logTitle: string;
   };
+  readonly collection: {
+    readonly heading: string;
+    readonly description: string;
+    readonly partyTitle: string;
+    readonly rosterTitle: string;
+    readonly trainXpBtn: string;
+    readonly simulateCaptureBtn: string;
+    readonly togglePartyBtn: string;
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

@@ -319,4 +319,14 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
     resetBtn: 'Resetar Combate',
     logTitle: 'Log de Eventos de Combate',
   },
+  collection: {
+    heading: 'Coleção, Pokédex & Equipe',
+    description:
+      'Gerencie instâncias capturadas, ganho de XP, evolução por nível suportada, Pokédex e formação de equipe (até 3).',
+    partyTitle: 'Equipe Ativa (máx. 3)',
+    rosterTitle: 'Coleção & Pokédex (Fixtures de Teste)',
+    trainXpBtn: 'Treinar (+2000 XP)',
+    simulateCaptureBtn: 'Simular Captura (Fixture)',
+    togglePartyBtn: 'Alternar Equipe',
+  },
 };

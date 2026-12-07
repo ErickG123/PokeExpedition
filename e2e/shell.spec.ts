@@ -26,6 +26,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools/catalog-inspector',
         '/dev-tools/ai-arena',
         '/dev-tools/battle-sandbox',
+        '/collection',
         '/settings',
         '/play',
       ]) {
@@ -255,6 +256,19 @@ test.describe('Phase 01 Design System & Shell', () => {
     await expect(page.getByTestId('bs-status-card')).toContainText('Tick');
     await page.screenshot({
       path: 'docs/reports/assets/phase-15/battle-sandbox-1366x768.png',
+      fullPage: true,
+    });
+
+    // Navigate to Collection, train Bulbasaur -> evolve to Ivysaur, simulate capture, and screenshot
+    await page.goto('/collection');
+    await expect(page.getByRole('heading', { name: 'Coleção, Pokédex & Equipe' })).toBeVisible();
+    await page.getByTestId('col-train-pkmn-1-1').click();
+    await page.getByTestId('col-train-pkmn-1-1').click();
+    await page.getByTestId('col-train-pkmn-1-1').click();
+    await expect(page.getByTestId('col-feedback')).toContainText('Ivysaur');
+    await page.getByTestId('col-capture-btn').click();
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-16/collection-1366x768.png',
       fullPage: true,
     });
 

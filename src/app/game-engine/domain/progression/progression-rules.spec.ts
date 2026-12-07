@@ -1,0 +1,144 @@
+import { createSeedValue } from '../models/identifiers.model';
+import { PokemonEvolutionChainRecord, PokemonSpeciesRecord } from '../models/pokemon-catalog.model';
+import { CollectionState } from './progression.model';
+import {
+  attemptCapture,
+  awardXpAndCheckEvolution,
+  createPokemonInstance,
+  togglePartyMembership,
+} from './progression-rules';
+
+const SPECIES_FIXTURES: readonly PokemonSpeciesRecord[] = [
+  {
+    dexId: 1,
+    speciesId: 1,
+    pokemonId: 1,
+    defaultFormId: 'bulbasaur',
+    pmdId: '0001',
+    slug: 'bulbasaur',
+    name: 'Bulbasaur',
+    localizedNames: { en: 'Bulbasaur', 'pt-BR': 'Bulbasaur' },
+    types: ['grass', 'poison'],
+    abilities: ['overgrow'],
+    selectedMoves: ['vine-whip'],
+    baseStats: {
+      hp: 45,
+      attack: 49,
+      defense: 49,
+      specialAttack: 65,
+      specialDefense: 65,
+      speed: 45,
+    },
+    heightDecimeters: 7,
+    weightHectograms: 69,
+    genus: 'Seed Pokémon',
+    forms: [{ formId: 'bulbasaur', name: 'bulbasaur', isDefault: true }],
+    evolutionChainId: 1,
+  },
+  {
+    dexId: 2,
+    speciesId: 2,
+    pokemonId: 2,
+    defaultFormId: 'ivysaur',
+    pmdId: '0002',
+    slug: 'ivysaur',
+    name: 'Ivysaur',
+    localizedNames: { en: 'Ivysaur', 'pt-BR': 'Ivysaur' },
+    types: ['grass', 'poison'],
+    abilities: ['overgrow'],
+    selectedMoves: ['vine-whip'],
+    baseStats: {
+      hp: 60,
+      attack: 62,
+      defense: 63,
+      specialAttack: 80,
+      specialDefense: 80,
+      speed: 60,
+    },
+    heightDecimeters: 10,
+    weightHectograms: 130,
+    genus: 'Seed Pokémon',
+    forms: [{ formId: 'ivysaur', name: 'ivysaur', isDefault: true }],
+    evolutionChainId: 1,
+  },
+  {
+    dexId: 25,
+    speciesId: 25,
+    pokemonId: 25,
+    defaultFormId: 'pikachu',
+    pmdId: '0025',
+    slug: 'pikachu',
+    name: 'Pikachu',
+    localizedNames: { en: 'Pikachu', 'pt-BR': 'Pikachu' },
+    types: ['electric'],
+    abilities: ['static'],
+    selectedMoves: ['tackle'],
+    baseStats: {
+      hp: 35,
+      attack: 55,
+      defense: 40,
+      specialAttack: 50,
+      specialDefense: 50,
+      speed: 90,
+    },
+    heightDecimeters: 4,
+    weightHectograms: 60,
+    genus: 'Mouse Pokémon',
+    forms: [{ formId: 'pikachu', name: 'pikachu', isDefault: true }],
+    evolutionChainId: 10,
+  },
+];
+
+const EVO_FIXTURES: readonly PokemonEvolutionChainRecord[] = [
+  { chainId: 1, links: [{ fromDexId: 1, toDexId: 2, minLevel: 16, trigger: 'level-up' }] },
+  { chainId: 10, links: [{ fromDexId: 25, toDexId: 26, minLevel: null, trigger: 'use-item' }] },
+];
+
+describe('Progression, XP, Capture & Evolution Rules', () => {
+  it('awards multi-level XP and evolves only level-up chains while rejecting item evolutions', () => {
+    const bulba = createPokemonInstance(SPECIES_FIXTURES[0], 14, 'starter', 1);
+    const evoRes = awardXpAndCheckEvolution(bulba, 12000, SPECIES_FIXTURES, EVO_FIXTURES);
+    expect(evoRes.levelsGained).toBeGreaterThanOrEqual(2);
+    expect(evoRes.updatedInstance.level).toBeGreaterThanOrEqual(16);
+    expect(evoRes.evolvedToDexId).toBe(2);
+    expect(evoRes.updatedInstance.name).toBe('Ivysaur');
+
+    const pika = createPokemonInstance(SPECIES_FIXTURES[2], 18, 'capture', 2);
+    const pikaRes = awardXpAndCheckEvolution(pika, 10000, SPECIES_FIXTURES, EVO_FIXTURES);
+    expect(pikaRes.evolvedToDexId).toBeNull();
+    expect(pikaRes.unsupportedEvolutionReason).toContain('use-item');
+  });
+
+  it('handles auditable RNG capture, duplicates with unique IDs, and transactional party/capacity guards', () => {
+    const starter = createPokemonInstance(SPECIES_FIXTURES[0], 5, 'starter', 1);
+    let col: CollectionState = {
+      maxCapacity: 4,
+      roster: [starter],
+      activePartyIds: [starter.instanceId],
+      pokedex: { 1: { dexId: 1, seen: true, recruitedCount: 1 } },
+      nextInstanceSeq: 2,
+    };
+
+    // High HP + low rarity can fail deterministically
+    const seed = createSeedValue(7);
+    let capturedCount = 0;
+    for (let t = 1; t <= 10; t++) {
+      const attempt = attemptCapture(SPECIES_FIXTURES[2], 4, 2, 40, 1.0, col, seed, t);
+      col = attempt.updatedCollection;
+      if (attempt.success) capturedCount++;
+    }
+    expect(capturedCount).toBe(3); // Stopped cleanly at maxCapacity=4
+    expect(col.roster.length).toBe(4);
+    expect(col.activePartyIds.length).toBe(3); // Party capped at 3
+    expect(new Set(col.roster.map((r) => r.instanceId)).size).toBe(4); // Unique IDs even for duplicates
+
+    // Cannot remove last remaining party member
+    const singleParty: CollectionState = {
+      ...col,
+      activePartyIds: [starter.instanceId],
+    };
+    expect(togglePartyMembership(singleParty, starter.instanceId).activePartyIds).toEqual([
+      starter.instanceId,
+    ]);
+  });
+});

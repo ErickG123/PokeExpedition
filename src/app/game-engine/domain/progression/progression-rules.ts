@@ -1,0 +1,258 @@
+import { SeedValue } from '../models/identifiers.model';
+import { createDerivedRandomStream } from '../prng/mulberry32';
+import { PokemonEvolutionChainRecord, PokemonSpeciesRecord } from '../models/pokemon-catalog.model';
+import {
+  CaptureAttemptResult,
+  CollectionState,
+  PokemonInstance,
+  PokemonOrigin,
+  XpAwardResult,
+} from './progression.model';
+
+export function xpRequiredForLevel(level: number): number {
+  const clamped = Math.max(1, Math.floor(level));
+  return Math.floor(25 * clamped * clamped * 0.8);
+}
+
+function computeStatForLevel(baseStat: number, level: number, isHp: boolean): number {
+  if (isHp) {
+    return Math.floor((baseStat * 2 * level) / 100) + level + 10;
+  }
+  return Math.floor((baseStat * 2 * level) / 100) + 5;
+}
+
+export function createPokemonInstance(
+  species: PokemonSpeciesRecord,
+  level: number,
+  origin: PokemonOrigin,
+  seq: number,
+  shiny = false,
+  capturedAtTick = 0,
+): PokemonInstance {
+  const lvl = Math.max(1, Math.min(100, Math.floor(level)));
+  const maxHp = computeStatForLevel(species.baseStats.hp, lvl, true);
+  return {
+    instanceId: `pkmn-${species.dexId}-${seq}`,
+    dexId: species.dexId,
+    speciesId: species.speciesId ?? species.dexId,
+    name: species.name,
+    types: species.types,
+    level: lvl,
+    xp: 0,
+    xpToNextLevel: xpRequiredForLevel(lvl + 1),
+    hp: maxHp,
+    maxHp,
+    attack: computeStatForLevel(species.baseStats.attack, lvl, false),
+    defense: computeStatForLevel(species.baseStats.defense, lvl, false),
+    specialAttack: computeStatForLevel(species.baseStats.specialAttack, lvl, false),
+    specialDefense: computeStatForLevel(species.baseStats.specialDefense, lvl, false),
+    speed: computeStatForLevel(species.baseStats.speed, lvl, false),
+    shiny,
+    formId: species.defaultFormId ?? species.slug,
+    origin,
+    capturedAtTick,
+  };
+}
+
+export function awardXpAndCheckEvolution(
+  instance: PokemonInstance,
+  xpAmount: number,
+  catalogSpecies: readonly PokemonSpeciesRecord[],
+  evolutionChains: readonly PokemonEvolutionChainRecord[],
+): XpAwardResult {
+  const gain = Math.max(0, Math.floor(xpAmount));
+  let level = instance.level;
+  let xp = instance.xp + gain;
+  let levelsGained = 0;
+
+  while (level < 100) {
+    const req = xpRequiredForLevel(level + 1);
+    if (xp < req) {
+      break;
+    }
+    xp -= req;
+    level++;
+    levelsGained++;
+  }
+
+  let currentSpecies = catalogSpecies.find((s) => s.dexId === instance.dexId);
+  let evolvedFromDexId: number | null = null;
+  let evolvedToDexId: number | null = null;
+  let unsupportedEvolutionReason: string | null = null;
+
+  if (currentSpecies) {
+    const chain = evolutionChains.find((c) => c.chainId === currentSpecies!.evolutionChainId);
+    const link = chain?.links.find((l) => l.fromDexId === currentSpecies!.dexId);
+    if (link) {
+      if (link.trigger !== 'level-up' || link.minLevel === null) {
+        unsupportedEvolutionReason = `Evolution trigger "${link.trigger}" is not supported in Phase 16 (level-up only).`;
+      } else if (level >= link.minLevel) {
+        const nextSpecies = catalogSpecies.find((s) => s.dexId === link.toDexId);
+        if (nextSpecies) {
+          evolvedFromDexId = currentSpecies.dexId;
+          evolvedToDexId = nextSpecies.dexId;
+          currentSpecies = nextSpecies;
+        }
+      }
+    }
+  }
+
+  const maxHp = currentSpecies
+    ? computeStatForLevel(currentSpecies.baseStats.hp, level, true)
+    : instance.maxHp + levelsGained * 3;
+  const hpDelta = Math.max(0, maxHp - instance.maxHp);
+
+  const updatedInstance: PokemonInstance = {
+    ...instance,
+    dexId: currentSpecies?.dexId ?? instance.dexId,
+    speciesId: currentSpecies?.speciesId ?? currentSpecies?.dexId ?? instance.speciesId,
+    name: currentSpecies?.name ?? instance.name,
+    types: currentSpecies?.types ?? instance.types,
+    formId: currentSpecies?.defaultFormId ?? currentSpecies?.slug ?? instance.formId,
+    level,
+    xp,
+    xpToNextLevel: xpRequiredForLevel(level + 1),
+    maxHp,
+    hp: Math.min(maxHp, instance.hp + hpDelta),
+    attack: currentSpecies
+      ? computeStatForLevel(currentSpecies.baseStats.attack, level, false)
+      : instance.attack + levelsGained * 2,
+    defense: currentSpecies
+      ? computeStatForLevel(currentSpecies.baseStats.defense, level, false)
+      : instance.defense + levelsGained * 2,
+    specialAttack: currentSpecies
+      ? computeStatForLevel(currentSpecies.baseStats.specialAttack, level, false)
+      : instance.specialAttack + levelsGained * 2,
+    specialDefense: currentSpecies
+      ? computeStatForLevel(currentSpecies.baseStats.specialDefense, level, false)
+      : instance.specialDefense + levelsGained * 2,
+    speed: currentSpecies
+      ? computeStatForLevel(currentSpecies.baseStats.speed, level, false)
+      : instance.speed + levelsGained * 2,
+  };
+
+  return {
+    updatedInstance,
+    levelsGained,
+    evolvedFromDexId,
+    evolvedToDexId,
+    unsupportedEvolutionReason,
+  };
+}
+
+export function markPokedexSeen(collection: CollectionState, dexId: number): CollectionState {
+  const existing = collection.pokedex[dexId];
+  return {
+    ...collection,
+    pokedex: {
+      ...collection.pokedex,
+      [dexId]: {
+        dexId,
+        seen: true,
+        recruitedCount: existing?.recruitedCount ?? 0,
+      },
+    },
+  };
+}
+
+export function attemptCapture(
+  wildSpecies: PokemonSpeciesRecord,
+  wildLevel: number,
+  currentHp: number,
+  maxHp: number,
+  rarityFactor: number,
+  collection: CollectionState,
+  seed: SeedValue,
+  tick: number,
+): CaptureAttemptResult {
+  const seenCollection = markPokedexSeen(collection, wildSpecies.dexId);
+  if (seenCollection.roster.length >= seenCollection.maxCapacity) {
+    return {
+      success: false,
+      probability: 0,
+      roll: 1,
+      instance: null,
+      updatedCollection: seenCollection,
+      reason: 'Collection is at maximum capacity.',
+    };
+  }
+
+  const missingRatio = Math.max(0, Math.min(1, 1 - currentHp / Math.max(1, maxHp)));
+  const probability = Number(
+    Math.max(0.08, Math.min(0.95, (0.2 + missingRatio * 0.65) * rarityFactor)).toFixed(3),
+  );
+  const rng = createDerivedRandomStream(seed, 'capture', String(wildSpecies.dexId), tick);
+  const roll = Number(rng.nextFloat().toFixed(4));
+
+  if (roll > probability) {
+    return {
+      success: false,
+      probability,
+      roll,
+      instance: null,
+      updatedCollection: seenCollection,
+      reason: 'Wild Pokémon broke free.',
+    };
+  }
+
+  const seq = seenCollection.nextInstanceSeq;
+  const instance = createPokemonInstance(wildSpecies, wildLevel, 'capture', seq, false, tick);
+  const prevDex = seenCollection.pokedex[wildSpecies.dexId];
+  const nextPartyIds =
+    seenCollection.activePartyIds.length < 3
+      ? [...seenCollection.activePartyIds, instance.instanceId]
+      : seenCollection.activePartyIds;
+
+  return {
+    success: true,
+    probability,
+    roll,
+    instance,
+    updatedCollection: {
+      ...seenCollection,
+      roster: [...seenCollection.roster, instance],
+      activePartyIds: nextPartyIds,
+      nextInstanceSeq: seq + 1,
+      pokedex: {
+        ...seenCollection.pokedex,
+        [wildSpecies.dexId]: {
+          dexId: wildSpecies.dexId,
+          seen: true,
+          recruitedCount: (prevDex?.recruitedCount ?? 0) + 1,
+        },
+      },
+    },
+    reason: 'Captured!',
+  };
+}
+
+export function togglePartyMembership(
+  collection: CollectionState,
+  instanceId: string,
+): CollectionState {
+  const exists = collection.roster.some((r) => r.instanceId === instanceId);
+  if (!exists) {
+    return collection;
+  }
+
+  const inParty = collection.activePartyIds.includes(instanceId);
+  if (inParty) {
+    // Prevent leaving party completely empty (transactional guard)
+    if (collection.activePartyIds.length <= 1) {
+      return collection;
+    }
+    return {
+      ...collection,
+      activePartyIds: collection.activePartyIds.filter((id) => id !== instanceId),
+    };
+  }
+
+  if (collection.activePartyIds.length >= 3) {
+    return collection;
+  }
+
+  return {
+    ...collection,
+    activePartyIds: [...collection.activePartyIds, instanceId],
+  };
+}
