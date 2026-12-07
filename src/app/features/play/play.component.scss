@@ -219,3 +219,30 @@
     border-color: var(--accent-primary);
   }
 }
+
+.virtual-joystick {
+  position: absolute;
+  left: max(var(--space-4), env(safe-area-inset-left));
+  bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  z-index: 20;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid rgba(243, 241, 232, 0.35);
+  background: rgba(20, 28, 22, 0.55);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.virtual-joystick__knob {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(124, 210, 146, 0.85);
+  border: 2px solid #eef5ef;
+  pointer-events: none;
+}

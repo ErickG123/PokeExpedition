@@ -97,6 +97,21 @@
     </a>
   </header>
 
+  @if (starterConfirmed()) {
+    <div
+      class="virtual-joystick"
+      data-testid="virtual-joystick"
+      role="application"
+      aria-label="Virtual movement joystick"
+      (pointerdown)="onJoystickPointerDown($event)"
+      (pointermove)="onJoystickPointerMove($event)"
+      (pointerup)="onJoystickPointerUp($event)"
+      (pointercancel)="onJoystickPointerUp($event)"
+    >
+      <div class="virtual-joystick__knob" [style.transform]="joystickKnobTransform()"></div>
+    </div>
+  }
+
   <footer class="hud-bottom-bar">
     <div class="hud-status-badge">
       <app-icon [name]="paused() ? 'warning' : 'check'" [size]="16" />

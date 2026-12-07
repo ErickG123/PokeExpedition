@@ -17,7 +17,11 @@ import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-r
 import { WorldSessionService } from '../../core/services/world-session.service';
 import { ProceduralAudioAdapter } from '../../game-engine/audio';
 import { createEntityId, vec3 } from '../../game-engine/domain';
-import { resolveMovementVector, shouldIgnoreGameKeyEvent } from '../../game-engine/input';
+import {
+  InputController,
+  resolveVirtualJoystickVector,
+  shouldIgnoreGameKeyEvent,
+} from '../../game-engine/input';
 import { BIOME_TERRAIN_PRESETS, WorldDescriptor } from '../../game-engine/procedural';
 import {
   AnimationFrameLoopAdapter,
@@ -60,7 +64,10 @@ export class PlayComponent implements AfterViewInit {
   private renderer: ThreeWorldRendererAdapter | null = null;
   private loop: AnimationFrameLoopAdapter | null = null;
   private metricsTimerId: ReturnType<typeof setInterval> | null = null;
-  private readonly pressedKeys = new Set<string>();
+  private readonly inputController = new InputController();
+  private joystickPointerId: number | null = null;
+  private joystickOrigin = { x: 0, y: 0 };
+  protected readonly joystickKnobTransform = signal('translate(0px, 0px)');
   private readonly audio = new ProceduralAudioAdapter();
   private readonly vfxPool = new ProceduralVfxPool(64);
   private worldDescriptor: WorldDescriptor | null = null;
@@ -205,17 +212,84 @@ export class PlayComponent implements AfterViewInit {
         event.preventDefault();
       }
       this.clickMoveState = null;
-      this.pressedKeys.add(key);
-      this.applyKeyboardVelocity();
+      this.inputController.setKeyDown(key);
+      this.applyMovementVelocity();
     }
   }
 
   @HostListener('window:keyup', ['$event'])
   onKeyUp(event: KeyboardEvent): void {
     const key = event.key.toLowerCase();
-    if (this.pressedKeys.delete(key)) {
-      this.applyKeyboardVelocity();
+    if (this.inputController.setKeyUp(key)) {
+      this.applyMovementVelocity();
     }
+  }
+
+  @HostListener('window:blur')
+  onWindowBlur(): void {
+    this.clearInputsAndStop();
+  }
+
+  @HostListener('document:visibilitychange')
+  onVisibilityChange(): void {
+    if (typeof document !== 'undefined' && document.hidden) {
+      this.clearInputsAndStop();
+    }
+  }
+
+  onJoystickPointerDown(event: PointerEvent): void {
+    if (!this.starterConfirmed() || this.paused()) {
+      return;
+    }
+    event.stopPropagation();
+    const target = event.currentTarget as HTMLElement;
+    target.setPointerCapture?.(event.pointerId);
+    const rect = target.getBoundingClientRect();
+    this.joystickPointerId = event.pointerId;
+    this.joystickOrigin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    this.clickMoveState = null;
+    this.updateJoystickFromPointer(event.clientX, event.clientY);
+  }
+
+  onJoystickPointerMove(event: PointerEvent): void {
+    if (this.joystickPointerId !== event.pointerId) {
+      return;
+    }
+    event.stopPropagation();
+    this.updateJoystickFromPointer(event.clientX, event.clientY);
+  }
+
+  onJoystickPointerUp(event: PointerEvent): void {
+    if (this.joystickPointerId !== event.pointerId) {
+      return;
+    }
+    event.stopPropagation();
+    this.joystickPointerId = null;
+    this.joystickKnobTransform.set('translate(0px, 0px)');
+    this.inputController.setJoystickVector({ x: 0, z: 0 });
+    this.applyMovementVelocity();
+  }
+
+  private updateJoystickFromPointer(clientX: number, clientY: number): void {
+    const maxRadius = 36;
+    const dx = clientX - this.joystickOrigin.x;
+    const dy = clientY - this.joystickOrigin.y;
+    const dist = Math.hypot(dx, dy);
+    const clampedDist = Math.min(maxRadius, dist);
+    const angle = Math.atan2(dy, dx);
+    const kx = dist > 0 ? Math.cos(angle) * clampedDist : 0;
+    const ky = dist > 0 ? Math.sin(angle) * clampedDist : 0;
+    this.joystickKnobTransform.set(`translate(${kx.toFixed(1)}px, ${ky.toFixed(1)}px)`);
+    this.inputController.setJoystickVector(resolveVirtualJoystickVector(dx, dy, maxRadius));
+    this.applyMovementVelocity();
+  }
+
+  private clearInputsAndStop(): void {
+    this.joystickPointerId = null;
+    this.joystickKnobTransform.set('translate(0px, 0px)');
+    this.inputController.clearAll();
+    this.clickMoveState = null;
+    this.engine?.enqueueCommand({ type: 'stop', entityId: createEntityId('player-1') });
   }
 
   zoomIn(): void {
@@ -246,6 +320,7 @@ export class PlayComponent implements AfterViewInit {
       this.engine.resume();
       this.paused.set(false);
     } else {
+      this.clearInputsAndStop();
       this.engine.pause();
       this.paused.set(true);
     }
@@ -298,11 +373,11 @@ export class PlayComponent implements AfterViewInit {
     return this.resolver.resolvePokemon(dexId)?.activeForm?.portraitPath ?? null;
   }
 
-  private applyKeyboardVelocity(): void {
+  private applyMovementVelocity(): void {
     if (!this.engine) {
       return;
     }
-    const dir = resolveMovementVector(this.pressedKeys);
+    const dir = this.inputController.getMovementVector();
     if (dir.x === 0 && dir.z === 0) {
       this.engine.enqueueCommand({ type: 'stop', entityId: createEntityId('player-1') });
       return;
@@ -323,7 +398,7 @@ export class PlayComponent implements AfterViewInit {
       return;
     }
 
-    if (this.clickMoveState && this.pressedKeys.size === 0) {
+    if (this.clickMoveState && !this.inputController.hasActiveInput()) {
       const step = computeClickToMoveStep(
         player.transform.position.x,
         player.transform.position.z,
