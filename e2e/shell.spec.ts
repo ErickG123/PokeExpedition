@@ -195,6 +195,18 @@ test.describe('Phase 01 Design System & Shell', () => {
       path: 'docs/reports/assets/phase-09/world-generator-1366x768.png',
       fullPage: true,
     });
+    await page.locator('#wgen-seed').fill('4040');
+    await page.getByRole('button', { name: /Regenerar/i }).click();
+    await page.screenshot({
+      path: 'docs/reports/assets/aux-04/world-gen-seed4040-1366x768.png',
+      fullPage: true,
+    });
+    await page.locator('#wgen-seed').fill('7777');
+    await page.getByRole('button', { name: /Regenerar/i }).click();
+    await page.screenshot({
+      path: 'docs/reports/assets/aux-04/world-gen-seed7777-1366x768.png',
+      fullPage: true,
+    });
 
     // Navigate to Performance Lab, verify benchmark, 20x rapid test, context-lost retry, and screenshot
     await page.goto('/dev-tools/performance-lab');
@@ -324,6 +336,18 @@ test.describe('Phase 01 Design System & Shell', () => {
     await expect(page.getByTestId('vl-canvas-host')).toBeVisible();
     await page.screenshot({
       path: 'docs/reports/assets/aux-03/visual-lab-1366x768.png',
+      fullPage: true,
+    });
+    await page.getByTestId('vl-biome-cave').click();
+    await page.waitForTimeout(200);
+    await page.screenshot({
+      path: 'docs/reports/assets/aux-04/visual-lab-cave-1366x768.png',
+      fullPage: true,
+    });
+    await page.getByTestId('vl-biome-coast').click();
+    await page.waitForTimeout(200);
+    await page.screenshot({
+      path: 'docs/reports/assets/aux-04/visual-lab-coast-1366x768.png',
       fullPage: true,
     });
 

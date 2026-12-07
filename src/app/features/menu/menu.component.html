@@ -64,6 +64,42 @@
       <p>{{ 'menu.settingsDesc' | transloco }}</p>
       <a class="card-action" routerLink="/settings">{{ 'menu.openAction' | transloco }}</a>
     </article>
+
+    <article class="menu-card">
+      <div class="card-top">
+        <div class="card-title">
+          <app-icon name="compass" [size]="18" />
+          <h3>{{ 'guild.heading' | transloco }}</h3>
+        </div>
+        <span class="status-pill status-pill--ready">{{ 'menu.statusAvailable' | transloco }}</span>
+      </div>
+      <p>{{ 'guild.description' | transloco }}</p>
+      <a class="card-action" routerLink="/guild">{{ 'menu.openAction' | transloco }}</a>
+    </article>
+
+    <article class="menu-card">
+      <div class="card-top">
+        <div class="card-title">
+          <app-icon name="backpack" [size]="18" />
+          <h3>{{ 'collection.heading' | transloco }}</h3>
+        </div>
+        <span class="status-pill status-pill--ready">{{ 'menu.statusAvailable' | transloco }}</span>
+      </div>
+      <p>{{ 'collection.description' | transloco }}</p>
+      <a class="card-action" routerLink="/collection">{{ 'menu.openAction' | transloco }}</a>
+    </article>
+
+    <article class="menu-card">
+      <div class="card-top">
+        <div class="card-title">
+          <app-icon name="continue" [size]="18" />
+          <h3>{{ 'saves.heading' | transloco }}</h3>
+        </div>
+        <span class="status-pill status-pill--ready">{{ 'menu.statusAvailable' | transloco }}</span>
+      </div>
+      <p>{{ 'saves.description' | transloco }}</p>
+      <a class="card-action" routerLink="/saves">{{ 'menu.openAction' | transloco }}</a>
+    </article>
   </div>
 </section>
 
