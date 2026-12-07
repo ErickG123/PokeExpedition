@@ -8,6 +8,7 @@ import {
   WildActorState,
   WildEcosystemStepResult,
 } from './ai-party.model';
+import { resolveAiProfileForDex } from './wild-ai.system';
 
 const DEFAULT_DESPAWN_COOLDOWN_TICKS = 90;
 
@@ -320,6 +321,8 @@ function buildWildActor(
     rarity: entry.rarity ?? 'common',
     spawnGroupId,
     deadTicks: 0,
+    profile: resolveAiProfileForDex(entry.dexId),
+    patrolPhaseTicks: staggerIndex * 17,
   };
 }
 

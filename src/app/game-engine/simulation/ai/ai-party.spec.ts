@@ -7,7 +7,7 @@ import {
   stepWildEcosystemRespawn,
 } from './encounter-spawner';
 import { stepPartyFormation, swapPartyLeader } from './party-formation.system';
-import { stepWildAiActors } from './wild-ai.system';
+import { resolveAiProfileForDex, stepWildAiActors } from './wild-ai.system';
 
 describe('Wild Encounters, AI State Machine & Party Formation', () => {
   it('spawns wild Pokémon deterministically outside solid colliders and minPlayerDistance', () => {
@@ -39,10 +39,11 @@ describe('Wild Encounters, AI State Machine & Party Formation', () => {
     const actors = spawnWildEntitiesForWorld(world, table, seed, 0, 0);
     expect(actors.length).toBeGreaterThan(0);
 
-    // Move player near actor[0] to trigger aggro -> chase
-    const target = actors[0];
+    // Move player near actor[0] (territorial) to trigger aggro -> chase
+    const target = { ...actors[0], profile: 'territorial' as const };
+    const testActors = [target, ...actors.slice(1)];
     const step1 = stepWildAiActors(
-      actors,
+      testActors,
       target.position.x + 3,
       target.position.z,
       world.grid,
@@ -172,5 +173,61 @@ describe('Wild Encounters, AI State Machine & Party Formation', () => {
     );
     expect(respawnStep.spawnedActors.length).toBeGreaterThanOrEqual(1);
     expect(classifyTileEcology(0, 0, coastWorld.grid)).toBeDefined();
+  });
+
+  it('supports pacific, timid, aggressive, and protector AI profiles with patrol/flee/follow_leader (ADV-03)', () => {
+    const seed = createSeedValue(2026);
+    const world = composeWorld(BIOME_TERRAIN_PRESETS[0], seed);
+    const home = world.pois[0].position;
+
+    const baseActor = {
+      level: 5,
+      hp: 40,
+      maxHp: 40,
+      position: home,
+      homePosition: home,
+      state: 'idle' as const,
+      aggroRadius: 6,
+      leashRadius: 12,
+      repathCooldownTicks: 0,
+      cachedPath: [],
+      desiredVelocityX: 0,
+      desiredVelocityZ: 0,
+    };
+
+    const actors = [
+      { ...baseActor, id: 'pac', dexId: 10, profile: resolveAiProfileForDex(10) },
+      { ...baseActor, id: 'tim', dexId: 16, profile: resolveAiProfileForDex(16) },
+      { ...baseActor, id: 'agg', dexId: 41, profile: resolveAiProfileForDex(41) },
+      {
+        ...baseActor,
+        id: 'prot',
+        dexId: 25,
+        profile: resolveAiProfileForDex(25),
+        spawnGroupId: 'grp-1',
+        position: vec3(home.x - 5, home.y, home.z),
+      },
+      {
+        ...baseActor,
+        id: 'ldr',
+        dexId: 25,
+        profile: 'pacific' as const,
+        spawnGroupId: 'grp-1',
+        position: home,
+      },
+    ];
+
+    // Player 3 units away from home (inside aggroRadius for pac/tim/agg, far from prot)
+    const step = stepWildAiActors(actors, home.x + 3, home.z, world.grid, 0.1, undefined, 1);
+    expect(step.pathRequestsThisTick).toBeLessThanOrEqual(1);
+    expect(step.actors.find((a) => a.id === 'pac')?.state).toBe('patrol');
+    expect(step.actors.find((a) => a.id === 'tim')?.state).toBe('flee');
+    expect(step.actors.find((a) => a.id === 'agg')?.state).toBe('aggro');
+    expect(step.actors.find((a) => a.id === 'prot')?.state).toBe('follow_leader');
+
+    // Damage pacific actor -> should flee when player is nearby
+    const hurtPac = [{ ...actors[0], hp: 20 }];
+    const hurtStep = stepWildAiActors(hurtPac, home.x + 2, home.z, world.grid, 0.1, undefined, 2);
+    expect(hurtStep.actors[0].state).toBe('flee');
   });
 });

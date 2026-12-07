@@ -2,7 +2,18 @@ import { Vec3 } from '../../domain';
 import { CoreBiomeKind } from '../../procedural';
 import { GridPoint } from '../../procedural/world/world-generator.model';
 
-export type AiBehaviorState = 'idle' | 'wander' | 'aggro' | 'chase' | 'retreat' | 'return' | 'dead';
+export type AiBehaviorState =
+  | 'idle'
+  | 'wander'
+  | 'patrol'
+  | 'aggro'
+  | 'chase'
+  | 'retreat'
+  | 'flee'
+  | 'return'
+  | 'follow_leader'
+  | 'dead';
+export type AiBehaviorProfile = 'pacific' | 'aggressive' | 'territorial' | 'timid' | 'protector';
 export type EncounterRarity = 'common' | 'uncommon' | 'rare';
 export type EncounterTerrainPreference = 'any' | 'near_water' | 'high_ground' | 'clearing';
 
@@ -49,6 +60,8 @@ export interface WildActorState {
   readonly rarity?: EncounterRarity;
   readonly spawnGroupId?: string;
   readonly deadTicks?: number;
+  readonly profile?: AiBehaviorProfile;
+  readonly patrolPhaseTicks?: number;
 }
 
 export interface WildEcosystemStepResult {
