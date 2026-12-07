@@ -1,8 +1,8 @@
 # PokéExpedition v0.3.0 — Advanced Gameplay Execution Status
 
-- **Fase Atual:** `ADV-06` concluída (`CONCLUÍDA`)
+- **Fase Atual:** `ADV-07` concluída (`CONCLUÍDA`)
 - **Último Checkpoint:** `Checkpoint 01` concluído (após `ADV-04` — Bloco A completo)
-- **Próxima Atividade:** `ADV-07 — Captura e recrutamento`
+- **Próxima Atividade:** `ADV-08 — Experiência, atributos e evolução`
 - **Bloqueio Conhecido:** `npm run test:coverage` requer `@vitest/coverage-v8` no ambiente offline (`ADV-28`).
 
 ---
@@ -37,7 +37,7 @@
 | :------- | :------------------------------------------ | :------------------------------------------------------------------------------------------------------------- | :----------------- | :------------ |
 | `ADV-05` | Sistema avançado de combate                 | Auto-ataque/auto-combate configuráveis, projéteis, AoE, críticos, evasão e ordem formal de resolução           | Bloco A            | **CONCLUÍDA** |
 | `ADV-06` | Golpes, habilidades e efeitos de status     | Burn, Poison, Paralysis, Sleep, Freeze, Confusion, Slow, escudos, cura e matriz Importado→Gameplay             | `ADV-05`           | **CONCLUÍDA** |
-| `ADV-07` | Captura e recrutamento                      | Seleção de item de captura, cálculo por HP/status/raridade, envio para armazenamento quando equipe cheia       | `ADV-05`, `ADV-06` | Pendente      |
+| `ADV-07` | Captura e recrutamento                      | Seleção de item de captura, cálculo por HP/status/raridade, envio para armazenamento quando equipe cheia       | `ADV-05`, `ADV-06` | **CONCLUÍDA** |
 | `ADV-08` | Experiência, atributos e evolução           | Curvas de XP, recálculo de atributos, aprendizado/troca de golpes e evolução preservando identidade individual | `ADV-05`, `ADV-07` | Pendente      |
 | `ADV-09` | Pokédex, coleção e gerenciamento de equipes | Pokédex completa (visto/capturado/formas/shiny), presets de equipe e bloqueio de atribuição incompatível       | `ADV-07`, `ADV-08` | Pendente      |
 | `ADV-10` | Inventário, itens e equipamentos            | Consumíveis, berries, pedras evolutivas, acessórios/itens segurados com operações transacionais                | `ADV-07`..`09`     | Pendente      |

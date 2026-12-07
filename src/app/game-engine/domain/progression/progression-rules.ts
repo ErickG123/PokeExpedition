@@ -3,6 +3,7 @@ import { createDerivedRandomStream } from '../prng/mulberry32';
 import { PokemonEvolutionChainRecord, PokemonSpeciesRecord } from '../models/pokemon-catalog.model';
 import {
   CaptureAttemptResult,
+  CaptureBallKind,
   CollectionState,
   PokemonInstance,
   PokemonOrigin,
@@ -155,6 +156,13 @@ export function markPokedexSeen(collection: CollectionState, dexId: number): Col
   };
 }
 
+const BALL_CAPTURE_MULTIPLIER: Readonly<Record<CaptureBallKind, number>> = {
+  pokeball: 1.0,
+  greatball: 1.5,
+  ultraball: 2.0,
+  masterball: 100,
+};
+
 export function attemptCapture(
   wildSpecies: PokemonSpeciesRecord,
   wildLevel: number,
@@ -164,6 +172,8 @@ export function attemptCapture(
   collection: CollectionState,
   seed: SeedValue,
   tick: number,
+  ballKind: CaptureBallKind = 'pokeball',
+  statusBonus = 0,
 ): CaptureAttemptResult {
   const seenCollection = markPokedexSeen(collection, wildSpecies.dexId);
   if (seenCollection.roster.length >= seenCollection.maxCapacity) {
@@ -174,13 +184,25 @@ export function attemptCapture(
       instance: null,
       updatedCollection: seenCollection,
       reason: 'Collection is at maximum capacity.',
+      sentToStorage: false,
+      ballUsed: ballKind,
     };
   }
 
   const missingRatio = Math.max(0, Math.min(1, 1 - currentHp / Math.max(1, maxHp)));
-  const probability = Number(
-    Math.max(0.08, Math.min(0.95, (0.2 + missingRatio * 0.65) * rarityFactor)).toFixed(3),
-  );
+  const ballMultiplier = BALL_CAPTURE_MULTIPLIER[ballKind] ?? 1.0;
+  const probability =
+    ballKind === 'masterball'
+      ? 1
+      : Number(
+          Math.max(
+            0.08,
+            Math.min(
+              0.98,
+              (0.2 + missingRatio * 0.65) * rarityFactor * ballMultiplier + statusBonus,
+            ),
+          ).toFixed(3),
+        );
   const rng = createDerivedRandomStream(seed, 'capture', String(wildSpecies.dexId), tick);
   const roll = Number(rng.nextFloat().toFixed(4));
 
@@ -192,16 +214,18 @@ export function attemptCapture(
       instance: null,
       updatedCollection: seenCollection,
       reason: 'Wild Pokémon broke free.',
+      sentToStorage: false,
+      ballUsed: ballKind,
     };
   }
 
   const seq = seenCollection.nextInstanceSeq;
   const instance = createPokemonInstance(wildSpecies, wildLevel, 'capture', seq, false, tick);
   const prevDex = seenCollection.pokedex[wildSpecies.dexId];
-  const nextPartyIds =
-    seenCollection.activePartyIds.length < 3
-      ? [...seenCollection.activePartyIds, instance.instanceId]
-      : seenCollection.activePartyIds;
+  const sentToStorage = seenCollection.activePartyIds.length >= 3;
+  const nextPartyIds = !sentToStorage
+    ? [...seenCollection.activePartyIds, instance.instanceId]
+    : seenCollection.activePartyIds;
 
   return {
     success: true,
@@ -222,7 +246,9 @@ export function attemptCapture(
         },
       },
     },
-    reason: 'Captured!',
+    reason: sentToStorage ? 'Captured and sent to storage!' : 'Captured!',
+    sentToStorage,
+    ballUsed: ballKind,
   };
 }
 

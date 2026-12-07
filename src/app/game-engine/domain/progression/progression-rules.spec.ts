@@ -141,4 +141,64 @@ describe('Progression, XP, Capture & Evolution Rules', () => {
       starter.instanceId,
     ]);
   });
+
+  it('supports ball selection, status bonus, rarity factor, and storage overflow (ADV-07)', () => {
+    const seed = createSeedValue(99);
+    const s1 = createPokemonInstance(SPECIES_FIXTURES[0], 5, 'starter', 1);
+    const s2 = createPokemonInstance(SPECIES_FIXTURES[1], 5, 'capture', 2);
+    const s3 = createPokemonInstance(SPECIES_FIXTURES[2], 5, 'capture', 3);
+
+    const fullPartyCol: CollectionState = {
+      maxCapacity: 20,
+      roster: [s1, s2, s3],
+      activePartyIds: [s1.instanceId, s2.instanceId, s3.instanceId],
+      pokedex: {},
+      nextInstanceSeq: 4,
+    };
+
+    const pokeAttempt = attemptCapture(
+      SPECIES_FIXTURES[2],
+      5,
+      30,
+      40,
+      0.65,
+      fullPartyCol,
+      seed,
+      1,
+      'pokeball',
+      0,
+    );
+    const ultraStatusAttempt = attemptCapture(
+      SPECIES_FIXTURES[2],
+      5,
+      30,
+      40,
+      0.65,
+      fullPartyCol,
+      seed,
+      1,
+      'ultraball',
+      0.25,
+    );
+    expect(ultraStatusAttempt.probability).toBeGreaterThan(pokeAttempt.probability);
+
+    const masterAttempt = attemptCapture(
+      SPECIES_FIXTURES[2],
+      5,
+      40,
+      40,
+      0.65,
+      fullPartyCol,
+      seed,
+      2,
+      'masterball',
+      0,
+    );
+    expect(masterAttempt.success).toBe(true);
+    expect(masterAttempt.probability).toBe(1);
+    expect(masterAttempt.ballUsed).toBe('masterball');
+    expect(masterAttempt.sentToStorage).toBe(true);
+    expect(masterAttempt.updatedCollection.roster.length).toBe(4);
+    expect(masterAttempt.updatedCollection.activePartyIds.length).toBe(3);
+  });
 });

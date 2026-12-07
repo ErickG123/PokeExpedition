@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
+  CaptureBallKind,
   CollectionState,
   ExpeditionBiomeKind,
   GuildBaseState,
@@ -186,20 +187,30 @@ export class GameplaySessionService {
     maxHp: number,
     seed: SeedValue,
     seq: number,
-  ): { success: boolean; reason: string; probability: number } {
+    ballKind: CaptureBallKind = 'pokeball',
+    rarityFactor = 1.0,
+    statusBonus = 0,
+  ): { success: boolean; reason: string; probability: number; sentToStorage: boolean } {
     const st = this.state();
     if (st.pokeballs <= 0) {
-      return { success: false, reason: 'No Poké Balls remaining', probability: 0 };
+      return {
+        success: false,
+        reason: 'No Poké Balls remaining',
+        probability: 0,
+        sentToStorage: false,
+      };
     }
     const res = attemptCapture(
       targetSpecies,
       targetLevel,
       currentHp,
       maxHp,
-      1.0,
+      rarityFactor,
       st.collection,
       seed,
       seq,
+      ballKind,
+      statusBonus,
     );
     this.state.update((prev) => ({
       ...prev,
@@ -214,14 +225,19 @@ export class GameplaySessionService {
         {
           tick: prev.journalEntries.length + 1,
           event: res.success
-            ? `Captured ${targetSpecies.name} Lv.${targetLevel}`
+            ? `Captured ${targetSpecies.name} Lv.${targetLevel}${res.sentToStorage ? ' (Storage)' : ''}`
             : `Capture missed ${targetSpecies.name}`,
           timestampIso: new Date().toISOString(),
         },
       ],
     }));
     void this.persistCurrentState();
-    return { success: res.success, reason: res.reason, probability: res.probability };
+    return {
+      success: res.success,
+      reason: res.reason,
+      probability: res.probability,
+      sentToStorage: res.sentToStorage,
+    };
   }
 
   beginExpedition(biome: ExpeditionBiomeKind, seed: number): void {

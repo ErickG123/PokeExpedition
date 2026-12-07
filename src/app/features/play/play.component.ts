@@ -18,6 +18,7 @@ import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-r
 import { WorldSessionService } from '../../core/services/world-session.service';
 import { ProceduralAudioAdapter } from '../../game-engine/audio';
 import {
+  CaptureBallKind,
   PokemonMoveRecord,
   createDerivedRandomStream,
   createEntityId,
@@ -126,6 +127,7 @@ export class PlayComponent implements AfterViewInit {
   protected readonly defeatedCount = signal<number>(0);
   protected readonly partyFormation = signal<PartyFormationState | null>(null);
   protected readonly autoCombatMode = signal<AutoCombatMode>('off');
+  protected readonly selectedBallKind = signal<CaptureBallKind>('pokeball');
 
   protected readonly selectedTarget = computed(() => {
     const id = this.selectedTargetId();
@@ -319,6 +321,13 @@ export class PlayComponent implements AfterViewInit {
     this.audio.playSfx('ui-click');
   }
 
+  cycleBallKind(): void {
+    const order: readonly CaptureBallKind[] = ['pokeball', 'greatball', 'ultraball'];
+    const idx = order.indexOf(this.selectedBallKind());
+    this.selectedBallKind.set(order[(idx + 1) % order.length]);
+    this.audio.playSfx('ui-click');
+  }
+
   private stepAutoCombat(): void {
     const mode = this.autoCombatMode();
     if (mode === 'off' || !this.starterConfirmed() || this.paused() || !this.engine) return;
@@ -462,6 +471,10 @@ export class PlayComponent implements AfterViewInit {
     }
     if (key === 'x') {
       this.cycleAutoCombat();
+      return;
+    }
+    if (key === 'b') {
+      this.cycleBallKind();
       return;
     }
     if (key === 'tab') {
@@ -686,6 +699,8 @@ export class PlayComponent implements AfterViewInit {
     if (!target || !bundle) {
       return;
     }
+    const rarityFactor =
+      target.rarity === 'rare' ? 0.65 : target.rarity === 'uncommon' ? 0.85 : 1.0;
     const res = this.gameplaySession.recordWildCapture(
       bundle.species,
       target.level,
@@ -693,11 +708,17 @@ export class PlayComponent implements AfterViewInit {
       target.maxHp,
       this.worldDescriptor.seed,
       this.wildTick + 1,
+      this.selectedBallKind(),
+      rarityFactor,
+      0,
     );
     if (res.success) {
       this.audio.playSfx('capture');
       this.vfxPool.spawn('spark', target.position.x, target.position.y + 0.5, target.position.z);
-      this.combatFeedback.set(`${bundle.species.name} capturado! (${res.probability * 100}%)`);
+      const storageMsg = res.sentToStorage ? ' (enviado para armazenamento!)' : '';
+      this.combatFeedback.set(
+        `${bundle.species.name} capturado${storageMsg} (${Math.round(res.probability * 100)}%)`,
+      );
       this.engine.removeEntity(target.id);
       const remaining = this.wildActors().filter((w) => w.id !== target.id);
       this.wildActors.set(remaining);

@@ -113,6 +113,14 @@
         <button
           type="button"
           class="hud-action-btn"
+          data-testid="play-ball-select-btn"
+          (click)="cycleBallKind()"
+        >
+          Ball [B]: {{ selectedBallKind() }}
+        </button>
+        <button
+          type="button"
+          class="hud-action-btn"
           data-testid="play-autocombat-btn"
           (click)="cycleAutoCombat()"
         >

@@ -44,6 +44,8 @@ export interface XpAwardResult {
   readonly unsupportedEvolutionReason: string | null;
 }
 
+export type CaptureBallKind = 'pokeball' | 'greatball' | 'ultraball' | 'masterball';
+
 export interface CaptureAttemptResult {
   readonly success: boolean;
   readonly probability: number;
@@ -51,4 +53,6 @@ export interface CaptureAttemptResult {
   readonly instance: PokemonInstance | null;
   readonly updatedCollection: CollectionState;
   readonly reason: string;
+  readonly sentToStorage: boolean;
+  readonly ballUsed: CaptureBallKind;
 }
