@@ -50,13 +50,34 @@ export class WorldGeneratorComponent implements AfterViewInit {
   protected readonly showSpawns = signal<boolean>(true);
   protected readonly showHeatmap = signal<boolean>(false);
 
-  protected readonly exportedJson = signal<string>('');
+  protected readonly hasExported = signal<boolean>(false);
   protected readonly inspectedSummary = signal<string | null>(null);
 
   protected readonly world = computed<WorldDescriptor>(() => {
     this.generationTrigger();
     const cfg = this.biomes.find((b) => b.id === this.selectedBiomeId()) ?? this.biomes[0];
     return composeWorld(cfg, createSeedValue(this.seedInput()));
+  });
+
+  protected readonly exportedJson = computed<string>(() => {
+    if (!this.hasExported()) {
+      return '';
+    }
+    const desc = this.world();
+    return JSON.stringify(
+      {
+        schemaVersion: desc.schemaVersion,
+        seed: desc.seed,
+        biomeId: desc.biomeId,
+        worldHash: desc.worldHash,
+        pois: desc.pois,
+        enemySpawns: desc.enemySpawns,
+        placementsCount: desc.placements.length,
+        validation: desc.validation,
+      },
+      null,
+      2,
+    );
   });
 
   protected readonly breadcrumbs = computed<readonly BreadcrumbItem[]>(() => {
@@ -96,6 +117,7 @@ export class WorldGeneratorComponent implements AfterViewInit {
   onSeedChange(event: Event): void {
     const val = Number((event.target as HTMLInputElement).value);
     this.seedInput.set(Number.isFinite(val) ? Math.trunc(val) : 0);
+    this.inspectedSummary.set(null);
   }
 
   pickRandomSeed(): void {
@@ -106,25 +128,17 @@ export class WorldGeneratorComponent implements AfterViewInit {
     } else {
       this.seedInput.update((s) => (s + 7919) % 100_000);
     }
+    this.inspectedSummary.set(null);
   }
 
   regenerate(): void {
     this.generationTrigger.update((n) => n + 1);
+    this.inspectedSummary.set(null);
   }
 
   exportJson(): void {
     const desc = this.world();
-    const summary = {
-      schemaVersion: desc.schemaVersion,
-      seed: desc.seed,
-      biomeId: desc.biomeId,
-      worldHash: desc.worldHash,
-      pois: desc.pois,
-      enemySpawns: desc.enemySpawns,
-      placementsCount: desc.placements.length,
-      validation: desc.validation,
-    };
-    this.exportedJson.set(JSON.stringify(summary, null, 2));
+    this.hasExported.set(true);
     this.toastService.show(`World ${desc.worldHash}`, 'info', 2500);
   }
 
