@@ -5,6 +5,7 @@ import {
   CaptureAttemptResult,
   CaptureBallKind,
   CollectionState,
+  MoveLearnResult,
   PokemonInstance,
   PokemonOrigin,
   XpAwardResult,
@@ -52,6 +53,121 @@ export function createPokemonInstance(
     formId: species.defaultFormId ?? species.slug,
     origin,
     capturedAtTick,
+    moveIds: species.selectedMoves.slice(0, 4),
+    friendship: 50,
+  };
+}
+
+export function recalculatePokemonStats(
+  instance: PokemonInstance,
+  species: PokemonSpeciesRecord | undefined,
+): PokemonInstance {
+  if (!species) return instance;
+  const maxHp = computeStatForLevel(species.baseStats.hp, instance.level, true);
+  const hpDelta = Math.max(0, maxHp - instance.maxHp);
+  return {
+    ...instance,
+    dexId: species.dexId,
+    speciesId: species.speciesId ?? species.dexId,
+    name: species.name,
+    types: species.types,
+    formId: species.defaultFormId ?? species.slug,
+    maxHp,
+    hp: Math.min(maxHp, instance.hp + hpDelta),
+    attack: computeStatForLevel(species.baseStats.attack, instance.level, false),
+    defense: computeStatForLevel(species.baseStats.defense, instance.level, false),
+    specialAttack: computeStatForLevel(species.baseStats.specialAttack, instance.level, false),
+    specialDefense: computeStatForLevel(species.baseStats.specialDefense, instance.level, false),
+    speed: computeStatForLevel(species.baseStats.speed, instance.level, false),
+  };
+}
+
+export function learnOrReplaceMove(
+  instance: PokemonInstance,
+  newMoveId: string,
+  replaceIndex?: number,
+): MoveLearnResult {
+  const current = instance.moveIds ? [...instance.moveIds] : [];
+  if (current.includes(newMoveId)) {
+    return {
+      updatedInstance: instance,
+      learned: false,
+      replacedMoveId: null,
+      reason: 'Move already known.',
+    };
+  }
+  if (current.length < 4) {
+    return {
+      updatedInstance: { ...instance, moveIds: [...current, newMoveId] },
+      learned: true,
+      replacedMoveId: null,
+      reason: 'Move learned.',
+    };
+  }
+  if (replaceIndex === undefined || replaceIndex < 0 || replaceIndex >= 4) {
+    return {
+      updatedInstance: instance,
+      learned: false,
+      replacedMoveId: null,
+      reason: 'Moveset full; specify a slot (0-3) to replace.',
+    };
+  }
+  const replacedMoveId = current[replaceIndex] ?? null;
+  current[replaceIndex] = newMoveId;
+  return {
+    updatedInstance: { ...instance, moveIds: current },
+    learned: true,
+    replacedMoveId,
+    reason: 'Move replaced.',
+  };
+}
+
+export function evolveWithStone(
+  instance: PokemonInstance,
+  itemSlug: string,
+  catalogSpecies: readonly PokemonSpeciesRecord[],
+  evolutionChains: readonly PokemonEvolutionChainRecord[],
+): XpAwardResult {
+  const currentSpecies = catalogSpecies.find((s) => s.dexId === instance.dexId);
+  if (!currentSpecies) {
+    return {
+      updatedInstance: instance,
+      levelsGained: 0,
+      evolvedFromDexId: null,
+      evolvedToDexId: null,
+      unsupportedEvolutionReason: 'Species not found.',
+    };
+  }
+  const chain = evolutionChains.find((c) => c.chainId === currentSpecies.evolutionChainId);
+  const link = chain?.links.find(
+    (l) => l.fromDexId === currentSpecies.dexId && l.trigger === 'use-item' && l.item === itemSlug,
+  );
+  if (!link) {
+    return {
+      updatedInstance: instance,
+      levelsGained: 0,
+      evolvedFromDexId: null,
+      evolvedToDexId: null,
+      unsupportedEvolutionReason: `Item "${itemSlug}" cannot evolve ${currentSpecies.name}.`,
+    };
+  }
+  const nextSpecies = catalogSpecies.find((s) => s.dexId === link.toDexId);
+  if (!nextSpecies) {
+    return {
+      updatedInstance: instance,
+      levelsGained: 0,
+      evolvedFromDexId: null,
+      evolvedToDexId: null,
+      unsupportedEvolutionReason: `Target species #${link.toDexId} not in catalog.`,
+    };
+  }
+  const evolved = recalculatePokemonStats(instance, nextSpecies);
+  return {
+    updatedInstance: evolved,
+    levelsGained: 0,
+    evolvedFromDexId: currentSpecies.dexId,
+    evolvedToDexId: nextSpecies.dexId,
+    unsupportedEvolutionReason: null,
   };
 }
 

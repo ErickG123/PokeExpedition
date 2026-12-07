@@ -12,6 +12,7 @@ export interface PokemonEvolutionLink {
   readonly toDexId: number;
   readonly minLevel: number | null;
   readonly trigger: string;
+  readonly item?: string | null;
 }
 
 export interface PokemonFormInfo {

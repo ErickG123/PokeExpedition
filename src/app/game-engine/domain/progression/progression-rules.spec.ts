@@ -1,10 +1,12 @@
 import { createSeedValue } from '../models/identifiers.model';
 import { PokemonEvolutionChainRecord, PokemonSpeciesRecord } from '../models/pokemon-catalog.model';
-import { CollectionState } from './progression.model';
+import { CollectionState, PokemonInstance } from './progression.model';
 import {
   attemptCapture,
   awardXpAndCheckEvolution,
   createPokemonInstance,
+  evolveWithStone,
+  learnOrReplaceMove,
   togglePartyMembership,
 } from './progression-rules';
 
@@ -200,5 +202,72 @@ describe('Progression, XP, Capture & Evolution Rules', () => {
     expect(masterAttempt.sentToStorage).toBe(true);
     expect(masterAttempt.updatedCollection.roster.length).toBe(4);
     expect(masterAttempt.updatedCollection.activePartyIds.length).toBe(3);
+  });
+
+  it('supports move learning/replacement and stone evolution preserving individual identity (ADV-08)', () => {
+    const raichuSpecies: PokemonSpeciesRecord = {
+      ...SPECIES_FIXTURES[2],
+      dexId: 26,
+      speciesId: 26,
+      pokemonId: 26,
+      defaultFormId: 'raichu',
+      pmdId: '0026',
+      slug: 'raichu',
+      name: 'Raichu',
+      localizedNames: { en: 'Raichu', 'pt-BR': 'Raichu' },
+      baseStats: {
+        hp: 60,
+        attack: 90,
+        defense: 55,
+        specialAttack: 90,
+        specialDefense: 80,
+        speed: 110,
+      },
+      evolutionChainId: 10,
+    };
+    const pikachuSpecies: PokemonSpeciesRecord = {
+      ...SPECIES_FIXTURES[2],
+      evolutionChainId: 10,
+      selectedMoves: ['tackle', 'thunder-shock', 'quick-attack', 'thunder-wave'],
+    };
+    const chains: readonly PokemonEvolutionChainRecord[] = [
+      {
+        chainId: 10,
+        links: [
+          {
+            fromDexId: 25,
+            toDexId: 26,
+            trigger: 'use-item',
+            minLevel: null,
+            item: 'thunder-stone',
+          },
+        ],
+      },
+    ];
+
+    let pika: PokemonInstance = {
+      ...createPokemonInstance(pikachuSpecies, 12, 'capture', 7, true, 42),
+      nickname: 'Sparky',
+      friendship: 85,
+    };
+
+    // Full moveset (4 moves) -> reject without replaceIndex, succeed with replaceIndex
+    const fullReject = learnOrReplaceMove(pika, 'thunderbolt');
+    expect(fullReject.learned).toBe(false);
+    const replaced = learnOrReplaceMove(pika, 'thunderbolt', 0);
+    expect(replaced.learned).toBe(true);
+    expect(replaced.replacedMoveId).toBe('tackle');
+    pika = replaced.updatedInstance;
+
+    const evoRes = evolveWithStone(pika, 'thunder-stone', [pikachuSpecies, raichuSpecies], chains);
+    expect(evoRes.evolvedFromDexId).toBe(25);
+    expect(evoRes.evolvedToDexId).toBe(26);
+    expect(evoRes.updatedInstance.instanceId).toBe(pika.instanceId);
+    expect(evoRes.updatedInstance.shiny).toBe(true);
+    expect(evoRes.updatedInstance.origin).toBe('capture');
+    expect(evoRes.updatedInstance.nickname).toBe('Sparky');
+    expect(evoRes.updatedInstance.friendship).toBe(85);
+    expect(evoRes.updatedInstance.moveIds).toContain('thunderbolt');
+    expect(evoRes.updatedInstance.attack).toBeGreaterThan(pika.attack);
   });
 });

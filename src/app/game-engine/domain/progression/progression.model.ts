@@ -20,6 +20,9 @@ export interface PokemonInstance {
   readonly formId: string;
   readonly origin: PokemonOrigin;
   readonly capturedAtTick: number;
+  readonly nickname?: string;
+  readonly moveIds?: readonly string[];
+  readonly friendship?: number;
 }
 
 export interface PokedexEntryState {
@@ -45,6 +48,13 @@ export interface XpAwardResult {
 }
 
 export type CaptureBallKind = 'pokeball' | 'greatball' | 'ultraball' | 'masterball';
+
+export interface MoveLearnResult {
+  readonly updatedInstance: PokemonInstance;
+  readonly learned: boolean;
+  readonly replacedMoveId: string | null;
+  readonly reason: string;
+}
 
 export interface CaptureAttemptResult {
   readonly success: boolean;
