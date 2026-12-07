@@ -1,8 +1,8 @@
 # PokéExpedition v0.3.0 — Advanced Gameplay Execution Status
 
-- **Fase Atual:** `ADV-04` concluída (`CONCLUÍDA`)
+- **Fase Atual:** `ADV-05` concluída (`CONCLUÍDA`)
 - **Último Checkpoint:** `Checkpoint 01` concluído (após `ADV-04` — Bloco A completo)
-- **Próxima Atividade:** `ADV-05 — Sistema avançado de combate`
+- **Próxima Atividade:** `ADV-06 — Golpes, habilidades e efeitos de status`
 - **Bloqueio Conhecido:** `npm run test:coverage` requer `@vitest/coverage-v8` no ambiente offline (`ADV-28`).
 
 ---
@@ -33,14 +33,14 @@
 
 ### Bloco B — Combate, Captura e Progressão (Checkpoint 02 após `ADV-10`)
 
-| Fase     | Título                                      | Escopo Principal a Entregar                                                                                    | Dependências       | Status   |
-| :------- | :------------------------------------------ | :------------------------------------------------------------------------------------------------------------- | :----------------- | :------- |
-| `ADV-05` | Sistema avançado de combate                 | Auto-ataque/auto-combate configuráveis, projéteis, AoE, críticos, evasão e ordem formal de resolução           | Bloco A            | Pendente |
-| `ADV-06` | Golpes, habilidades e efeitos de status     | Burn, Poison, Paralysis, Sleep, Freeze, Confusion, Slow, escudos, cura e matriz Importado→Gameplay             | `ADV-05`           | Pendente |
-| `ADV-07` | Captura e recrutamento                      | Seleção de item de captura, cálculo por HP/status/raridade, envio para armazenamento quando equipe cheia       | `ADV-05`, `ADV-06` | Pendente |
-| `ADV-08` | Experiência, atributos e evolução           | Curvas de XP, recálculo de atributos, aprendizado/troca de golpes e evolução preservando identidade individual | `ADV-05`, `ADV-07` | Pendente |
-| `ADV-09` | Pokédex, coleção e gerenciamento de equipes | Pokédex completa (visto/capturado/formas/shiny), presets de equipe e bloqueio de atribuição incompatível       | `ADV-07`, `ADV-08` | Pendente |
-| `ADV-10` | Inventário, itens e equipamentos            | Consumíveis, berries, pedras evolutivas, acessórios/itens segurados com operações transacionais                | `ADV-07`..`09`     | Pendente |
+| Fase     | Título                                      | Escopo Principal a Entregar                                                                                    | Dependências       | Status        |
+| :------- | :------------------------------------------ | :------------------------------------------------------------------------------------------------------------- | :----------------- | :------------ |
+| `ADV-05` | Sistema avançado de combate                 | Auto-ataque/auto-combate configuráveis, projéteis, AoE, críticos, evasão e ordem formal de resolução           | Bloco A            | **CONCLUÍDA** |
+| `ADV-06` | Golpes, habilidades e efeitos de status     | Burn, Poison, Paralysis, Sleep, Freeze, Confusion, Slow, escudos, cura e matriz Importado→Gameplay             | `ADV-05`           | Pendente      |
+| `ADV-07` | Captura e recrutamento                      | Seleção de item de captura, cálculo por HP/status/raridade, envio para armazenamento quando equipe cheia       | `ADV-05`, `ADV-06` | Pendente      |
+| `ADV-08` | Experiência, atributos e evolução           | Curvas de XP, recálculo de atributos, aprendizado/troca de golpes e evolução preservando identidade individual | `ADV-05`, `ADV-07` | Pendente      |
+| `ADV-09` | Pokédex, coleção e gerenciamento de equipes | Pokédex completa (visto/capturado/formas/shiny), presets de equipe e bloqueio de atribuição incompatível       | `ADV-07`, `ADV-08` | Pendente      |
+| `ADV-10` | Inventário, itens e equipamentos            | Consumíveis, berries, pedras evolutivas, acessórios/itens segurados com operações transacionais                | `ADV-07`..`09`     | Pendente      |
 
 ### Bloco C — Mundo, Exploração e Conteúdo (Checkpoint 03 após `ADV-15`)
 

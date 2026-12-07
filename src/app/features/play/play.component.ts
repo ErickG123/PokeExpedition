@@ -36,6 +36,7 @@ import {
   ThreeWorldRendererAdapter,
 } from '../../game-engine/rendering';
 import {
+  AutoCombatMode,
   ClickToMoveState,
   CombatActorState,
   CuratedMoveSpec,
@@ -124,6 +125,7 @@ export class PlayComponent implements AfterViewInit {
   protected readonly playerXp = signal<number>(0);
   protected readonly defeatedCount = signal<number>(0);
   protected readonly partyFormation = signal<PartyFormationState | null>(null);
+  protected readonly autoCombatMode = signal<AutoCombatMode>('off');
 
   protected readonly selectedTarget = computed(() => {
     const id = this.selectedTargetId();
@@ -239,6 +241,7 @@ export class PlayComponent implements AfterViewInit {
         this.stepPartyFollowers(engine, dt);
         this.stepWildEntities(engine, dt);
         this.tickMoveCooldowns(dt);
+        this.stepAutoCombat();
         this.vfxPool.step(dt);
       }
       const result = engine.step(this.paused() ? 0 : dt);
@@ -306,6 +309,40 @@ export class PlayComponent implements AfterViewInit {
     const nextMode = order[(idx + 1) % order.length];
     this.partyFormation.set(setPartyFormationMode(current, nextMode));
     this.audio.playSfx('ui-click');
+  }
+
+  cycleAutoCombat(): void {
+    const order: readonly AutoCombatMode[] = ['off', 'auto_attack', 'auto_skills'];
+    const idx = order.indexOf(this.autoCombatMode());
+    const next = order[(idx + 1) % order.length];
+    this.autoCombatMode.set(next);
+    this.audio.playSfx('ui-click');
+  }
+
+  private stepAutoCombat(): void {
+    const mode = this.autoCombatMode();
+    if (mode === 'off' || !this.starterConfirmed() || this.paused() || !this.engine) return;
+    const targetId = this.selectedTargetId() ?? this.findClosestWildId();
+    if (!targetId) return;
+    const target = this.wildActors().find((w) => w.id === targetId && w.state !== 'dead');
+    const player = this.engine.getWorldState().entities['player-1'];
+    if (!target || !player) return;
+
+    const dist = Math.hypot(
+      target.position.x - player.transform.position.x,
+      target.position.z - player.transform.position.z,
+    );
+    const moves = this.equippedMoves();
+    const cds = this.moveCooldowns();
+    const maxSlot = mode === 'auto_attack' ? 1 : moves.length;
+    for (let i = 0; i < maxSlot; i++) {
+      const m = moves[i];
+      if (m && (cds[i] ?? 0) <= 0 && dist <= m.range) {
+        this.selectTarget(target.id);
+        this.useMoveSlot(i);
+        break;
+      }
+    }
   }
 
   swapLeader(slotIndex: 0 | 1 | 2): void {
@@ -421,6 +458,10 @@ export class PlayComponent implements AfterViewInit {
     }
     if (key === 'f') {
       this.cyclePartyFormation();
+      return;
+    }
+    if (key === 'x') {
+      this.cycleAutoCombat();
       return;
     }
     if (key === 'tab') {
@@ -587,15 +628,21 @@ export class PlayComponent implements AfterViewInit {
       this.wildTick + slotIndex,
     );
     const dmg = computeCombatDamage(attackerActor, defenderActor, move, rng);
-    const nextHp = Math.max(0, target.hp - dmg.damage);
 
     // Apply cooldown (60 ticks/sec -> seconds)
     const nextCds = [...cds];
     nextCds[slotIndex] = Number((move.cooldownTicks / 20).toFixed(2));
     this.moveCooldowns.set(nextCds);
 
+    if (dmg.evaded) {
+      this.combatFeedback.set(`${move.name}: ${targetBundle?.species.name ?? target.id} esquivou!`);
+      return;
+    }
+
+    const nextHp = Math.max(0, target.hp - dmg.damage);
     this.vfxPool.spawn('hit-flash', target.position.x, target.position.y + 0.5, target.position.z);
     this.audio.playSfx('hit');
+    const critLabel = dmg.isCrit ? ' CRÍTICO!' : '';
 
     if (nextHp <= 0) {
       const xpGain = 25 + target.level * 8;
@@ -605,7 +652,7 @@ export class PlayComponent implements AfterViewInit {
         this.gameplaySession.recordWildDefeat(xpGain, 15, this.resolver.speciesList());
       }
       this.combatFeedback.set(
-        `${move.name}: -${dmg.damage} HP! ${targetBundle?.species.name ?? target.id} derrotado (+${xpGain} XP)`,
+        `${move.name}: -${dmg.damage} HP!${critLabel} ${targetBundle?.species.name ?? target.id} derrotado (+${xpGain} XP)`,
       );
       this.engine.removeEntity(target.id);
       const remaining = this.wildActors().filter((w) => w.id !== target.id);

@@ -121,4 +121,56 @@ describe('Combat Resolver, Type Effectiveness & Deterministic Sandbox', () => {
     expect(state.outcome).toBe('victory');
     expect(state.exitUnlocked).toBe(true);
   });
+
+  it('supports critical hits, evasion/miss events, and autoCombatMode resolution (ADV-05)', () => {
+    const seed = createSeedValue(2026);
+    const tackle = getCuratedMove('tackle')!;
+    const attacker = makeActor({ id: 'p1', team: 'player', speed: 50, position: vec3(0, 0, 0) });
+    const fastDefender = makeActor({
+      id: 'e1',
+      team: 'enemy',
+      speed: 120,
+      hp: 200,
+      maxHp: 200,
+      position: vec3(1.1, 0, 0),
+    });
+
+    let sawCrit = false;
+    let sawMiss = false;
+    for (let i = 0; i < 60; i++) {
+      const rng = createDerivedRandomStream(seed, 'crit-evade-test', String(i));
+      const res = computeCombatDamage(
+        attacker,
+        fastDefender,
+        { ...tackle, critRate: 0.35, accuracy: 0.8 },
+        rng,
+      );
+      if (res.isCrit) sawCrit = true;
+      if (res.evaded) sawMiss = true;
+    }
+    expect(sawCrit).toBe(true);
+    expect(sawMiss).toBe(true);
+
+    let autoState: CombatArenaState = {
+      tick: 0,
+      actors: [
+        makeActor({ id: 'p1', team: 'player', position: vec3(0, 0, 0) }),
+        makeActor({ id: 'e1', team: 'enemy', hp: 22, maxHp: 22, position: vec3(1.2, 0, 0) }),
+      ],
+      telegraphs: [],
+      projectiles: [],
+      events: [],
+      outcome: 'ongoing',
+      exitUnlocked: false,
+      devInvulnerable: false,
+      nextEntitySeq: 1,
+      autoCombatMode: 'auto_skills',
+    };
+
+    for (let t = 0; t < 25 && autoState.outcome === 'ongoing'; t++) {
+      autoState = stepCombatArena(autoState, [], seed);
+    }
+    expect(autoState.outcome).toBe('victory');
+    expect(autoState.events.some((e) => e.kind === 'hit' && e.sourceId === 'p1')).toBe(true);
+  });
 });

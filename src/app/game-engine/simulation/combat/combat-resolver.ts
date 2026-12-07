@@ -5,38 +5,55 @@ import {
   CombatActorState,
   CombatArenaState,
   CombatCommand,
+  CombatDamageResult,
   CombatEvent,
   CuratedMoveSpec,
 } from './combat.model';
 import { getCuratedMove, getTypeEffectiveness } from './type-effectiveness';
 
+const BASE_CRIT_RATE = 0.0625;
+const CRIT_MULTIPLIER = 1.5;
+
 /**
- * Documented simplified PokéExpedition combat damage formula:
+ * Documented PokéExpedition combat damage formula with accuracy/evasion and critical hits:
+ * hitChance = clamp(0.55..1.0, accuracy - max(0, (def.speed - atk.speed) * 0.002))
  * raw = ((2 * level / 5 + 2) * power * (atkStat / max(1, defStat)) / 14 + 2)
- * final = max(1, round(raw * stab * effectiveness * variance[0.90..1.05]))
+ * final = max(1, round(raw * stab * effectiveness * critMultiplier * variance[0.90..1.05]))
  */
 export function computeCombatDamage(
   attacker: CombatActorState,
   defender: CombatActorState,
   move: CuratedMoveSpec,
   rng: RandomStream,
-): { readonly damage: number; readonly effectiveness: number } {
+): CombatDamageResult {
   if (move.damageClass === 'status' || move.power <= 0) {
-    return { damage: 0, effectiveness: 1 };
+    return { damage: 0, effectiveness: 1, isCrit: false, evaded: false };
+  }
+
+  const baseAccuracy = move.accuracy ?? 0.96;
+  const speedEvasion = Math.min(0.12, Math.max(0, (defender.speed - attacker.speed) * 0.002));
+  const hitChance = Math.max(0.55, Math.min(1, baseAccuracy - speedEvasion));
+  if (rng.nextFloat() > hitChance) {
+    return { damage: 0, effectiveness: 1, isCrit: false, evaded: true };
   }
 
   const atkStat = move.damageClass === 'physical' ? attacker.attack : attacker.specialAttack;
   const defStat = move.damageClass === 'physical' ? defender.defense : defender.specialDefense;
   const stab = attacker.types.includes(move.type) ? 1.25 : 1;
   const effectiveness = getTypeEffectiveness(move.type, defender.types);
+  const critChance = move.critRate ?? BASE_CRIT_RATE;
+  const isCrit = rng.nextFloat() < critChance;
+  const critMultiplier = isCrit ? CRIT_MULTIPLIER : 1;
   const variance = 0.9 + rng.nextFloat() * 0.15;
 
   const base = ((2 * attacker.level) / 5 + 2) * move.power * (atkStat / Math.max(1, defStat));
-  const raw = (base / 14 + 2) * stab * effectiveness * variance;
+  const raw = (base / 14 + 2) * stab * effectiveness * critMultiplier * variance;
 
   return {
     damage: Math.max(1, Math.round(raw)),
     effectiveness,
+    isCrit,
+    evaded: false,
   };
 }
 
@@ -55,6 +72,103 @@ function applyDamageToActor(
     invulnTicks: 4,
     dead: nextHp <= 0,
   };
+}
+
+function resolveAndApplyHit(
+  caster: CombatActorState,
+  defender: CombatActorState,
+  move: CuratedMoveSpec,
+  rng: RandomStream,
+  nextTick: number,
+  devInvulnerable: boolean,
+  events: CombatEvent[],
+): CombatActorState {
+  const { damage, effectiveness, isCrit, evaded } = computeCombatDamage(
+    caster,
+    defender,
+    move,
+    rng,
+  );
+  if (evaded) {
+    events.push({
+      tick: nextTick,
+      kind: 'miss',
+      sourceId: caster.id,
+      targetId: defender.id,
+      moveId: move.id,
+      evaded: true,
+    });
+    return defender;
+  }
+
+  const updated = applyDamageToActor(defender, damage, devInvulnerable);
+  events.push({
+    tick: nextTick,
+    kind: 'hit',
+    sourceId: caster.id,
+    targetId: defender.id,
+    moveId: move.id,
+    amount: damage,
+    effectiveness,
+    isCrit,
+  });
+  return updated;
+}
+
+/**
+ * Generates deterministic auto-attack / auto-skills commands for ready player actors
+ * when autoCombatMode is enabled.
+ */
+export function buildAutoCombatCommands(
+  state: CombatArenaState,
+  preferredMoveIds: readonly string[] = ['tackle', 'vine_whip', 'ember', 'water_gun'],
+): readonly CombatCommand[] {
+  const mode = state.autoCombatMode ?? 'off';
+  if (mode === 'off' || state.outcome !== 'ongoing') {
+    return [];
+  }
+
+  const enemies = state.actors.filter((a) => a.team === 'enemy' && !a.dead);
+  if (enemies.length === 0) return [];
+
+  const commands: CombatCommand[] = [];
+  const candidateMoves =
+    mode === 'auto_attack'
+      ? [getCuratedMove('tackle')].filter((m): m is CuratedMoveSpec => m !== undefined)
+      : preferredMoveIds
+          .map((id) => getCuratedMove(id))
+          .filter((m): m is CuratedMoveSpec => m !== undefined);
+
+  for (const actor of state.actors) {
+    if (actor.team !== 'player' || actor.dead || actor.cooldownTicks > 0) continue;
+
+    let nearest = enemies[0];
+    let nearestDist = Infinity;
+    for (const enemy of enemies) {
+      const dist = Math.hypot(
+        enemy.position.x - actor.position.x,
+        enemy.position.z - actor.position.z,
+      );
+      if (dist < nearestDist) {
+        nearestDist = dist;
+        nearest = enemy;
+      }
+    }
+
+    const chosenMove =
+      candidateMoves.find((m) => nearestDist <= m.range) ??
+      (mode === 'auto_skills' ? getCuratedMove('tackle') : undefined);
+    if (chosenMove && nearestDist <= chosenMove.range) {
+      commands.push({
+        casterId: actor.id,
+        moveId: chosenMove.id,
+        targetPos: nearest.position,
+        targetId: nearest.id,
+      });
+    }
+  }
+
+  return commands;
 }
 
 export function stepCombatArena(
@@ -77,12 +191,18 @@ export function stepCombatArena(
     invulnTicks: Math.max(0, a.invulnTicks - 1),
   }));
 
+  const explicitCasters = new Set(commands.map((c) => c.casterId));
+  const autoCommands = buildAutoCombatCommands({ ...state, actors }).filter(
+    (c) => !explicitCasters.has(c.casterId),
+  );
+  const allCommands = [...commands, ...autoCommands];
+
   const findActorIdx = (id: string) => actors.findIndex((a) => a.id === id);
   const telegraphs: ActiveTelegraph[] = [];
   const projectiles: ActiveProjectile[] = [];
 
   // 1. Process commands in deterministic order
-  for (const cmd of commands) {
+  for (const cmd of allCommands) {
     const cIdx = findActorIdx(cmd.casterId);
     if (cIdx < 0) continue;
     const caster = actors[cIdx];
@@ -155,23 +275,21 @@ export function stepCombatArena(
         def.position.z - caster.position.z,
       );
       if (dist <= move.range) {
-        const { damage, effectiveness } = computeCombatDamage(caster, def, move, rng);
-        actors[i] = applyDamageToActor(def, damage, state.devInvulnerable);
-        events.push({
-          tick: nextTick,
-          kind: 'hit',
-          sourceId: caster.id,
-          targetId: def.id,
-          moveId: move.id,
-          amount: damage,
-          effectiveness,
-        });
+        actors[i] = resolveAndApplyHit(
+          caster,
+          def,
+          move,
+          rng,
+          nextTick,
+          state.devInvulnerable,
+          events,
+        );
         break;
       }
     }
   }
 
-  // 2. Advance existing telegraphs
+  // 2. Advance existing telegraphs (AoE detonation)
   for (const t of state.telegraphs) {
     const rem = t.remainingTicks - 1;
     if (rem > 0) {
@@ -186,22 +304,20 @@ export function stepCombatArena(
       const def = actors[i];
       if (def.dead || def.team === t.team) continue;
       if (Math.hypot(def.position.x - t.targetPos.x, def.position.z - t.targetPos.z) <= t.radius) {
-        const { damage, effectiveness } = computeCombatDamage(caster, def, move, rng);
-        actors[i] = applyDamageToActor(def, damage, state.devInvulnerable);
-        events.push({
-          tick: nextTick,
-          kind: 'hit',
-          sourceId: caster.id,
-          targetId: def.id,
-          moveId: move.id,
-          amount: damage,
-          effectiveness,
-        });
+        actors[i] = resolveAndApplyHit(
+          caster,
+          def,
+          move,
+          rng,
+          nextTick,
+          state.devInvulnerable,
+          events,
+        );
       }
     }
   }
 
-  // 3. Advance existing projectiles (consume on first hit so no double hit!)
+  // 3. Advance existing projectiles (consume on first hit)
   for (const p of state.projectiles) {
     const nextPos = vec3(p.position.x + p.vx, p.position.y, p.position.z + p.vz);
     const caster = actors[findActorIdx(p.casterId)];
@@ -213,17 +329,15 @@ export function stepCombatArena(
         const def = actors[i];
         if (def.dead || def.team === p.team) continue;
         if (Math.hypot(def.position.x - nextPos.x, def.position.z - nextPos.z) <= p.hitRadius) {
-          const { damage, effectiveness } = computeCombatDamage(caster, def, move, rng);
-          actors[i] = applyDamageToActor(def, damage, state.devInvulnerable);
-          events.push({
-            tick: nextTick,
-            kind: 'hit',
-            sourceId: caster.id,
-            targetId: def.id,
-            moveId: move.id,
-            amount: damage,
-            effectiveness,
-          });
+          actors[i] = resolveAndApplyHit(
+            caster,
+            def,
+            move,
+            rng,
+            nextTick,
+            state.devInvulnerable,
+            events,
+          );
           consumed = true;
           break;
         }

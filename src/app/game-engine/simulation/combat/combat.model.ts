@@ -2,6 +2,7 @@ import { Vec3 } from '../../domain';
 
 export type CombatMoveKind = 'melee' | 'projectile' | 'area' | 'support';
 export type CombatDamageClass = 'physical' | 'special' | 'status';
+export type AutoCombatMode = 'off' | 'auto_attack' | 'auto_skills';
 
 export interface CuratedMoveSpec {
   readonly id: string;
@@ -15,6 +16,15 @@ export interface CuratedMoveSpec {
   readonly telegraphTicks: number;
   readonly aoeRadius?: number;
   readonly healAmount?: number;
+  readonly critRate?: number;
+  readonly accuracy?: number;
+}
+
+export interface CombatDamageResult {
+  readonly damage: number;
+  readonly effectiveness: number;
+  readonly isCrit: boolean;
+  readonly evaded: boolean;
 }
 
 export interface CombatActorState {
@@ -70,12 +80,14 @@ export interface CombatCommand {
 
 export interface CombatEvent {
   readonly tick: number;
-  readonly kind: 'telegraph' | 'hit' | 'heal' | 'ko' | 'victory' | 'defeat';
+  readonly kind: 'telegraph' | 'hit' | 'miss' | 'heal' | 'ko' | 'victory' | 'defeat';
   readonly sourceId: string;
   readonly targetId?: string;
   readonly moveId?: string;
   readonly amount?: number;
   readonly effectiveness?: number;
+  readonly isCrit?: boolean;
+  readonly evaded?: boolean;
 }
 
 export interface CombatArenaState {
@@ -88,4 +100,5 @@ export interface CombatArenaState {
   readonly exitUnlocked: boolean;
   readonly devInvulnerable: boolean;
   readonly nextEntitySeq: number;
+  readonly autoCombatMode?: AutoCombatMode;
 }

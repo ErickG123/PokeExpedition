@@ -113,6 +113,14 @@
         <button
           type="button"
           class="hud-action-btn"
+          data-testid="play-autocombat-btn"
+          (click)="cycleAutoCombat()"
+        >
+          Auto [X]: {{ autoCombatMode() }}
+        </button>
+        <button
+          type="button"
+          class="hud-action-btn"
           data-testid="play-formation-btn"
           (click)="cyclePartyFormation()"
         >
