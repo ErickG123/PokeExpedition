@@ -8,6 +8,8 @@ import {
   MoveLearnResult,
   PokemonInstance,
   PokemonOrigin,
+  TeamPreset,
+  TeamPresetApplyResult,
   XpAwardResult,
 } from './progression.model';
 
@@ -257,8 +259,15 @@ export function awardXpAndCheckEvolution(
   };
 }
 
-export function markPokedexSeen(collection: CollectionState, dexId: number): CollectionState {
+export function markPokedexSeen(
+  collection: CollectionState,
+  dexId: number,
+  formId?: string,
+  shiny = false,
+): CollectionState {
   const existing = collection.pokedex[dexId];
+  const prevForms = existing?.seenForms ?? [];
+  const nextForms = formId && !prevForms.includes(formId) ? [...prevForms, formId] : prevForms;
   return {
     ...collection,
     pokedex: {
@@ -267,6 +276,8 @@ export function markPokedexSeen(collection: CollectionState, dexId: number): Col
         dexId,
         seen: true,
         recruitedCount: existing?.recruitedCount ?? 0,
+        seenForms: nextForms,
+        shinyUnlocked: Boolean(existing?.shinyUnlocked || shiny),
       },
     },
   };
@@ -291,7 +302,12 @@ export function attemptCapture(
   ballKind: CaptureBallKind = 'pokeball',
   statusBonus = 0,
 ): CaptureAttemptResult {
-  const seenCollection = markPokedexSeen(collection, wildSpecies.dexId);
+  const seenCollection = markPokedexSeen(
+    collection,
+    wildSpecies.dexId,
+    wildSpecies.defaultFormId ?? wildSpecies.slug,
+    false,
+  );
   if (seenCollection.roster.length >= seenCollection.maxCapacity) {
     return {
       success: false,
@@ -359,6 +375,8 @@ export function attemptCapture(
           dexId: wildSpecies.dexId,
           seen: true,
           recruitedCount: (prevDex?.recruitedCount ?? 0) + 1,
+          seenForms: prevDex?.seenForms ?? [instance.formId],
+          shinyUnlocked: Boolean(prevDex?.shinyUnlocked || instance.shiny),
         },
       },
     },
@@ -371,6 +389,7 @@ export function attemptCapture(
 export function togglePartyMembership(
   collection: CollectionState,
   instanceId: string,
+  busyInstanceIds?: ReadonlySet<string>,
 ): CollectionState {
   const exists = collection.roster.some((r) => r.instanceId === instanceId);
   if (!exists) {
@@ -389,6 +408,10 @@ export function togglePartyMembership(
     };
   }
 
+  if (busyInstanceIds?.has(instanceId)) {
+    return collection;
+  }
+
   if (collection.activePartyIds.length >= 3) {
     return collection;
   }
@@ -396,5 +419,70 @@ export function togglePartyMembership(
   return {
     ...collection,
     activePartyIds: [...collection.activePartyIds, instanceId],
+  };
+}
+
+export function saveTeamPreset(
+  collection: CollectionState,
+  presetId: string,
+  name: string,
+  memberInstanceIds: readonly string[],
+): CollectionState {
+  const validIds = memberInstanceIds
+    .filter((id) => collection.roster.some((r) => r.instanceId === id))
+    .slice(0, 3);
+  if (validIds.length === 0) {
+    return collection;
+  }
+  const existing = (collection.teamPresets ?? []).filter((p) => p.id !== presetId);
+  const nextPreset: TeamPreset = {
+    id: presetId,
+    name: name.trim() || presetId,
+    memberInstanceIds: validIds,
+  };
+  return {
+    ...collection,
+    teamPresets: [...existing, nextPreset],
+  };
+}
+
+export function applyTeamPreset(
+  collection: CollectionState,
+  presetId: string,
+  busyInstanceIds?: ReadonlySet<string>,
+): TeamPresetApplyResult {
+  const preset = (collection.teamPresets ?? []).find((p) => p.id === presetId);
+  if (!preset) {
+    return {
+      updatedCollection: collection,
+      applied: false,
+      reason: 'Preset not found.',
+    };
+  }
+  const validMembers = preset.memberInstanceIds.filter((id) =>
+    collection.roster.some((r) => r.instanceId === id),
+  );
+  if (validMembers.length === 0) {
+    return {
+      updatedCollection: collection,
+      applied: false,
+      reason: 'Preset has no available roster members.',
+    };
+  }
+  const busyMember = validMembers.find((id) => busyInstanceIds?.has(id));
+  if (busyMember) {
+    return {
+      updatedCollection: collection,
+      applied: false,
+      reason: `Member "${busyMember}" is busy in another assignment.`,
+    };
+  }
+  return {
+    updatedCollection: {
+      ...collection,
+      activePartyIds: validMembers.slice(0, 3),
+    },
+    applied: true,
+    reason: `Applied preset "${preset.name}".`,
   };
 }

@@ -12,10 +12,12 @@ import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-r
 import {
   CollectionState,
   PokemonEvolutionChainRecord,
+  applyTeamPreset,
   attemptCapture,
   awardXpAndCheckEvolution,
   createPokemonInstance,
   createSeedValue,
+  saveTeamPreset,
   togglePartyMembership,
 } from '../../game-engine/domain';
 import { BreadcrumbsComponent } from '../../shared/components/breadcrumbs/breadcrumbs.component';
@@ -78,8 +80,11 @@ export class CollectionComponent implements OnInit {
     return {
       seen: entries.filter((e) => e.seen).length,
       recruited: entries.filter((e) => e.recruitedCount > 0).length,
+      shiny: entries.filter((e) => e.shinyUnlocked).length,
     };
   });
+
+  readonly teamPresets = computed(() => this.collection().teamPresets ?? []);
 
   ngOnInit(): void {
     void this.initRoster();
@@ -150,8 +155,30 @@ export class CollectionComponent implements OnInit {
     this.toast.show(msg, res.success ? 'success' : 'info');
   }
 
+  private getBusyInstanceIds(): ReadonlySet<string> {
+    return new Set(this.gameplaySession.state().idle.reservedInstanceIds);
+  }
+
   toggleParty(instanceId: string): void {
-    this.collection.update((c) => togglePartyMembership(c, instanceId));
+    const busy = this.getBusyInstanceIds();
+    if (busy.has(instanceId) && !this.collection().activePartyIds.includes(instanceId)) {
+      this.feedbackText.set('Pokémon ocupado em expedição idle.');
+      return;
+    }
+    this.collection.update((c) => togglePartyMembership(c, instanceId, busy));
+  }
+
+  saveCurrentTeamPreset(name = 'Preset 1'): void {
+    const col = this.collection();
+    const next = saveTeamPreset(col, 'preset-1', name, col.activePartyIds);
+    this.collection.set(next);
+    this.feedbackText.set(`Preset "${name}" salvo.`);
+  }
+
+  applyPreset(presetId: string): void {
+    const res = applyTeamPreset(this.collection(), presetId, this.getBusyInstanceIds());
+    this.collection.set(res.updatedCollection);
+    this.feedbackText.set(res.reason);
   }
 
   setPartyLeader(instanceId: string): void {

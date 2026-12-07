@@ -29,6 +29,20 @@ export interface PokedexEntryState {
   readonly dexId: number;
   readonly seen: boolean;
   readonly recruitedCount: number;
+  readonly seenForms?: readonly string[];
+  readonly shinyUnlocked?: boolean;
+}
+
+export interface TeamPreset {
+  readonly id: string;
+  readonly name: string;
+  readonly memberInstanceIds: readonly string[];
+}
+
+export interface TeamPresetApplyResult {
+  readonly updatedCollection: CollectionState;
+  readonly applied: boolean;
+  readonly reason: string;
 }
 
 export interface CollectionState {
@@ -37,6 +51,7 @@ export interface CollectionState {
   readonly activePartyIds: readonly string[];
   readonly pokedex: Readonly<Record<number, PokedexEntryState>>;
   readonly nextInstanceSeq: number;
+  readonly teamPresets?: readonly TeamPreset[];
 }
 
 export interface XpAwardResult {

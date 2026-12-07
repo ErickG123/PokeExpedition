@@ -2,11 +2,14 @@ import { createSeedValue } from '../models/identifiers.model';
 import { PokemonEvolutionChainRecord, PokemonSpeciesRecord } from '../models/pokemon-catalog.model';
 import { CollectionState, PokemonInstance } from './progression.model';
 import {
+  applyTeamPreset,
   attemptCapture,
   awardXpAndCheckEvolution,
   createPokemonInstance,
   evolveWithStone,
   learnOrReplaceMove,
+  markPokedexSeen,
+  saveTeamPreset,
   togglePartyMembership,
 } from './progression-rules';
 
@@ -269,5 +272,37 @@ describe('Progression, XP, Capture & Evolution Rules', () => {
     expect(evoRes.updatedInstance.friendship).toBe(85);
     expect(evoRes.updatedInstance.moveIds).toContain('thunderbolt');
     expect(evoRes.updatedInstance.attack).toBeGreaterThan(pika.attack);
+  });
+
+  it('tracks seenForms/shiny in Pokédex, manages team presets, and blocks busy assignments (ADV-09)', () => {
+    const s1 = createPokemonInstance(SPECIES_FIXTURES[0], 5, 'starter', 1);
+    const s2 = createPokemonInstance(SPECIES_FIXTURES[1], 5, 'capture', 2);
+    const s3 = createPokemonInstance(SPECIES_FIXTURES[2], 5, 'capture', 3, true);
+
+    let col: CollectionState = {
+      maxCapacity: 20,
+      roster: [s1, s2, s3],
+      activePartyIds: [s1.instanceId],
+      pokedex: {},
+      nextInstanceSeq: 4,
+    };
+
+    col = markPokedexSeen(col, 25, 'pikachu-cap', true);
+    expect(col.pokedex[25]?.seenForms).toContain('pikachu-cap');
+    expect(col.pokedex[25]?.shinyUnlocked).toBe(true);
+
+    // Block adding busy member via togglePartyMembership
+    const busySet = new Set([s3.instanceId]);
+    const blockedToggle = togglePartyMembership(col, s3.instanceId, busySet);
+    expect(blockedToggle.activePartyIds).toEqual([s1.instanceId]);
+
+    // Save preset [s1, s3] and verify applyTeamPreset blocks while s3 is busy, then succeeds when free
+    col = saveTeamPreset(col, 'alpha', 'Equipe Alpha', [s1.instanceId, s3.instanceId]);
+    const blockedPreset = applyTeamPreset(col, 'alpha', busySet);
+    expect(blockedPreset.applied).toBe(false);
+
+    const appliedPreset = applyTeamPreset(col, 'alpha', new Set());
+    expect(appliedPreset.applied).toBe(true);
+    expect(appliedPreset.updatedCollection.activePartyIds).toEqual([s1.instanceId, s3.instanceId]);
   });
 });
