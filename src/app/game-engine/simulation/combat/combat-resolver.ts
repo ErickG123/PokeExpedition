@@ -1,6 +1,7 @@
 import { RandomStream, SeedValue, createDerivedRandomStream, vec3 } from '../../domain';
 import {
   ActiveProjectile,
+  ActiveStatusEffect,
   ActiveTelegraph,
   CombatActorState,
   CombatArenaState,
@@ -8,6 +9,7 @@ import {
   CombatDamageResult,
   CombatEvent,
   CuratedMoveSpec,
+  StatusEffectKind,
 } from './combat.model';
 import { getCuratedMove, getTypeEffectiveness } from './type-effectiveness';
 
@@ -37,7 +39,10 @@ export function computeCombatDamage(
     return { damage: 0, effectiveness: 1, isCrit: false, evaded: true };
   }
 
-  const atkStat = move.damageClass === 'physical' ? attacker.attack : attacker.specialAttack;
+  const rawAtk = move.damageClass === 'physical' ? attacker.attack : attacker.specialAttack;
+  const hasBurn =
+    move.damageClass === 'physical' && (attacker.statuses ?? []).some((s) => s.kind === 'burn');
+  const atkStat = hasBurn ? Math.max(1, Math.round(rawAtk * 0.8)) : rawAtk;
   const defStat = move.damageClass === 'physical' ? defender.defense : defender.specialDefense;
   const stab = attacker.types.includes(move.type) ? 1.25 : 1;
   const effectiveness = getTypeEffectiveness(move.type, defender.types);
@@ -65,12 +70,69 @@ function applyDamageToActor(
   if (actor.dead || (actor.team === 'player' && devInvulnerable) || actor.invulnTicks > 0) {
     return actor;
   }
-  const nextHp = Math.max(0, actor.hp - damage);
+  const currentShield = actor.shieldHp ?? 0;
+  const absorbed = Math.min(currentShield, damage);
+  const remainingDamage = Math.max(0, damage - absorbed);
+  const nextHp = Math.max(0, actor.hp - remainingDamage);
   return {
     ...actor,
+    shieldHp: currentShield - absorbed,
     hp: nextHp,
     invulnTicks: 4,
     dead: nextHp <= 0,
+  };
+}
+
+function hasStatus(actor: CombatActorState, kind: StatusEffectKind): boolean {
+  return (actor.statuses ?? []).some((s) => s.kind === kind && s.remainingTicks > 0);
+}
+
+function attachStatusEffect(
+  actor: CombatActorState,
+  kind: StatusEffectKind,
+  durationTicks: number,
+): CombatActorState {
+  const existing = (actor.statuses ?? []).filter((s) => s.kind !== kind);
+  return {
+    ...actor,
+    statuses: [...existing, { kind, remainingTicks: durationTicks }],
+  };
+}
+
+function tickActorStatuses(
+  actor: CombatActorState,
+  nextTick: number,
+  devInvulnerable: boolean,
+): CombatActorState {
+  const currentStatuses = actor.statuses ?? [];
+  if (actor.dead || currentStatuses.length === 0) {
+    return {
+      ...actor,
+      cooldownTicks: Math.max(0, actor.cooldownTicks - 1),
+      invulnTicks: Math.max(0, actor.invulnTicks - 1),
+    };
+  }
+
+  let nextHp = actor.hp;
+  if (nextTick % 6 === 0 && !(actor.team === 'player' && devInvulnerable)) {
+    const hasDot = currentStatuses.some((s) => s.kind === 'burn' || s.kind === 'poison');
+    if (hasDot) {
+      const dot = Math.max(1, Math.round(actor.maxHp * 0.06));
+      nextHp = Math.max(0, nextHp - dot);
+    }
+  }
+
+  const nextStatuses: ActiveStatusEffect[] = currentStatuses
+    .map((s) => ({ ...s, remainingTicks: s.remainingTicks - 1 }))
+    .filter((s) => s.remainingTicks > 0);
+
+  return {
+    ...actor,
+    hp: nextHp,
+    dead: nextHp <= 0,
+    statuses: nextStatuses,
+    cooldownTicks: Math.max(0, actor.cooldownTicks - 1),
+    invulnTicks: Math.max(0, actor.invulnTicks - 1),
   };
 }
 
@@ -101,7 +163,13 @@ function resolveAndApplyHit(
     return defender;
   }
 
-  const updated = applyDamageToActor(defender, damage, devInvulnerable);
+  let updated = applyDamageToActor(defender, damage, devInvulnerable);
+  if (move.type === 'fire' && hasStatus(updated, 'freeze')) {
+    updated = {
+      ...updated,
+      statuses: (updated.statuses ?? []).filter((s) => s.kind !== 'freeze'),
+    };
+  }
   events.push({
     tick: nextTick,
     kind: 'hit',
@@ -112,6 +180,19 @@ function resolveAndApplyHit(
     effectiveness,
     isCrit,
   });
+
+  if (!updated.dead && move.statusEffect && rng.nextFloat() < (move.statusChance ?? 0.3)) {
+    updated = attachStatusEffect(updated, move.statusEffect, move.statusDurationTicks ?? 18);
+    events.push({
+      tick: nextTick,
+      kind: 'status',
+      sourceId: caster.id,
+      targetId: updated.id,
+      moveId: move.id,
+      statusKind: move.statusEffect,
+    });
+  }
+
   return updated;
 }
 
@@ -185,11 +266,7 @@ export function stepCombatArena(
   const events: CombatEvent[] = [...state.events];
   let nextSeq = state.nextEntitySeq;
 
-  const actors = state.actors.map((a) => ({
-    ...a,
-    cooldownTicks: Math.max(0, a.cooldownTicks - 1),
-    invulnTicks: Math.max(0, a.invulnTicks - 1),
-  }));
+  const actors = state.actors.map((a) => tickActorStatuses(a, nextTick, state.devInvulnerable));
 
   const explicitCasters = new Set(commands.map((c) => c.casterId));
   const autoCommands = buildAutoCombatCommands({ ...state, actors }).filter(
@@ -211,7 +288,42 @@ export function stepCombatArena(
     const move = getCuratedMove(cmd.moveId);
     if (!move) continue;
 
-    actors[cIdx] = { ...caster, cooldownTicks: move.cooldownTicks };
+    if (hasStatus(caster, 'sleep') || hasStatus(caster, 'freeze')) {
+      continue;
+    }
+    if (hasStatus(caster, 'paralysis') && rng.nextFloat() < 0.25) {
+      continue;
+    }
+    if (hasStatus(caster, 'confusion') && rng.nextFloat() < 0.33) {
+      const selfDmg = Math.max(1, Math.round(caster.maxHp * 0.08));
+      actors[cIdx] = applyDamageToActor(
+        { ...caster, cooldownTicks: move.cooldownTicks },
+        selfDmg,
+        state.devInvulnerable,
+      );
+      continue;
+    }
+
+    const cooldownMult = hasStatus(caster, 'paralysis')
+      ? 1.5
+      : hasStatus(caster, 'slow')
+        ? 1.35
+        : 1;
+    actors[cIdx] = { ...caster, cooldownTicks: Math.round(move.cooldownTicks * cooldownMult) };
+
+    if (move.kind === 'support' && move.shieldAmount) {
+      const nextShield = (actors[cIdx].shieldHp ?? 0) + move.shieldAmount;
+      actors[cIdx] = { ...actors[cIdx], shieldHp: nextShield };
+      events.push({
+        tick: nextTick,
+        kind: 'shield',
+        sourceId: caster.id,
+        targetId: caster.id,
+        moveId: move.id,
+        amount: move.shieldAmount,
+      });
+      continue;
+    }
 
     if (move.kind === 'support' && move.healAmount) {
       const healed = Math.min(caster.maxHp, caster.hp + move.healAmount);

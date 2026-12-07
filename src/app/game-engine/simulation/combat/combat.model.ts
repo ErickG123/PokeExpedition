@@ -3,6 +3,13 @@ import { Vec3 } from '../../domain';
 export type CombatMoveKind = 'melee' | 'projectile' | 'area' | 'support';
 export type CombatDamageClass = 'physical' | 'special' | 'status';
 export type AutoCombatMode = 'off' | 'auto_attack' | 'auto_skills';
+export type StatusEffectKind =
+  'burn' | 'poison' | 'paralysis' | 'sleep' | 'freeze' | 'confusion' | 'slow';
+
+export interface ActiveStatusEffect {
+  readonly kind: StatusEffectKind;
+  readonly remainingTicks: number;
+}
 
 export interface CuratedMoveSpec {
   readonly id: string;
@@ -16,6 +23,10 @@ export interface CuratedMoveSpec {
   readonly telegraphTicks: number;
   readonly aoeRadius?: number;
   readonly healAmount?: number;
+  readonly shieldAmount?: number;
+  readonly statusEffect?: StatusEffectKind;
+  readonly statusChance?: number;
+  readonly statusDurationTicks?: number;
   readonly critRate?: number;
   readonly accuracy?: number;
 }
@@ -25,6 +36,16 @@ export interface CombatDamageResult {
   readonly effectiveness: number;
   readonly isCrit: boolean;
   readonly evaded: boolean;
+}
+
+export interface ImportedMoveGameplayOverride {
+  readonly kind?: CombatMoveKind;
+  readonly statusEffect?: StatusEffectKind;
+  readonly statusChance?: number;
+  readonly statusDurationTicks?: number;
+  readonly shieldAmount?: number;
+  readonly healAmount?: number;
+  readonly aoeRadius?: number;
 }
 
 export interface CombatActorState {
@@ -47,6 +68,8 @@ export interface CombatActorState {
   readonly isMiniBoss: boolean;
   readonly dead: boolean;
   readonly deathEventEmitted: boolean;
+  readonly statuses?: readonly ActiveStatusEffect[];
+  readonly shieldHp?: number;
 }
 
 export interface ActiveTelegraph {
@@ -80,7 +103,8 @@ export interface CombatCommand {
 
 export interface CombatEvent {
   readonly tick: number;
-  readonly kind: 'telegraph' | 'hit' | 'miss' | 'heal' | 'ko' | 'victory' | 'defeat';
+  readonly kind:
+    'telegraph' | 'hit' | 'miss' | 'heal' | 'shield' | 'status' | 'ko' | 'victory' | 'defeat';
   readonly sourceId: string;
   readonly targetId?: string;
   readonly moveId?: string;
@@ -88,6 +112,7 @@ export interface CombatEvent {
   readonly effectiveness?: number;
   readonly isCrit?: boolean;
   readonly evaded?: boolean;
+  readonly statusKind?: StatusEffectKind;
 }
 
 export interface CombatArenaState {

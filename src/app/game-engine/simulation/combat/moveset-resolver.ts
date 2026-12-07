@@ -1,6 +1,31 @@
 import { PokemonMoveRecord, PokemonSpeciesRecord } from '../../domain';
-import { CuratedMoveSpec } from './combat.model';
+import { CuratedMoveSpec, ImportedMoveGameplayOverride } from './combat.model';
 import { CURATED_MOVES, getCuratedMove } from './type-effectiveness';
+
+/**
+ * Formal PokéAPI Imported -> Gameplay mapping matrix for status effects, shields, and heals.
+ */
+export const IMPORTED_MOVE_STATUS_MATRIX: Readonly<Record<string, ImportedMoveGameplayOverride>> = {
+  ember: { statusEffect: 'burn', statusChance: 0.15, statusDurationTicks: 18 },
+  flamethrower: { statusEffect: 'burn', statusChance: 0.25, statusDurationTicks: 20 },
+  'poison-sting': { statusEffect: 'poison', statusChance: 0.35, statusDurationTicks: 20 },
+  'poison-powder': { statusEffect: 'poison', statusChance: 1.0, statusDurationTicks: 24 },
+  sludge: { statusEffect: 'poison', statusChance: 0.3, statusDurationTicks: 20 },
+  'thunder-wave': { statusEffect: 'paralysis', statusChance: 1.0, statusDurationTicks: 22 },
+  'thunder-shock': { statusEffect: 'paralysis', statusChance: 0.2, statusDurationTicks: 18 },
+  'sleep-powder': { statusEffect: 'sleep', statusChance: 1.0, statusDurationTicks: 14 },
+  hypnosis: { statusEffect: 'sleep', statusChance: 0.85, statusDurationTicks: 14 },
+  'ice-beam': { statusEffect: 'freeze', statusChance: 0.2, statusDurationTicks: 12 },
+  'powder-snow': { statusEffect: 'freeze', statusChance: 0.15, statusDurationTicks: 10 },
+  confusion: { statusEffect: 'confusion', statusChance: 0.25, statusDurationTicks: 16 },
+  supersonic: { statusEffect: 'confusion', statusChance: 0.85, statusDurationTicks: 16 },
+  'string-shot': { statusEffect: 'slow', statusChance: 1.0, statusDurationTicks: 20 },
+  bubble: { statusEffect: 'slow', statusChance: 0.25, statusDurationTicks: 16 },
+  withdraw: { kind: 'support', shieldAmount: 16 },
+  'defense-curl': { kind: 'support', shieldAmount: 14 },
+  synthesis: { kind: 'support', healAmount: 18 },
+  recover: { kind: 'support', healAmount: 24 },
+};
 
 const TYPE_FALLBACK_MOVE: Readonly<Record<string, string>> = {
   grass: 'vine-whip',
@@ -10,8 +35,13 @@ const TYPE_FALLBACK_MOVE: Readonly<Record<string, string>> = {
   normal: 'tackle',
 };
 
-function toCuratedMoveSpec(record: PokemonMoveRecord): CuratedMoveSpec {
+export function resolveImportedMoveGameplaySpec(record: PokemonMoveRecord): CuratedMoveSpec {
+  const override = IMPORTED_MOVE_STATUS_MATRIX[record.slug];
   const isSpecial = record.damageClass === 'special';
+  const isStatus = record.damageClass === 'status';
+  const defaultKind: CuratedMoveSpec['kind'] =
+    override?.kind ?? (isSpecial ? 'projectile' : isStatus ? 'melee' : 'melee');
+
   return {
     id: record.slug,
     name: record.name,
@@ -22,11 +52,17 @@ function toCuratedMoveSpec(record: PokemonMoveRecord): CuratedMoveSpec {
         : record.damageClass === 'status'
           ? 'status'
           : 'physical',
-    kind: isSpecial ? 'projectile' : 'melee',
-    power: record.power ?? 40,
-    range: isSpecial ? 8.5 : 2.6,
-    cooldownTicks: isSpecial ? 18 : 14,
+    kind: defaultKind,
+    power: record.power ?? (isStatus ? 0 : 40),
+    range: defaultKind === 'support' ? 0 : isSpecial || isStatus ? 8.5 : 2.6,
+    cooldownTicks: defaultKind === 'support' ? 40 : isSpecial ? 18 : 14,
     telegraphTicks: 0,
+    aoeRadius: override?.aoeRadius,
+    healAmount: override?.healAmount,
+    shieldAmount: override?.shieldAmount,
+    statusEffect: override?.statusEffect,
+    statusChance: override?.statusChance,
+    statusDurationTicks: override?.statusDurationTicks,
   };
 }
 
@@ -51,9 +87,9 @@ export function resolveSpeciesMoveset(
       return;
     }
     const imported = moveCatalog.find((m) => m.slug === slug);
-    if (imported && (imported.power ?? 0) > 0) {
+    if (imported && ((imported.power ?? 0) > 0 || IMPORTED_MOVE_STATUS_MATRIX[imported.slug])) {
       seen.add(slug);
-      resolved.push(toCuratedMoveSpec(imported));
+      resolved.push(resolveImportedMoveGameplaySpec(imported));
     }
   };
 

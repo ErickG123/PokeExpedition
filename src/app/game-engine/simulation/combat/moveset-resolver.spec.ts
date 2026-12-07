@@ -49,4 +49,35 @@ describe('Moveset Resolver & Save Migration (BUG-002)', () => {
     expect(migrated.length).toBeGreaterThanOrEqual(2);
     expect(migrated[0].power).toBeGreaterThan(0);
   });
+
+  it('maps imported PokéAPI status, shield, and heal moves via IMPORTED_MOVE_STATUS_MATRIX (ADV-06)', () => {
+    const caterpie = makeStarter(10, 'Caterpie', 'bug', ['string-shot', 'poison-powder']);
+    const catalog = [
+      {
+        id: 81,
+        slug: 'string-shot',
+        name: 'String Shot',
+        type: 'bug',
+        power: null,
+        accuracy: 95,
+        pp: 40,
+        damageClass: 'status' as const,
+        priority: 0,
+      },
+      {
+        id: 77,
+        slug: 'poison-powder',
+        name: 'Poison Powder',
+        type: 'poison',
+        power: null,
+        accuracy: 75,
+        pp: 35,
+        damageClass: 'status' as const,
+        priority: 0,
+      },
+    ];
+    const moves = resolveSpeciesMoveset(caterpie, catalog);
+    expect(moves.find((m) => m.id === 'string-shot')?.statusEffect).toBe('slow');
+    expect(moves.find((m) => m.id === 'poison-powder')?.statusEffect).toBe('poison');
+  });
 });

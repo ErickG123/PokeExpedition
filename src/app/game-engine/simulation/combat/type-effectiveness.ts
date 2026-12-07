@@ -33,6 +33,9 @@ export const CURATED_MOVES: readonly CuratedMoveSpec[] = [
     range: 8.5,
     cooldownTicks: 18,
     telegraphTicks: 0,
+    statusEffect: 'burn',
+    statusChance: 0.15,
+    statusDurationTicks: 18,
   },
   {
     id: 'water-gun',
@@ -56,6 +59,9 @@ export const CURATED_MOVES: readonly CuratedMoveSpec[] = [
     cooldownTicks: 30,
     telegraphTicks: 8,
     aoeRadius: 2.4,
+    statusEffect: 'paralysis',
+    statusChance: 0.2,
+    statusDurationTicks: 16,
   },
   {
     id: 'synthesis',
@@ -68,6 +74,18 @@ export const CURATED_MOVES: readonly CuratedMoveSpec[] = [
     cooldownTicks: 45,
     telegraphTicks: 0,
     healAmount: 18,
+  },
+  {
+    id: 'withdraw',
+    name: 'Withdraw',
+    type: 'water',
+    damageClass: 'status',
+    kind: 'support',
+    power: 0,
+    range: 0,
+    cooldownTicks: 40,
+    telegraphTicks: 0,
+    shieldAmount: 16,
   },
 ];
 

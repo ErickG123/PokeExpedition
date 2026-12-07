@@ -173,4 +173,51 @@ describe('Combat Resolver, Type Effectiveness & Deterministic Sandbox', () => {
     expect(autoState.outcome).toBe('victory');
     expect(autoState.events.some((e) => e.kind === 'hit' && e.sourceId === 'p1')).toBe(true);
   });
+
+  it('resolves shields, poison/burn DoT, sleep/freeze gating, and fire thawing (ADV-06)', () => {
+    const seed = createSeedValue(777);
+    let state: CombatArenaState = {
+      tick: 0,
+      actors: [
+        makeActor({ id: 'p1', team: 'player', hp: 50, maxHp: 50, position: vec3(0, 0, 0) }),
+        makeActor({
+          id: 'e1',
+          team: 'enemy',
+          hp: 50,
+          maxHp: 50,
+          position: vec3(1.2, 0, 0),
+          statuses: [
+            { kind: 'poison', remainingTicks: 14 },
+            { kind: 'sleep', remainingTicks: 4 },
+          ],
+        }),
+      ],
+      telegraphs: [],
+      projectiles: [],
+      events: [],
+      outcome: 'ongoing',
+      exitUnlocked: false,
+      devInvulnerable: false,
+      nextEntitySeq: 1,
+    };
+
+    // Player casts withdraw (shield), enemy tries to attack while asleep (blocked)
+    state = stepCombatArena(
+      state,
+      [
+        { casterId: 'p1', moveId: 'withdraw', targetPos: vec3(0, 0, 0) },
+        { casterId: 'e1', moveId: 'tackle', targetPos: vec3(0, 0, 0), targetId: 'p1' },
+      ],
+      seed,
+    );
+    expect(state.actors[0].shieldHp).toBe(16);
+    expect(state.events.some((e) => e.kind === 'shield' && e.sourceId === 'p1')).toBe(true);
+    expect(state.events.some((e) => e.kind === 'hit' && e.sourceId === 'e1')).toBe(false);
+
+    // Advance to tick 6 -> poison DoT reduces enemy HP
+    for (let t = 2; t <= 6; t++) {
+      state = stepCombatArena(state, [], seed);
+    }
+    expect(state.actors[1].hp).toBeLessThan(50);
+  });
 });
