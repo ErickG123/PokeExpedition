@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { PmdDirectionIndex, SpriteAnimationSpec } from '../domain';
 import { SpriteBillboardOptions } from './rendering.model';
 import { ResourceCache } from './resource-cache';
+import { computeSpritePlacement, resolveSpriteAnchorOverride } from './sprite-anchoring';
+import { SpriteAnchorOverride } from './sprite-anchoring.model';
 
 /**
  * Three.js billboard adapter for PMD SpriteCollab spritesheets.
@@ -18,6 +20,7 @@ export class PokemonSpriteBillboardAdapter {
   private readonly shadowMaterial: THREE.MeshBasicMaterial;
   private readonly shadowTexture: THREE.CanvasTexture;
   private readonly baseHeightUnits: number;
+  private anchorOverride: SpriteAnchorOverride;
 
   private activeTextureKey: string | null = null;
   private activeTexture: THREE.Texture | null = null;
@@ -26,7 +29,10 @@ export class PokemonSpriteBillboardAdapter {
     private readonly textureCache: ResourceCache<THREE.Texture>,
     options: SpriteBillboardOptions = {},
   ) {
-    this.baseHeightUnits = options.baseHeightUnits ?? 1.25;
+    this.baseHeightUnits = options.baseHeightUnits ?? 1.3;
+    this.anchorOverride = resolveSpriteAnchorOverride(undefined, {
+      baseHeightUnits: this.baseHeightUnits,
+    });
     this.geometry = new THREE.PlaneGeometry(1, 1);
     this.material = new THREE.MeshStandardMaterial({
       transparent: true,
@@ -37,22 +43,23 @@ export class PokemonSpriteBillboardAdapter {
     });
 
     this.mesh = new THREE.Mesh(this.geometry, this.material);
+    // Avoid double shadow: use single grounded soft contact shadow disc instead of rectangular plane shadow
     this.mesh.castShadow = options.castShadow ?? false;
-    this.mesh.position.y = this.baseHeightUnits * 0.5;
+    this.mesh.position.y = this.baseHeightUnits * 0.36;
     this.group.add(this.mesh);
 
-    // Procedural radial soft contact shadow disc grounded at y = 0.03
+    // Procedural radial soft contact shadow disc grounded at y = 0.015
     this.shadowTexture = this.createContactShadowTexture();
-    this.shadowGeometry = new THREE.CircleGeometry(0.48, 20);
+    this.shadowGeometry = new THREE.CircleGeometry(0.44, 20);
     this.shadowMaterial = new THREE.MeshBasicMaterial({
       map: this.shadowTexture,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.44,
       depthWrite: false,
     });
     this.shadowMesh = new THREE.Mesh(this.shadowGeometry, this.shadowMaterial);
     this.shadowMesh.rotation.x = -Math.PI / 2;
-    this.shadowMesh.position.y = 0.03;
+    this.shadowMesh.position.y = 0.015;
     this.group.add(this.shadowMesh);
   }
 
@@ -76,6 +83,13 @@ export class PokemonSpriteBillboardAdapter {
 
   getObject3D(): THREE.Group {
     return this.group;
+  }
+
+  setSpeciesAnchor(speciesId?: number, custom?: Partial<SpriteAnchorOverride>): void {
+    this.anchorOverride = resolveSpriteAnchorOverride(speciesId, {
+      baseHeightUnits: this.baseHeightUnits,
+      ...custom,
+    });
   }
 
   /** Faces the orthographic camera cleanly without distorting vertical axis. */
@@ -109,12 +123,13 @@ export class PokemonSpriteBillboardAdapter {
     const col = ((frameIndex % cols) + cols) % cols;
     const row = ((direction % rows) + rows) % rows;
 
-    // Proportional scaling preserving native sprite aspect ratio with foot pivot at y = 0
-    const aspect = spec.frameHeight > 0 ? spec.frameWidth / spec.frameHeight : 1;
-    const heightScale = this.baseHeightUnits * (spec.frameHeight / 32);
-    const clampedHeight = Math.max(0.85, Math.min(2.4, heightScale));
-    this.mesh.scale.set(clampedHeight * aspect, clampedHeight, 1);
-    this.mesh.position.y = clampedHeight * 0.5;
+    // Proportional scaling preserving native sprite aspect ratio with grounded foot pivot
+    const placement = computeSpritePlacement(spec, this.anchorOverride);
+    this.mesh.scale.set(placement.visualWidth, placement.visualHeight, 1);
+    this.mesh.position.y = placement.meshCenterY;
+    this.shadowMesh.position.y = placement.shadowY;
+    const shadowScale = placement.shadowRadius / 0.44;
+    this.shadowMesh.scale.set(shadowScale, shadowScale, 1);
 
     if (this.activeTexture) {
       this.activeTexture.repeat.set(1 / cols, 1 / rows);

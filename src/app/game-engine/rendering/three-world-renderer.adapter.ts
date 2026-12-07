@@ -196,16 +196,17 @@ export class ThreeWorldRendererAdapter implements RendererPort {
   }
 
   /** Attaches the real imported PMD sprite form to the player entity (replacing geometric placeholder). */
-  setPlayerSpriteForm(form: PokemonSpriteFormManifest): void {
+  setPlayerSpriteForm(form: PokemonSpriteFormManifest, speciesId?: number): void {
     this.playerSpriteForm = form;
     this.playerPlayback = createInitialPlaybackState(form, 'idle');
 
     if (!this.playerSpriteAdapter) {
       this.playerSpriteAdapter = new PokemonSpriteBillboardAdapter(this.textureCache, {
         baseHeightUnits: 1.3,
-        castShadow: true,
+        castShadow: false,
       });
     }
+    this.playerSpriteAdapter.setSpeciesAnchor(speciesId);
 
     const playerVisual = this.entityVisuals.get('player-1');
     if (playerVisual) {

@@ -47,10 +47,26 @@ export function vectorToPmdDirection(
   dz: number,
   directionCount: number,
 ): PmdDirectionIndex {
+  return cameraRelativeVectorToPmdDirection(dx, dz, directionCount, 0);
+}
+
+/**
+ * Maps XZ movement vector relative to camera yaw into 8-way PMD SpriteCollab direction row.
+ */
+export function cameraRelativeVectorToPmdDirection(
+  dx: number,
+  dz: number,
+  directionCount: number,
+  cameraYawRadians = 0,
+): PmdDirectionIndex {
   if (directionCount <= 1 || (Math.abs(dx) < 1e-4 && Math.abs(dz) < 1e-4)) {
     return 0;
   }
-  const angle = Math.atan2(dx, dz); // 0 is +Z (South), +PI/2 is +X (East)
+  const cos = Math.cos(-cameraYawRadians);
+  const sin = Math.sin(-cameraYawRadians);
+  const rx = dx * cos - dz * sin;
+  const rz = dx * sin + dz * cos;
+  const angle = Math.atan2(rx, rz); // 0 is +Z (South), +PI/2 is +X (East)
   const sector = Math.round(angle / (Math.PI / 4));
   const normalized = ((sector % 8) + 8) % 8;
   return (normalized % Math.max(1, directionCount)) as PmdDirectionIndex;

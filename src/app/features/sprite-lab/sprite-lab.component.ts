@@ -14,6 +14,11 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AppPreferencesService } from '../../core/services/app-preferences.service';
 import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-resolver.service';
 import { PmdDirectionIndex, SpriteAnimationSpec } from '../../game-engine/domain';
+import {
+  PMD_DIRECTION_NAMES,
+  computeSpritePlacement,
+  resolveSpriteAnchorOverride,
+} from '../../game-engine/rendering';
 import { BreadcrumbsComponent } from '../../shared/components/breadcrumbs/breadcrumbs.component';
 import { StatePanelComponent } from '../../shared/components/state-panel/state-panel.component';
 import { BreadcrumbItem } from '../../shared/models/ui.model';
@@ -76,10 +81,25 @@ export class SpriteLabComponent implements AfterViewInit {
     return chosen ?? anims[0] ?? null;
   });
 
-  protected readonly directionIndices = computed<readonly number[]>(() => {
+  protected readonly directionIndices = computed<readonly PmdDirectionIndex[]>(() => {
     const count = this.activeAnim()?.directionCount ?? 1;
-    return Array.from({ length: count }, (_, i) => i);
+    return Array.from({ length: count }, (_, i) => i as PmdDirectionIndex);
   });
+
+  protected readonly resolvedPlacement = computed(() => {
+    const anim = this.activeAnim();
+    if (!anim) {
+      return null;
+    }
+    const override = resolveSpriteAnchorOverride(this.selectedDexId(), {
+      baseHeightUnits: 1.3 * this.scaleOverride(),
+    });
+    return computeSpritePlacement(anim, override);
+  });
+
+  directionLabel(d: PmdDirectionIndex): string {
+    return `Dir ${d} (${PMD_DIRECTION_NAMES[d] ?? 'S'})`;
+  }
 
   protected readonly breadcrumbs = computed<readonly BreadcrumbItem[]>(() => {
     this.preferences.language();

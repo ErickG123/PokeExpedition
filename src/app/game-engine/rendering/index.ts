@@ -11,6 +11,8 @@ export * from './pokemon-sprite.adapter';
 export * from './procedural-geometry.adapter';
 export * from './procedural-texture.adapter';
 export * from './rendering.model';
+export * from './sprite-anchoring.model';
+export * from './sprite-anchoring';
 export * from './resource-cache';
 export * from './terrain-chunk.adapter';
 export * from './three-world-renderer.adapter';

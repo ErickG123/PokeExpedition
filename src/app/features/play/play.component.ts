@@ -189,7 +189,7 @@ export class PlayComponent implements AfterViewInit {
     });
     this.vfxPool.setReducedMotion(this.preferences.reducedMotion());
     this.audio.playSfx('ui-click');
-    this.renderer?.setPlayerSpriteForm(bundle.activeForm);
+    this.renderer?.setPlayerSpriteForm(bundle.activeForm, this.selectedStarterDexId());
     this.starterConfirmed.set(true);
   }
 

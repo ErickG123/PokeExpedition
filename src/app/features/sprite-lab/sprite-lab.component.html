@@ -61,7 +61,7 @@
           <label for="slab-dir">{{ 'spriteLab.directionLabel' | transloco }}</label>
           <select id="slab-dir" [value]="direction()" (change)="onDirectionChange($event)">
             @for (d of directionIndices(); track d) {
-              <option [value]="d">Dir {{ d }}</option>
+              <option [value]="d">{{ directionLabel(d) }}</option>
             }
           </select>
         </div>
