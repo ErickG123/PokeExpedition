@@ -185,6 +185,30 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
     startExpeditionBtn: 'Iniciar expedição',
     statsLabel: 'Atributos base',
   },
+  biomeEditor: {
+    heading: 'Biome Editor',
+    description:
+      'Geração determinística de terreno (64×64) para Floresta Esmeralda, Caverna Cristalina e Costa Azul com mini-mapa por camadas e preview 3D.',
+    seedLabel: 'Seed',
+    heightScaleLabel: 'Escala de altura',
+    waterLevelLabel: 'Nível de água',
+    densityLabel: 'Densidade de vegetação',
+    layerTerrain: 'Terreno',
+    layerHeight: 'Altura',
+    layerWalkable: 'Navegável',
+    miniMapTitle: 'Mini-mapa por camadas',
+    preview3dTitle: 'Preview 3D Chunked',
+    hashLabel: 'Hash do grid:',
+    walkableLabel: 'Tiles navegáveis:',
+    resetBtn: 'Resetar',
+    exportJsonBtn: 'Exportar JSON',
+    importJsonBtn: 'Aplicar JSON',
+    biomes: {
+      forest: 'Floresta Esmeralda',
+      cave: 'Caverna Cristalina',
+      coast: 'Costa Azul',
+    },
+  },
   designSystem: {
     heading: 'Demonstração do Design System',
     description:

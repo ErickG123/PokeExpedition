@@ -185,6 +185,30 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     startExpeditionBtn: 'Start expedition',
     statsLabel: 'Base stats',
   },
+  biomeEditor: {
+    heading: 'Biome Editor',
+    description:
+      'Deterministic 64×64 terrain generation for Emerald Forest, Crystal Cave, and Blue Coast with layered mini-map and 3D preview.',
+    seedLabel: 'Seed',
+    heightScaleLabel: 'Height scale',
+    waterLevelLabel: 'Water level',
+    densityLabel: 'Vegetation density',
+    layerTerrain: 'Terrain',
+    layerHeight: 'Heightmap',
+    layerWalkable: 'Walkability',
+    miniMapTitle: 'Layered Mini-map',
+    preview3dTitle: 'Chunked 3D Preview',
+    hashLabel: 'Grid hash:',
+    walkableLabel: 'Walkable tiles:',
+    resetBtn: 'Reset',
+    exportJsonBtn: 'Export JSON',
+    importJsonBtn: 'Apply JSON',
+    biomes: {
+      forest: 'Emerald Forest',
+      cave: 'Crystal Cave',
+      coast: 'Blue Coast',
+    },
+  },
   designSystem: {
     heading: 'Design System Showcase',
     description:

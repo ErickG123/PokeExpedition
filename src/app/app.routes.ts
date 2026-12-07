@@ -39,6 +39,11 @@ export const routes: Routes = [
       import('./features/sprite-lab/sprite-lab.component').then((m) => m.SpriteLabComponent),
   },
   {
+    path: 'dev-tools/biome-editor',
+    loadComponent: () =>
+      import('./features/biome-editor/biome-editor.component').then((m) => m.BiomeEditorComponent),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

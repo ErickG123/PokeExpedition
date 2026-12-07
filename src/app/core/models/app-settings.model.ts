@@ -195,6 +195,29 @@ export interface TranslationDictionary {
     readonly startExpeditionBtn: string;
     readonly statsLabel: string;
   };
+  readonly biomeEditor: {
+    readonly heading: string;
+    readonly description: string;
+    readonly seedLabel: string;
+    readonly heightScaleLabel: string;
+    readonly waterLevelLabel: string;
+    readonly densityLabel: string;
+    readonly layerTerrain: string;
+    readonly layerHeight: string;
+    readonly layerWalkable: string;
+    readonly miniMapTitle: string;
+    readonly preview3dTitle: string;
+    readonly hashLabel: string;
+    readonly walkableLabel: string;
+    readonly resetBtn: string;
+    readonly exportJsonBtn: string;
+    readonly importJsonBtn: string;
+    readonly biomes: {
+      readonly forest: string;
+      readonly cave: string;
+      readonly coast: string;
+    };
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

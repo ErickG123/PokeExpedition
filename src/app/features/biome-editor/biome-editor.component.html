@@ -1,0 +1,171 @@
+<section class="biome-editor-page" aria-labelledby="beditor-heading">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="beditor-header">
+    <h2 id="beditor-heading">{{ 'biomeEditor.heading' | transloco }}</h2>
+    <p>{{ 'biomeEditor.description' | transloco }}</p>
+  </header>
+
+  <div class="biome-bar" role="group">
+    @for (biome of presets; track biome.id) {
+      <button
+        type="button"
+        class="biome-btn"
+        [attr.aria-pressed]="selectedBiomeId() === biome.id"
+        [class.is-active]="selectedBiomeId() === biome.id"
+        (click)="selectBiome(biome.id)"
+      >
+        {{ biome.labelKey | transloco }}
+      </button>
+    }
+  </div>
+
+  <div class="beditor-workspace">
+    <div class="controls-card">
+      <div class="field">
+        <label for="beditor-seed">{{ 'biomeEditor.seedLabel' | transloco }}</label>
+        <input
+          id="beditor-seed"
+          type="number"
+          [value]="seedInput()"
+          (input)="onSeedChange($event)"
+        />
+      </div>
+
+      <div class="field">
+        <label for="beditor-hscale">
+          {{ 'biomeEditor.heightScaleLabel' | transloco }}: {{ activeConfig().heightScale }}
+        </label>
+        <input
+          id="beditor-hscale"
+          type="range"
+          min="0.6"
+          max="4.5"
+          step="0.1"
+          [value]="activeConfig().heightScale"
+          (input)="onSliderChange('heightScale', $event)"
+        />
+      </div>
+
+      <div class="field">
+        <label for="beditor-water">
+          {{ 'biomeEditor.waterLevelLabel' | transloco }}: {{ activeConfig().waterLevel }}
+        </label>
+        <input
+          id="beditor-water"
+          type="range"
+          min="0"
+          max="0.7"
+          step="0.02"
+          [value]="activeConfig().waterLevel"
+          (input)="onSliderChange('waterLevel', $event)"
+        />
+      </div>
+
+      <div class="field">
+        <label for="beditor-dens">
+          {{ 'biomeEditor.densityLabel' | transloco }}: {{ activeConfig().vegetationDensity }}
+        </label>
+        <input
+          id="beditor-dens"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          [value]="activeConfig().vegetationDensity"
+          (input)="onSliderChange('vegetationDensity', $event)"
+        />
+      </div>
+
+      <p class="meta-line" data-testid="biome-stats">
+        {{ 'biomeEditor.hashLabel' | transloco }} <code>{{ worldGrid().gridHash }}</code> ·
+        {{ 'biomeEditor.walkableLabel' | transloco }} {{ worldGrid().walkableCount }}/{{
+          worldGrid().width * worldGrid().height
+        }}
+      </p>
+
+      <div class="row-btns">
+        <button type="button" class="btn-secondary" (click)="resetConfig()">
+          {{ 'biomeEditor.resetBtn' | transloco }}
+        </button>
+        <button type="button" class="btn-primary" (click)="exportJson()">
+          {{ 'biomeEditor.exportJsonBtn' | transloco }}
+        </button>
+      </div>
+
+      <textarea
+        rows="5"
+        [value]="jsonInput()"
+        aria-label="JSON"
+        (input)="onJsonInputChange($event)"
+      ></textarea>
+      <button type="button" class="btn-secondary" (click)="applyImportedJson()">
+        {{ 'biomeEditor.importJsonBtn' | transloco }}
+      </button>
+      @if (importError()) {
+        <app-state-panel state="error" title="JSON" [description]="importError()!" />
+      }
+    </div>
+
+    <div class="views-col">
+      <div class="preview-card">
+        <div class="toolbar">
+          <h3>{{ 'biomeEditor.miniMapTitle' | transloco }}</h3>
+          <div class="row-btns">
+            <button
+              type="button"
+              class="btn-secondary"
+              [class.is-active]="layerMode() === 'terrain'"
+              (click)="layerMode.set('terrain')"
+            >
+              {{ 'biomeEditor.layerTerrain' | transloco }}
+            </button>
+            <button
+              type="button"
+              class="btn-secondary"
+              [class.is-active]="layerMode() === 'height'"
+              (click)="layerMode.set('height')"
+            >
+              {{ 'biomeEditor.layerHeight' | transloco }}
+            </button>
+            <button
+              type="button"
+              class="btn-secondary"
+              [class.is-active]="layerMode() === 'walkable'"
+              (click)="layerMode.set('walkable')"
+            >
+              {{ 'biomeEditor.layerWalkable' | transloco }}
+            </button>
+          </div>
+        </div>
+        <canvas #miniMapCanvas class="minimap-canvas" data-testid="biome-minimap"></canvas>
+      </div>
+
+      <div class="preview-card">
+        <div class="toolbar">
+          <h3>{{ 'biomeEditor.preview3dTitle' | transloco }}</h3>
+          <div class="row-btns">
+            <button type="button" class="btn-secondary" (click)="rotateLeft()">
+              {{ 'assetGen.rotateBtn' | transloco }}
+            </button>
+            <button type="button" class="btn-secondary" (click)="zoomOut()">
+              {{ 'assetGen.zoomOutBtn' | transloco }}
+            </button>
+            <button type="button" class="btn-secondary" (click)="zoomIn()">
+              {{ 'assetGen.zoomInBtn' | transloco }}
+            </button>
+          </div>
+        </div>
+        <div #preview3dHost class="terrain-3d-host" data-testid="biome-3d-host">
+          @if (!webglSupported()) {
+            <app-state-panel
+              state="error"
+              [title]="'play.webglUnavailableTitle' | transloco"
+              [description]="'play.webglUnavailableDesc' | transloco"
+            />
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

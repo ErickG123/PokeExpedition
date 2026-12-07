@@ -20,6 +20,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools/texture-lab',
         '/dev-tools/asset-generator',
         '/dev-tools/sprite-lab',
+        '/dev-tools/biome-editor',
         '/settings',
         '/play',
       ]) {
@@ -144,6 +145,31 @@ test.describe('Phase 01 Design System & Shell', () => {
     await expect(page.getByText('Créditos do SpriteCollab')).toBeVisible();
     await page.screenshot({
       path: 'docs/reports/assets/phase-06-aux02/sprite-lab-1366x768.png',
+      fullPage: true,
+    });
+
+    // Navigate to Biome Editor, test 3 biomes, mini-map, 3D preview, JSON, and capture screenshots
+    await page.goto('/dev-tools/biome-editor');
+    await expect(page.getByRole('heading', { name: 'Biome Editor' })).toBeVisible();
+    await expect(page.getByTestId('biome-minimap')).toBeVisible();
+    await expect(page.locator('canvas.biome-terrain-canvas')).toBeVisible();
+    await page.waitForTimeout(120);
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-08/biome-editor-forest-1366x768.png',
+      fullPage: true,
+    });
+    await page.getByRole('button', { name: 'Caverna Cristalina' }).click();
+    await page.waitForTimeout(120);
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-08/biome-editor-cave-1366x768.png',
+      fullPage: true,
+    });
+    await page.getByRole('button', { name: 'Costa Azul' }).click();
+    await page.waitForTimeout(120);
+    await page.getByRole('button', { name: 'Exportar JSON' }).click();
+    await page.getByRole('button', { name: 'Aplicar JSON' }).click();
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-08/biome-editor-coast-1366x768.png',
       fullPage: true,
     });
 

@@ -49,15 +49,18 @@
       }}</a>
     </article>
 
-    <article class="tool-card">
+    <article class="tool-card tool-card--active">
       <div class="tool-top">
         <div class="tool-title">
           <app-icon name="compass" [size]="18" />
           <h3>{{ 'devTools.biomeEditorTitle' | transloco }}</h3>
         </div>
-        <span class="pill pill--pending">{{ 'status.unavailableTitle' | transloco }}</span>
+        <span class="pill pill--ready">{{ 'menu.statusAvailable' | transloco }}</span>
       </div>
       <p>{{ 'devTools.biomeEditorDesc' | transloco }}</p>
+      <a class="tool-link" routerLink="/dev-tools/biome-editor">{{
+        'devTools.openTool' | transloco
+      }}</a>
     </article>
 
     <article class="tool-card tool-card--active">
