@@ -11,6 +11,8 @@ export * from './world/world-generator.model';
 export * from './world/pathfinding';
 export * from './world/spatial-hash';
 export * from './world/world-composer';
+export * from './worker/world-gen-worker.model';
+export * from './worker/world-gen-coordinator';
 export * from './models/procedural-contracts.model';
 export * from './models/procedural-runtime.model';
 export * from './textures/texture.model';

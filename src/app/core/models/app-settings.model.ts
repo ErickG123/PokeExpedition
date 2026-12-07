@@ -235,6 +235,25 @@ export interface TranslationDictionary {
     readonly inspectorTitle: string;
     readonly inspectorHint: string;
   };
+  readonly perfLab: {
+    readonly heading: string;
+    readonly description: string;
+    readonly mapSizeLabel: string;
+    readonly biomeLabel: string;
+    readonly qualityLabel: string;
+    readonly seedLabel: string;
+    readonly runBenchmark: string;
+    readonly runRapid20: string;
+    readonly cancelRun: string;
+    readonly exportJson: string;
+    readonly retryBtn: string;
+    readonly simulateContextLost: string;
+    readonly progressLabel: string;
+    readonly metricsTitle: string;
+    readonly hardwareTitle: string;
+    readonly contextLostNotice: string;
+    readonly rapidResultLabel: string;
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

@@ -22,6 +22,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools/sprite-lab',
         '/dev-tools/biome-editor',
         '/dev-tools/world-generator',
+        '/dev-tools/performance-lab',
         '/settings',
         '/play',
       ]) {
@@ -186,6 +187,24 @@ test.describe('Phase 01 Design System & Shell', () => {
       path: 'docs/reports/assets/phase-09/world-generator-1366x768.png',
       fullPage: true,
     });
+
+    // Navigate to Performance Lab, verify benchmark, 20x rapid test, context-lost retry, and screenshot
+    await page.goto('/dev-tools/performance-lab');
+    await expect(page.getByRole('heading', { name: 'Performance Lab & Benchmark' })).toBeVisible();
+    await expect(page.getByTestId('perf-metrics-grid')).toBeVisible();
+    await page.getByTestId('perf-rapid20-btn').click();
+    await expect(page.getByTestId('perf-rapid-summary')).toContainText('20 requests dispatched');
+    await page.getByTestId('perf-size-128').click();
+    await page.getByTestId('perf-quality-medium').click();
+    await page.getByTestId('perf-run-btn').click();
+    await expect(page.getByTestId('perf-json-preview')).toHaveValue(/"mapSize": 128/);
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-10/performance-lab-1366x768.png',
+      fullPage: true,
+    });
+    await page.getByTestId('perf-context-lost-btn').click();
+    await page.getByRole('button', { name: 'Tentar novamente' }).click();
+    await expect(page.getByTestId('perf-metrics-grid')).toBeVisible();
 
     // Switch language to EN and theme to Light in Settings
     await page.getByRole('link', { name: 'Configurações' }).click();

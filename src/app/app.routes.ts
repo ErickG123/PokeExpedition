@@ -51,6 +51,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'dev-tools/performance-lab',
+    loadComponent: () =>
+      import('./features/performance-lab/performance-lab.component').then(
+        (m) => m.PerformanceLabComponent,
+      ),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

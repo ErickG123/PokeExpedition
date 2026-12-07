@@ -1,0 +1,211 @@
+<section class="perf-lab">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="perf-header">
+    <div>
+      <h1>{{ 'perfLab.heading' | transloco }}</h1>
+      <p>{{ 'perfLab.description' | transloco }}</p>
+    </div>
+  </header>
+
+  <div class="perf-layout">
+    <aside class="perf-controls">
+      <div class="control-block">
+        <span class="control-label">{{ 'perfLab.biomeLabel' | transloco }}</span>
+        <div class="pill-row">
+          @for (biome of biomes; track biome.id) {
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="selectedBiome() === biome.kind"
+              [attr.data-testid]="'perf-biome-' + biome.kind"
+              (click)="selectedBiome.set(biome.kind)"
+            >
+              {{ biome.labelKey | transloco }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="control-block">
+        <span class="control-label">{{ 'perfLab.mapSizeLabel' | transloco }}</span>
+        <div class="pill-row">
+          @for (size of mapSizes; track size) {
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="selectedMapSize() === size"
+              [attr.data-testid]="'perf-size-' + size"
+              (click)="selectedMapSize.set(size)"
+            >
+              {{ size }}x{{ size }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="control-block">
+        <span class="control-label">{{ 'perfLab.qualityLabel' | transloco }}</span>
+        <div class="pill-row">
+          @for (q of qualityOptions; track q) {
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="selectedQuality() === q"
+              [attr.data-testid]="'perf-quality-' + q"
+              (click)="selectedQuality.set(q)"
+            >
+              {{ q }}
+            </button>
+          }
+        </div>
+        <p class="preset-summary">
+          DPR &lt;= {{ qualityProfile().maxDpr }} · Shadows={{ qualityProfile().shadowsEnabled }} ·
+          View={{ qualityProfile().viewDistanceChunks }} chunks · Density={{
+            qualityProfile().decorativeDensityScale
+          }}
+        </p>
+      </div>
+
+      <label class="field-row">
+        <span>{{ 'perfLab.seedLabel' | transloco }}</span>
+        <input
+          type="number"
+          [value]="seedInput()"
+          data-testid="perf-seed-input"
+          (change)="onSeedChange($event)"
+        />
+      </label>
+
+      <div class="action-row">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="running()"
+          data-testid="perf-run-btn"
+          (click)="runBenchmark()"
+        >
+          <app-icon name="play" [size]="16" />
+          {{ 'perfLab.runBenchmark' | transloco }}
+        </button>
+
+        <button
+          type="button"
+          class="btn"
+          [disabled]="running()"
+          data-testid="perf-rapid20-btn"
+          (click)="runRapid20xTest()"
+        >
+          {{ 'perfLab.runRapid20' | transloco }}
+        </button>
+
+        @if (running()) {
+          <button type="button" class="btn" data-testid="perf-cancel-btn" (click)="cancelActive()">
+            {{ 'perfLab.cancelRun' | transloco }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="btn"
+          [disabled]="!metrics()"
+          data-testid="perf-export-btn"
+          (click)="exportMetricsJson()"
+        >
+          {{ 'perfLab.exportJson' | transloco }}
+        </button>
+
+        <button
+          type="button"
+          class="btn"
+          data-testid="perf-context-lost-btn"
+          (click)="simulateContextLoss()"
+        >
+          {{ 'perfLab.simulateContextLost' | transloco }}
+        </button>
+      </div>
+
+      <div class="progress-panel">
+        <div class="progress-header">
+          <span>{{ 'perfLab.progressLabel' | transloco }} ({{ progressStage() }})</span>
+          <span>{{ progressPercent() }}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="progressPercent()"></div>
+        </div>
+      </div>
+
+      @if (rapidTestSummary(); as rapid) {
+        <div class="info-box" data-testid="perf-rapid-summary">
+          <strong>{{ 'perfLab.rapidResultLabel' | transloco }}</strong>
+          <p>{{ rapid }}</p>
+        </div>
+      }
+
+      @if (contextLost()) {
+        <app-state-panel
+          state="error"
+          [title]="'perfLab.contextLostNotice' | transloco"
+          [description]="'perfLab.retryBtn' | transloco"
+          [actionLabel]="'perfLab.retryBtn' | transloco"
+          (actionTriggered)="retryAfterError()"
+        />
+      }
+
+      @if (errorMessage(); as err) {
+        <app-state-panel
+          state="error"
+          [title]="'status.errorPrefix' | transloco"
+          [description]="err"
+          [actionLabel]="'perfLab.retryBtn' | transloco"
+          (actionTriggered)="retryAfterError()"
+        />
+      }
+    </aside>
+
+    <div class="perf-results">
+      <div class="canvas-stage" #canvasHost data-testid="perf-canvas-host"></div>
+
+      @if (metrics(); as m) {
+        <div class="metrics-grid" data-testid="perf-metrics-grid">
+          <article class="metric-card">
+            <h3>{{ 'perfLab.metricsTitle' | transloco }}</h3>
+            <ul>
+              <li>Hash: {{ m.worldHash }} (Worker: {{ m.workerUsed }})</li>
+              <li>
+                Gen time: {{ m.generationTimeMs }} ms · Mem: {{ m.estimatedGeometryMemoryMb }} MB
+              </li>
+              <li>
+                Chunks: {{ m.loadedChunks }}/{{ m.totalChunks }} (Evicted: {{ m.evictedChunks }})
+              </li>
+              <li>
+                FPS avg: {{ m.avgFps }} · p50: {{ m.p50FrameMs }} ms · p95: {{ m.p95FrameMs }} ms
+              </li>
+              <li>
+                Draw calls: {{ m.drawCalls }} · Triangles: {{ m.triangles }} · Instances:
+                {{ m.instanceCount }}
+              </li>
+            </ul>
+          </article>
+
+          <article class="metric-card">
+            <h3>{{ 'perfLab.hardwareTitle' | transloco }}</h3>
+            <ul>
+              <li>WebGL: {{ m.webglSupported }} · Context lost: {{ m.contextLostObserved }}</li>
+              <li>CPU cores: {{ m.hardwareConcurrency }} · DPR: {{ m.devicePixelRatio }}</li>
+              <li class="ua-line">{{ m.userAgent }}</li>
+            </ul>
+          </article>
+        </div>
+
+        <textarea
+          class="json-preview"
+          readonly
+          rows="8"
+          [value]="exportedJson()"
+          data-testid="perf-json-preview"
+        ></textarea>
+      }
+    </div>
+  </div>
+</section>

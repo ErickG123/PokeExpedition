@@ -24,7 +24,7 @@ export interface BiomeTerrainConfig {
   readonly kind: CoreBiomeKind;
   readonly version: GenerationVersion;
   readonly labelKey: string;
-  readonly mapSize: 32 | 64 | 96;
+  readonly mapSize: 32 | 64 | 96 | 128 | 256;
   readonly chunkSize: 16 | 32;
   readonly heightScale: number;
   readonly waterLevel: number;
