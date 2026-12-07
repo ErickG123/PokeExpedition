@@ -7,6 +7,13 @@
     "noDamageTo": []
   },
   {
+    "slug": "electric",
+    "name": "Electric",
+    "doubleDamageTo": ["flying", "water"],
+    "halfDamageTo": ["grass", "electric", "dragon"],
+    "noDamageTo": ["ground"]
+  },
+  {
     "slug": "fire",
     "name": "Fire",
     "doubleDamageTo": ["bug", "steel", "grass", "ice"],
@@ -21,25 +28,11 @@
     "noDamageTo": []
   },
   {
-    "slug": "electric",
-    "name": "Electric",
-    "doubleDamageTo": ["flying", "water"],
-    "halfDamageTo": ["grass", "electric", "dragon"],
-    "noDamageTo": ["ground"]
-  },
-  {
     "slug": "grass",
     "name": "Grass",
     "doubleDamageTo": ["ground", "rock", "water"],
     "halfDamageTo": ["flying", "poison", "bug", "steel", "fire", "grass", "dragon"],
     "noDamageTo": []
-  },
-  {
-    "slug": "poison",
-    "name": "Poison",
-    "doubleDamageTo": ["grass", "fairy"],
-    "halfDamageTo": ["poison", "ground", "rock", "ghost"],
-    "noDamageTo": ["steel"]
   },
   {
     "slug": "ground",
@@ -54,6 +47,13 @@
     "doubleDamageTo": [],
     "halfDamageTo": ["rock", "steel"],
     "noDamageTo": ["ghost"]
+  },
+  {
+    "slug": "poison",
+    "name": "Poison",
+    "doubleDamageTo": ["grass", "fairy"],
+    "halfDamageTo": ["poison", "ground", "rock", "ghost"],
+    "noDamageTo": ["steel"]
   },
   {
     "slug": "rock",

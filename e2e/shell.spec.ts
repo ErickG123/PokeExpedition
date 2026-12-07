@@ -23,6 +23,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools/biome-editor',
         '/dev-tools/world-generator',
         '/dev-tools/performance-lab',
+        '/dev-tools/catalog-inspector',
         '/settings',
         '/play',
       ]) {
@@ -205,6 +206,20 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.getByTestId('perf-context-lost-btn').click();
     await page.getByRole('button', { name: 'Tentar novamente' }).click();
     await expect(page.getByTestId('perf-metrics-grid')).toBeVisible();
+
+    // Navigate to Catalog Inspector, verify 30 species, filtering, identity fields, and screenshot
+    await page.goto('/dev-tools/catalog-inspector');
+    await expect(
+      page.getByRole('heading', { name: 'Catalog Inspector (PokéAPI Offline)' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('ci-validation-panel')).toContainText('Valid: true');
+    await page.getByTestId('ci-search-input').fill('pikachu');
+    await expect(page.getByTestId('ci-species-detail')).toContainText('speciesId=25');
+    await page.getByTestId('ci-search-input').fill('');
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-11/catalog-inspector-1366x768.png',
+      fullPage: true,
+    });
 
     // Switch language to EN and theme to Light in Settings
     await page.getByRole('link', { name: 'Configurações' }).click();

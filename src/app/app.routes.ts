@@ -58,6 +58,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'dev-tools/catalog-inspector',
+    loadComponent: () =>
+      import('./features/catalog-inspector/catalog-inspector.component').then(
+        (m) => m.CatalogInspectorComponent,
+      ),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

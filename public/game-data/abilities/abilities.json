@@ -1,10 +1,5 @@
 [
   {
-    "slug": "chlorophyll",
-    "name": "Chlorophyll",
-    "shortEffect": "Doubles Speed during strong sunlight."
-  },
-  {
     "slug": "big-pecks",
     "name": "Big Pecks",
     "shortEffect": "Protects against Defense drops."
@@ -13,6 +8,11 @@
     "slug": "blaze",
     "name": "Blaze",
     "shortEffect": "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less."
+  },
+  {
+    "slug": "chlorophyll",
+    "name": "Chlorophyll",
+    "shortEffect": "Doubles Speed during strong sunlight."
   },
   {
     "slug": "compound-eyes",
@@ -30,14 +30,14 @@
     "shortEffect": "Increases Attack to 1.5× with a major status ailment."
   },
   {
-    "slug": "infiltrator",
-    "name": "Infiltrator",
-    "shortEffect": "Bypasses Light Screen, Reflect, and Safeguard."
-  },
-  {
     "slug": "hustle",
     "name": "Hustle",
     "shortEffect": "Strengthens physical moves to inflict 1.5× damage, but decreases their accuracy to 0.8×."
+  },
+  {
+    "slug": "infiltrator",
+    "name": "Infiltrator",
+    "shortEffect": "Bypasses Light Screen, Reflect, and Safeguard."
   },
   {
     "slug": "inner-focus",
@@ -50,14 +50,14 @@
     "shortEffect": "Prevents accuracy from being lowered."
   },
   {
-    "slug": "overgrow",
-    "name": "Overgrow",
-    "shortEffect": "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less."
-  },
-  {
     "slug": "lightning-rod",
     "name": "Lightning Rod",
     "shortEffect": "Redirects single-target Electric moves to this Pokémon where possible.  Absorbs Electric moves, raising Special Attack one stage."
+  },
+  {
+    "slug": "overgrow",
+    "name": "Overgrow",
+    "shortEffect": "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less."
   },
   {
     "slug": "rain-dish",
@@ -70,14 +70,14 @@
     "shortEffect": "Protects against recoil damage."
   },
   {
-    "slug": "sand-veil",
-    "name": "Sand Veil",
-    "shortEffect": "Increases evasion to 1.25× during a sandstorm.  Protects against sandstorm damage."
-  },
-  {
     "slug": "run-away",
     "name": "Run Away",
     "shortEffect": "Ensures success fleeing from wild battles."
+  },
+  {
+    "slug": "sand-veil",
+    "name": "Sand Veil",
+    "shortEffect": "Increases evasion to 1.25× during a sandstorm.  Protects against sandstorm damage."
   },
   {
     "slug": "shed-skin",
@@ -90,14 +90,14 @@
     "shortEffect": "Protects against incoming moves' extra effects."
   },
   {
-    "slug": "solar-power",
-    "name": "Solar Power",
-    "shortEffect": "Increases Special Attack to 1.5× but costs 1/8 max HP after each turn during strong sunlight."
-  },
-  {
     "slug": "sniper",
     "name": "Sniper",
     "shortEffect": "Strengthens critical hits to inflict 3× damage rather than 2×."
+  },
+  {
+    "slug": "solar-power",
+    "name": "Solar Power",
+    "shortEffect": "Increases Special Attack to 1.5× but costs 1/8 max HP after each turn during strong sunlight."
   },
   {
     "slug": "static",
@@ -110,24 +110,24 @@
     "shortEffect": "Has a 10% chance of making target Pokémon flinch with each hit."
   },
   {
-    "slug": "swarm",
-    "name": "Swarm",
-    "shortEffect": "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less."
-  },
-  {
     "slug": "sturdy",
     "name": "Sturdy",
     "shortEffect": "Prevents being KOed from full HP, leaving 1 HP instead.  Protects against the one-hit KO moves regardless of HP."
   },
   {
-    "slug": "tinted-lens",
-    "name": "Tinted Lens",
-    "shortEffect": "Doubles damage inflicted with not-very-effective moves."
+    "slug": "swarm",
+    "name": "Swarm",
+    "shortEffect": "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less."
   },
   {
     "slug": "tangled-feet",
     "name": "Tangled Feet",
     "shortEffect": "Doubles evasion when confused."
+  },
+  {
+    "slug": "tinted-lens",
+    "name": "Tinted Lens",
+    "shortEffect": "Doubles damage inflicted with not-very-effective moves."
   },
   {
     "slug": "torrent",

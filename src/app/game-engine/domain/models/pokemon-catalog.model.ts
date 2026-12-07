@@ -22,10 +22,14 @@ export interface PokemonFormInfo {
 
 export interface PokemonSpeciesRecord {
   readonly dexId: number;
+  readonly speciesId?: number;
+  readonly pokemonId?: number;
+  readonly defaultFormId?: string;
   readonly pmdId: string;
   readonly slug: string;
   readonly name: string;
   readonly localizedNames: Readonly<Record<string, string>>;
+  readonly ptBrFallbackToEn?: boolean;
   readonly types: readonly string[];
   readonly abilities: readonly string[];
   readonly selectedMoves: readonly string[];
@@ -69,7 +73,28 @@ export interface PokemonEvolutionChainRecord {
 export interface PokemonCatalogBundle {
   readonly schemaVersion: string;
   readonly source: 'pokeapi-v2';
+  readonly contentHash?: string;
   readonly generatedAt: string;
   readonly starters: readonly number[];
   readonly species: readonly PokemonSpeciesRecord[];
+}
+
+export interface PokemonTargetManifestEntry {
+  readonly dexId: number;
+  readonly pmdId: string;
+  readonly slug: string;
+}
+
+export interface PokemonTargetManifest {
+  readonly schemaVersion: string;
+  readonly starters: readonly number[];
+  readonly species: readonly PokemonTargetManifestEntry[];
+}
+
+export interface PokemonCatalogValidationReport {
+  readonly valid: boolean;
+  readonly missingFromCatalog: readonly number[];
+  readonly extraInCatalog: readonly number[];
+  readonly fallbackTranslationCount: number;
+  readonly issues: readonly string[];
 }

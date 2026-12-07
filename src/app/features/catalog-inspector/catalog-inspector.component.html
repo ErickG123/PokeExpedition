@@ -1,0 +1,147 @@
+<section class="catalog-inspector">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="ci-header">
+    <div>
+      <h1>{{ 'catalogInspector.heading' | transloco }}</h1>
+      <p>{{ 'catalogInspector.description' | transloco }}</p>
+    </div>
+  </header>
+
+  @if (loadError(); as err) {
+    <app-state-panel
+      state="error"
+      [title]="'status.errorPrefix' | transloco"
+      [description]="err"
+      [actionLabel]="'status.retry' | transloco"
+      (actionTriggered)="loadLocalCatalog()"
+    />
+  } @else if (loading()) {
+    <p>{{ 'status.loading' | transloco }}</p>
+  } @else {
+    <div class="ci-toolbar">
+      <input
+        type="search"
+        [value]="searchQuery()"
+        [placeholder]="'catalogInspector.searchPlaceholder' | transloco"
+        data-testid="ci-search-input"
+        (input)="onSearchInput($event)"
+      />
+
+      <label class="ci-filter">
+        <span>{{ 'catalogInspector.typeFilterLabel' | transloco }}</span>
+        <select
+          [value]="selectedType()"
+          data-testid="ci-type-select"
+          (change)="onTypeChange($event)"
+        >
+          <option value="all">{{ 'catalogInspector.allTypes' | transloco }}</option>
+          @for (t of types(); track t.slug) {
+            <option [value]="t.slug">{{ t.name }} ({{ t.slug }})</option>
+          }
+        </select>
+      </label>
+
+      <label class="ci-check">
+        <input
+          type="checkbox"
+          [checked]="startersOnly()"
+          data-testid="ci-starters-checkbox"
+          (change)="toggleStartersOnly($event)"
+        />
+        <span>{{ 'catalogInspector.startersOnly' | transloco }}</span>
+      </label>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        data-testid="ci-export-btn"
+        (click)="exportSelectionJson()"
+      >
+        {{ 'catalogInspector.exportSelection' | transloco }}
+      </button>
+    </div>
+
+    @if (validationReport(); as report) {
+      <div class="ci-summary-grid" data-testid="ci-validation-panel">
+        <article class="ci-card">
+          <h3>{{ 'catalogInspector.validationTitle' | transloco }}</h3>
+          <ul>
+            <li>Valid: {{ report.valid }} · Species: {{ catalog()?.species?.length }}</li>
+            <li>
+              Hash: {{ catalog()?.contentHash }} · Moves: {{ moves().length }} · Abilities:
+              {{ abilities().length }}
+            </li>
+            <li>pt-BR fallback to EN: {{ report.fallbackTranslationCount }}</li>
+          </ul>
+        </article>
+
+        <article class="ci-card">
+          <h3>{{ 'catalogInspector.manifestDiffTitle' | transloco }}</h3>
+          <ul>
+            <li>Missing from catalog: {{ report.missingFromCatalog.length }}</li>
+            <li>Extra in catalog: {{ report.extraInCatalog.length }}</li>
+            <li>Issues: {{ report.issues.length }}</li>
+          </ul>
+        </article>
+      </div>
+    }
+
+    <div class="ci-layout">
+      <div class="ci-list" data-testid="ci-species-list">
+        @for (sp of filteredSpecies(); track sp.dexId) {
+          <button
+            type="button"
+            class="ci-row"
+            [class.ci-row--active]="activeSpecies()?.dexId === sp.dexId"
+            [attr.data-testid]="'ci-species-' + sp.dexId"
+            (click)="selectedDexId.set(sp.dexId)"
+          >
+            <span>#{{ sp.pmdId }} {{ sp.name }}</span>
+            <span class="ci-types">{{ sp.types.join(' / ') }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="ci-detail">
+        @if (activeSpecies(); as sp) {
+          <article class="ci-card" data-testid="ci-species-detail">
+            <h3>{{ 'catalogInspector.speciesDetailsTitle' | transloco }} — {{ sp.name }}</h3>
+            <ul>
+              <li>
+                dexId={{ sp.dexId }} · speciesId={{ sp.speciesId }} · pokemonId={{ sp.pokemonId }} ·
+                defaultFormId={{ sp.defaultFormId }}
+              </li>
+              <li>
+                Localized: pt-BR="{{ sp.localizedNames['pt-BR'] }}" · en="{{
+                  sp.localizedNames['en']
+                }}"
+              </li>
+              <li>Types: {{ sp.types.join(', ') }} · Abilities: {{ sp.abilities.join(', ') }}</li>
+              <li>
+                Stats: HP {{ sp.baseStats.hp }} / ATK {{ sp.baseStats.attack }} / DEF
+                {{ sp.baseStats.defense }} / SPA {{ sp.baseStats.specialAttack }} / SPD
+                {{ sp.baseStats.specialDefense }} / SPE {{ sp.baseStats.speed }}
+              </li>
+              <li>
+                Selected Moves ({{ sp.selectedMoves.length }}): {{ sp.selectedMoves.join(', ') }}
+              </li>
+              <li>
+                Evolution Chain #{{ sp.evolutionChainId }} · Evolutions loaded:
+                {{ evolutions().length }}
+              </li>
+            </ul>
+          </article>
+        }
+
+        <textarea
+          class="ci-json"
+          readonly
+          rows="8"
+          [value]="exportedSelectionJson()"
+          data-testid="ci-json-preview"
+        ></textarea>
+      </div>
+    </div>
+  }
+</section>

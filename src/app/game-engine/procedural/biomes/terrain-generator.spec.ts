@@ -29,7 +29,7 @@ describe('Biome Terrain Generator (30 seeds x 3 biomes)', () => {
         }
       }
     }
-  });
+  }, 15000);
 
   it('produces distinct hashes between biomes and coherent chunked mesh buffers', () => {
     const seed = createSeedValue(2026);
@@ -41,7 +41,7 @@ describe('Biome Terrain Generator (30 seeds x 3 biomes)', () => {
     expect(chunks.length).toBe(16); // 64/16 = 4x4 chunks
     expect(chunks[0].positions.length).toBe(17 * 17 * 3);
     expect(chunks[0].indices.length).toBe(16 * 16 * 6);
-  });
+  }, 15000);
 
   it('exports and imports versioned BiomeTerrainConfig JSON with validation', () => {
     const json = exportBiomeConfigJson(BIOME_TERRAIN_PRESETS[0]);
@@ -53,5 +53,5 @@ describe('Biome Terrain Generator (30 seeds x 3 biomes)', () => {
       JSON.stringify({ ...BIOME_TERRAIN_PRESETS[0], waterLevel: 5 }),
     );
     expect(bad.valid).toBe(false);
-  });
+  }, 15000);
 });

@@ -1,11 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "source": "pokeapi-v2",
-  "generatedAt": "2026-12-07T14:24:48.787Z",
   "starters": [1, 4, 7],
   "species": [
     {
       "dexId": 1,
+      "speciesId": 1,
+      "pokemonId": 1,
+      "defaultFormId": "bulbasaur",
       "pmdId": "0001",
       "slug": "bulbasaur",
       "name": "Bulbasaur",
@@ -13,6 +15,7 @@
         "en": "Bulbasaur",
         "pt-BR": "Bulbasaur"
       },
+      "ptBrFallbackToEn": true,
       "types": ["grass", "poison"],
       "abilities": ["overgrow", "chlorophyll"],
       "selectedMoves": ["vine-whip", "tackle", "take-down", "double-edge", "growl", "leech-seed"],
@@ -38,6 +41,9 @@
     },
     {
       "dexId": 2,
+      "speciesId": 2,
+      "pokemonId": 2,
+      "defaultFormId": "ivysaur",
       "pmdId": "0002",
       "slug": "ivysaur",
       "name": "Ivysaur",
@@ -45,6 +51,7 @@
         "en": "Ivysaur",
         "pt-BR": "Ivysaur"
       },
+      "ptBrFallbackToEn": true,
       "types": ["grass", "poison"],
       "abilities": ["overgrow", "chlorophyll"],
       "selectedMoves": ["vine-whip", "tackle", "take-down", "double-edge", "growl", "leech-seed"],
@@ -70,6 +77,9 @@
     },
     {
       "dexId": 3,
+      "speciesId": 3,
+      "pokemonId": 3,
+      "defaultFormId": "venusaur",
       "pmdId": "0003",
       "slug": "venusaur",
       "name": "Venusaur",
@@ -77,6 +87,7 @@
         "en": "Venusaur",
         "pt-BR": "Venusaur"
       },
+      "ptBrFallbackToEn": true,
       "types": ["grass", "poison"],
       "abilities": ["overgrow", "chlorophyll"],
       "selectedMoves": ["vine-whip", "tackle", "take-down", "double-edge", "growl", "leech-seed"],
@@ -102,6 +113,9 @@
     },
     {
       "dexId": 4,
+      "speciesId": 4,
+      "pokemonId": 4,
+      "defaultFormId": "charmander",
       "pmdId": "0004",
       "slug": "charmander",
       "name": "Charmander",
@@ -109,6 +123,7 @@
         "en": "Charmander",
         "pt-BR": "Charmander"
       },
+      "ptBrFallbackToEn": true,
       "types": ["fire"],
       "abilities": ["blaze", "solar-power"],
       "selectedMoves": ["scratch", "tackle", "leer", "growl", "ember", "flamethrower"],
@@ -134,6 +149,9 @@
     },
     {
       "dexId": 5,
+      "speciesId": 5,
+      "pokemonId": 5,
+      "defaultFormId": "charmeleon",
       "pmdId": "0005",
       "slug": "charmeleon",
       "name": "Charmeleon",
@@ -141,6 +159,7 @@
         "en": "Charmeleon",
         "pt-BR": "Charmeleon"
       },
+      "ptBrFallbackToEn": true,
       "types": ["fire"],
       "abilities": ["blaze", "solar-power"],
       "selectedMoves": ["scratch", "tackle", "leer", "growl", "ember", "flamethrower"],
@@ -166,6 +185,9 @@
     },
     {
       "dexId": 6,
+      "speciesId": 6,
+      "pokemonId": 6,
+      "defaultFormId": "charizard",
       "pmdId": "0006",
       "slug": "charizard",
       "name": "Charizard",
@@ -173,6 +195,7 @@
         "en": "Charizard",
         "pt-BR": "Charizard"
       },
+      "ptBrFallbackToEn": true,
       "types": ["fire", "flying"],
       "abilities": ["blaze", "solar-power"],
       "selectedMoves": ["scratch", "wing-attack", "tackle", "leer", "growl", "ember"],
@@ -198,6 +221,9 @@
     },
     {
       "dexId": 7,
+      "speciesId": 7,
+      "pokemonId": 7,
+      "defaultFormId": "squirtle",
       "pmdId": "0007",
       "slug": "squirtle",
       "name": "Squirtle",
@@ -205,6 +231,7 @@
         "en": "Squirtle",
         "pt-BR": "Squirtle"
       },
+      "ptBrFallbackToEn": true,
       "types": ["water"],
       "abilities": ["torrent", "rain-dish"],
       "selectedMoves": ["headbutt", "tackle", "tail-whip", "bite", "water-gun", "hydro-pump"],
@@ -230,6 +257,9 @@
     },
     {
       "dexId": 8,
+      "speciesId": 8,
+      "pokemonId": 8,
+      "defaultFormId": "wartortle",
       "pmdId": "0008",
       "slug": "wartortle",
       "name": "Wartortle",
@@ -237,6 +267,7 @@
         "en": "Wartortle",
         "pt-BR": "Wartortle"
       },
+      "ptBrFallbackToEn": true,
       "types": ["water"],
       "abilities": ["torrent", "rain-dish"],
       "selectedMoves": ["headbutt", "tackle", "tail-whip", "bite", "water-gun", "hydro-pump"],
@@ -262,6 +293,9 @@
     },
     {
       "dexId": 9,
+      "speciesId": 9,
+      "pokemonId": 9,
+      "defaultFormId": "blastoise",
       "pmdId": "0009",
       "slug": "blastoise",
       "name": "Blastoise",
@@ -269,6 +303,7 @@
         "en": "Blastoise",
         "pt-BR": "Blastoise"
       },
+      "ptBrFallbackToEn": true,
       "types": ["water"],
       "abilities": ["torrent", "rain-dish"],
       "selectedMoves": ["headbutt", "tackle", "tail-whip", "bite", "water-gun", "hydro-pump"],
@@ -294,6 +329,9 @@
     },
     {
       "dexId": 10,
+      "speciesId": 10,
+      "pokemonId": 10,
+      "defaultFormId": "caterpie",
       "pmdId": "0010",
       "slug": "caterpie",
       "name": "Caterpie",
@@ -301,6 +339,7 @@
         "en": "Caterpie",
         "pt-BR": "Caterpie"
       },
+      "ptBrFallbackToEn": true,
       "types": ["bug"],
       "abilities": ["shield-dust", "run-away"],
       "selectedMoves": ["tackle", "string-shot", "bug-bite"],
@@ -326,6 +365,9 @@
     },
     {
       "dexId": 11,
+      "speciesId": 11,
+      "pokemonId": 11,
+      "defaultFormId": "metapod",
       "pmdId": "0011",
       "slug": "metapod",
       "name": "Metapod",
@@ -333,6 +375,7 @@
         "en": "Metapod",
         "pt-BR": "Metapod"
       },
+      "ptBrFallbackToEn": true,
       "types": ["bug"],
       "abilities": ["shed-skin"],
       "selectedMoves": ["harden"],
@@ -358,6 +401,9 @@
     },
     {
       "dexId": 12,
+      "speciesId": 12,
+      "pokemonId": 12,
+      "defaultFormId": "butterfree",
       "pmdId": "0012",
       "slug": "butterfree",
       "name": "Butterfree",
@@ -365,6 +411,7 @@
         "en": "Butterfree",
         "pt-BR": "Butterfree"
       },
+      "ptBrFallbackToEn": true,
       "types": ["bug", "flying"],
       "abilities": ["compound-eyes", "tinted-lens"],
       "selectedMoves": ["gust", "whirlwind", "tackle", "supersonic", "psybeam", "poison-powder"],
@@ -390,6 +437,9 @@
     },
     {
       "dexId": 13,
+      "speciesId": 13,
+      "pokemonId": 13,
+      "defaultFormId": "weedle",
       "pmdId": "0013",
       "slug": "weedle",
       "name": "Weedle",
@@ -397,6 +447,7 @@
         "en": "Weedle",
         "pt-BR": "Weedle"
       },
+      "ptBrFallbackToEn": true,
       "types": ["bug", "poison"],
       "abilities": ["shield-dust", "run-away"],
       "selectedMoves": ["poison-sting", "string-shot", "bug-bite"],
@@ -422,6 +473,9 @@
     },
     {
       "dexId": 14,
+      "speciesId": 14,
+      "pokemonId": 14,
+      "defaultFormId": "kakuna",
       "pmdId": "0014",
       "slug": "kakuna",
       "name": "Kakuna",
@@ -429,6 +483,7 @@
         "en": "Kakuna",
         "pt-BR": "Kakuna"
       },
+      "ptBrFallbackToEn": true,
       "types": ["bug", "poison"],
       "abilities": ["shed-skin"],
       "selectedMoves": ["poison-sting", "string-shot", "harden"],
@@ -454,6 +509,9 @@
     },
     {
       "dexId": 15,
+      "speciesId": 15,
+      "pokemonId": 15,
+      "defaultFormId": "beedrill",
       "pmdId": "0015",
       "slug": "beedrill",
       "name": "Beedrill",
@@ -461,6 +519,7 @@
         "en": "Beedrill",
         "pt-BR": "Beedrill"
       },
+      "ptBrFallbackToEn": true,
       "types": ["bug", "poison"],
       "abilities": ["swarm", "sniper"],
       "selectedMoves": [
@@ -493,6 +552,9 @@
     },
     {
       "dexId": 16,
+      "speciesId": 16,
+      "pokemonId": 16,
+      "defaultFormId": "pidgey",
       "pmdId": "0016",
       "slug": "pidgey",
       "name": "Pidgey",
@@ -500,6 +562,7 @@
         "en": "Pidgey",
         "pt-BR": "Pidgey"
       },
+      "ptBrFallbackToEn": true,
       "types": ["normal", "flying"],
       "abilities": ["keen-eye", "tangled-feet", "big-pecks"],
       "selectedMoves": ["razor-wind", "gust", "wing-attack", "whirlwind", "sand-attack", "tackle"],
@@ -525,6 +588,9 @@
     },
     {
       "dexId": 17,
+      "speciesId": 17,
+      "pokemonId": 17,
+      "defaultFormId": "pidgeotto",
       "pmdId": "0017",
       "slug": "pidgeotto",
       "name": "Pidgeotto",
@@ -532,6 +598,7 @@
         "en": "Pidgeotto",
         "pt-BR": "Pidgeotto"
       },
+      "ptBrFallbackToEn": true,
       "types": ["normal", "flying"],
       "abilities": ["keen-eye", "tangled-feet", "big-pecks"],
       "selectedMoves": ["razor-wind", "gust", "wing-attack", "whirlwind", "sand-attack", "tackle"],
@@ -557,6 +624,9 @@
     },
     {
       "dexId": 18,
+      "speciesId": 18,
+      "pokemonId": 18,
+      "defaultFormId": "pidgeot",
       "pmdId": "0018",
       "slug": "pidgeot",
       "name": "Pidgeot",
@@ -564,6 +634,7 @@
         "en": "Pidgeot",
         "pt-BR": "Pidgeot"
       },
+      "ptBrFallbackToEn": true,
       "types": ["normal", "flying"],
       "abilities": ["keen-eye", "tangled-feet", "big-pecks"],
       "selectedMoves": ["razor-wind", "gust", "wing-attack", "whirlwind", "sand-attack", "tackle"],
@@ -589,6 +660,9 @@
     },
     {
       "dexId": 19,
+      "speciesId": 19,
+      "pokemonId": 19,
+      "defaultFormId": "rattata",
       "pmdId": "0019",
       "slug": "rattata",
       "name": "Rattata",
@@ -596,6 +670,7 @@
         "en": "Rattata",
         "pt-BR": "Rattata"
       },
+      "ptBrFallbackToEn": true,
       "types": ["normal"],
       "abilities": ["run-away", "guts", "hustle"],
       "selectedMoves": ["tackle", "take-down", "double-edge", "tail-whip", "bite", "quick-attack"],
@@ -621,6 +696,9 @@
     },
     {
       "dexId": 20,
+      "speciesId": 20,
+      "pokemonId": 20,
+      "defaultFormId": "raticate",
       "pmdId": "0020",
       "slug": "raticate",
       "name": "Raticate",
@@ -628,6 +706,7 @@
         "en": "Raticate",
         "pt-BR": "Raticate"
       },
+      "ptBrFallbackToEn": true,
       "types": ["normal"],
       "abilities": ["run-away", "guts", "hustle"],
       "selectedMoves": ["swords-dance", "tackle", "take-down", "double-edge", "tail-whip", "bite"],
@@ -653,6 +732,9 @@
     },
     {
       "dexId": 25,
+      "speciesId": 25,
+      "pokemonId": 25,
+      "defaultFormId": "pikachu",
       "pmdId": "0025",
       "slug": "pikachu",
       "name": "Pikachu",
@@ -660,6 +742,7 @@
         "en": "Pikachu",
         "pt-BR": "Pikachu"
       },
+      "ptBrFallbackToEn": true,
       "types": ["electric"],
       "abilities": ["static", "lightning-rod"],
       "selectedMoves": [
@@ -692,6 +775,9 @@
     },
     {
       "dexId": 26,
+      "speciesId": 26,
+      "pokemonId": 26,
+      "defaultFormId": "raichu",
       "pmdId": "0026",
       "slug": "raichu",
       "name": "Raichu",
@@ -699,6 +785,7 @@
         "en": "Raichu",
         "pt-BR": "Raichu"
       },
+      "ptBrFallbackToEn": true,
       "types": ["electric"],
       "abilities": ["static", "lightning-rod"],
       "selectedMoves": [
@@ -731,6 +818,9 @@
     },
     {
       "dexId": 41,
+      "speciesId": 41,
+      "pokemonId": 41,
+      "defaultFormId": "zubat",
       "pmdId": "0041",
       "slug": "zubat",
       "name": "Zubat",
@@ -738,6 +828,7 @@
         "en": "Zubat",
         "pt-BR": "Zubat"
       },
+      "ptBrFallbackToEn": true,
       "types": ["poison", "flying"],
       "abilities": ["inner-focus", "infiltrator"],
       "selectedMoves": ["gust", "wing-attack", "whirlwind", "bite", "supersonic", "absorb"],
@@ -763,6 +854,9 @@
     },
     {
       "dexId": 42,
+      "speciesId": 42,
+      "pokemonId": 42,
+      "defaultFormId": "golbat",
       "pmdId": "0042",
       "slug": "golbat",
       "name": "Golbat",
@@ -770,6 +864,7 @@
         "en": "Golbat",
         "pt-BR": "Golbat"
       },
+      "ptBrFallbackToEn": true,
       "types": ["poison", "flying"],
       "abilities": ["inner-focus", "infiltrator"],
       "selectedMoves": ["gust", "wing-attack", "whirlwind", "bite", "supersonic", "absorb"],
@@ -795,6 +890,9 @@
     },
     {
       "dexId": 43,
+      "speciesId": 43,
+      "pokemonId": 43,
+      "defaultFormId": "oddish",
       "pmdId": "0043",
       "slug": "oddish",
       "name": "Oddish",
@@ -802,6 +900,7 @@
         "en": "Oddish",
         "pt-BR": "Oddish"
       },
+      "ptBrFallbackToEn": true,
       "types": ["grass", "poison"],
       "abilities": ["chlorophyll", "run-away"],
       "selectedMoves": ["acid", "absorb", "mega-drain", "growth", "razor-leaf", "solar-beam"],
@@ -827,6 +926,9 @@
     },
     {
       "dexId": 44,
+      "speciesId": 44,
+      "pokemonId": 44,
+      "defaultFormId": "gloom",
       "pmdId": "0044",
       "slug": "gloom",
       "name": "Gloom",
@@ -834,6 +936,7 @@
         "en": "Gloom",
         "pt-BR": "Gloom"
       },
+      "ptBrFallbackToEn": true,
       "types": ["grass", "poison"],
       "abilities": ["chlorophyll", "stench"],
       "selectedMoves": ["acid", "absorb", "mega-drain", "growth", "razor-leaf", "solar-beam"],
@@ -859,6 +962,9 @@
     },
     {
       "dexId": 45,
+      "speciesId": 45,
+      "pokemonId": 45,
+      "defaultFormId": "vileplume",
       "pmdId": "0045",
       "slug": "vileplume",
       "name": "Vileplume",
@@ -866,6 +972,7 @@
         "en": "Vileplume",
         "pt-BR": "Vileplume"
       },
+      "ptBrFallbackToEn": true,
       "types": ["grass", "poison"],
       "abilities": ["chlorophyll", "effect-spore"],
       "selectedMoves": ["acid", "absorb", "mega-drain", "growth", "solar-beam", "poison-powder"],
@@ -891,6 +998,9 @@
     },
     {
       "dexId": 74,
+      "speciesId": 74,
+      "pokemonId": 74,
+      "defaultFormId": "geodude",
       "pmdId": "0074",
       "slug": "geodude",
       "name": "Geodude",
@@ -898,6 +1008,7 @@
         "en": "Geodude",
         "pt-BR": "Geodude"
       },
+      "ptBrFallbackToEn": true,
       "types": ["rock", "ground"],
       "abilities": ["rock-head", "sturdy", "sand-veil"],
       "selectedMoves": [
@@ -930,6 +1041,9 @@
     },
     {
       "dexId": 75,
+      "speciesId": 75,
+      "pokemonId": 75,
+      "defaultFormId": "graveler",
       "pmdId": "0075",
       "slug": "graveler",
       "name": "Graveler",
@@ -937,6 +1051,7 @@
         "en": "Graveler",
         "pt-BR": "Graveler"
       },
+      "ptBrFallbackToEn": true,
       "types": ["rock", "ground"],
       "abilities": ["rock-head", "sturdy", "sand-veil"],
       "selectedMoves": [
@@ -969,6 +1084,9 @@
     },
     {
       "dexId": 76,
+      "speciesId": 76,
+      "pokemonId": 76,
+      "defaultFormId": "golem",
       "pmdId": "0076",
       "slug": "golem",
       "name": "Golem",
@@ -976,6 +1094,7 @@
         "en": "Golem",
         "pt-BR": "Golem"
       },
+      "ptBrFallbackToEn": true,
       "types": ["rock", "ground"],
       "abilities": ["rock-head", "sturdy", "sand-veil"],
       "selectedMoves": [
@@ -1006,5 +1125,7 @@
       ],
       "evolutionChainId": 31
     }
-  ]
+  ],
+  "contentHash": "acef9d0e7f9c3557",
+  "generatedAt": "2026-12-07T15:38:16.086Z"
 }

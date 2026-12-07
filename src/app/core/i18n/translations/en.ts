@@ -279,4 +279,17 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     contextLostNotice: 'WebGL context lost. Click Retry to recover.',
     rapidResultLabel: 'Rapid 20x regeneration',
   },
+  catalogInspector: {
+    heading: 'Catalog Inspector (Offline PokéAPI)',
+    description:
+      'Inspects local normalized catalog, types, selected moves, speciesId/pokemonId/formId identity, and manifest diff.',
+    searchPlaceholder: 'Filter by name, slug, or #Dex...',
+    typeFilterLabel: 'Type',
+    allTypes: 'All',
+    startersOnly: 'Starters only',
+    exportSelection: 'Export Selection JSON',
+    validationTitle: 'Validation & Provenance',
+    manifestDiffTitle: 'Manifest Diff',
+    speciesDetailsTitle: 'Species Details',
+  },
 };

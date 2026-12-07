@@ -9,6 +9,15 @@
     "damageClass": "special"
   },
   {
+    "slug": "acid",
+    "name": "Acid",
+    "type": "poison",
+    "power": 40,
+    "accuracy": 100,
+    "pp": 30,
+    "damageClass": "special"
+  },
+  {
     "slug": "bite",
     "name": "Bite",
     "type": "dark",
@@ -18,12 +27,30 @@
     "damageClass": "physical"
   },
   {
+    "slug": "bug-bite",
+    "name": "Bug Bite",
+    "type": "bug",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 20,
+    "damageClass": "physical"
+  },
+  {
     "slug": "double-edge",
     "name": "Double-Edge",
     "type": "normal",
     "power": 120,
     "accuracy": 100,
     "pp": 15,
+    "damageClass": "physical"
+  },
+  {
+    "slug": "double-kick",
+    "name": "Double Kick",
+    "type": "fighting",
+    "power": 30,
+    "accuracy": 100,
+    "pp": 30,
     "damageClass": "physical"
   },
   {
@@ -45,15 +72,6 @@
     "damageClass": "special"
   },
   {
-    "slug": "acid",
-    "name": "Acid",
-    "type": "poison",
-    "power": 40,
-    "accuracy": 100,
-    "pp": 30,
-    "damageClass": "special"
-  },
-  {
     "slug": "flamethrower",
     "name": "Flamethrower",
     "type": "fire",
@@ -63,11 +81,11 @@
     "damageClass": "special"
   },
   {
-    "slug": "bug-bite",
-    "name": "Bug Bite",
-    "type": "bug",
-    "power": 60,
-    "accuracy": 100,
+    "slug": "fury-attack",
+    "name": "Fury Attack",
+    "type": "normal",
+    "power": 15,
+    "accuracy": 85,
     "pp": 20,
     "damageClass": "physical"
   },
@@ -88,15 +106,6 @@
     "accuracy": null,
     "pp": 20,
     "damageClass": "status"
-  },
-  {
-    "slug": "double-kick",
-    "name": "Double Kick",
-    "type": "fighting",
-    "power": 30,
-    "accuracy": 100,
-    "pp": 30,
-    "damageClass": "physical"
   },
   {
     "slug": "gust",
@@ -162,21 +171,21 @@
     "damageClass": "special"
   },
   {
-    "slug": "peck",
-    "name": "Peck",
-    "type": "flying",
-    "power": 35,
-    "accuracy": 100,
-    "pp": 35,
-    "damageClass": "physical"
-  },
-  {
     "slug": "mega-punch",
     "name": "Mega Punch",
     "type": "normal",
     "power": 80,
     "accuracy": 85,
     "pp": 20,
+    "damageClass": "physical"
+  },
+  {
+    "slug": "peck",
+    "name": "Peck",
+    "type": "flying",
+    "power": 35,
+    "accuracy": 100,
+    "pp": 35,
     "damageClass": "physical"
   },
   {
@@ -216,15 +225,6 @@
     "damageClass": "special"
   },
   {
-    "slug": "fury-attack",
-    "name": "Fury Attack",
-    "type": "normal",
-    "power": 15,
-    "accuracy": 85,
-    "pp": 20,
-    "damageClass": "physical"
-  },
-  {
     "slug": "quick-attack",
     "name": "Quick Attack",
     "type": "normal",
@@ -243,6 +243,15 @@
     "damageClass": "physical"
   },
   {
+    "slug": "razor-wind",
+    "name": "Razor Wind",
+    "type": "normal",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "damageClass": "special"
+  },
+  {
     "slug": "rock-throw",
     "name": "Rock Throw",
     "type": "rock",
@@ -250,6 +259,15 @@
     "accuracy": 90,
     "pp": 15,
     "damageClass": "physical"
+  },
+  {
+    "slug": "sand-attack",
+    "name": "Sand Attack",
+    "type": "ground",
+    "power": null,
+    "accuracy": 100,
+    "pp": 15,
+    "damageClass": "status"
   },
   {
     "slug": "scratch",
@@ -279,21 +297,21 @@
     "damageClass": "special"
   },
   {
-    "slug": "razor-wind",
-    "name": "Razor Wind",
-    "type": "normal",
-    "power": 80,
-    "accuracy": 100,
-    "pp": 10,
-    "damageClass": "special"
+    "slug": "string-shot",
+    "name": "String Shot",
+    "type": "bug",
+    "power": null,
+    "accuracy": 95,
+    "pp": 40,
+    "damageClass": "status"
   },
   {
-    "slug": "sand-attack",
-    "name": "Sand Attack",
-    "type": "ground",
+    "slug": "supersonic",
+    "name": "Supersonic",
+    "type": "normal",
     "power": null,
-    "accuracy": 100,
-    "pp": 15,
+    "accuracy": 55,
+    "pp": 20,
     "damageClass": "status"
   },
   {
@@ -315,21 +333,12 @@
     "damageClass": "physical"
   },
   {
-    "slug": "string-shot",
-    "name": "String Shot",
-    "type": "bug",
-    "power": null,
-    "accuracy": 95,
-    "pp": 40,
-    "damageClass": "status"
-  },
-  {
-    "slug": "supersonic",
-    "name": "Supersonic",
+    "slug": "tail-whip",
+    "name": "Tail Whip",
     "type": "normal",
     "power": null,
-    "accuracy": 55,
-    "pp": 20,
+    "accuracy": 100,
+    "pp": 30,
     "damageClass": "status"
   },
   {
@@ -351,15 +360,6 @@
     "damageClass": "physical"
   },
   {
-    "slug": "tail-whip",
-    "name": "Tail Whip",
-    "type": "normal",
-    "power": null,
-    "accuracy": 100,
-    "pp": 30,
-    "damageClass": "status"
-  },
-  {
     "slug": "thunder-shock",
     "name": "Thunder Shock",
     "type": "electric",
@@ -369,13 +369,13 @@
     "damageClass": "special"
   },
   {
-    "slug": "vine-whip",
-    "name": "Vine Whip",
-    "type": "grass",
-    "power": 45,
+    "slug": "thunderbolt",
+    "name": "Thunderbolt",
+    "type": "electric",
+    "power": 90,
     "accuracy": 100,
-    "pp": 25,
-    "damageClass": "physical"
+    "pp": 15,
+    "damageClass": "special"
   },
   {
     "slug": "twineedle",
@@ -387,12 +387,21 @@
     "damageClass": "physical"
   },
   {
-    "slug": "thunderbolt",
-    "name": "Thunderbolt",
-    "type": "electric",
-    "power": 90,
+    "slug": "vine-whip",
+    "name": "Vine Whip",
+    "type": "grass",
+    "power": 45,
     "accuracy": 100,
-    "pp": 15,
+    "pp": 25,
+    "damageClass": "physical"
+  },
+  {
+    "slug": "water-gun",
+    "name": "Water Gun",
+    "type": "water",
+    "power": 40,
+    "accuracy": 100,
+    "pp": 25,
     "damageClass": "special"
   },
   {
@@ -412,14 +421,5 @@
     "accuracy": 100,
     "pp": 35,
     "damageClass": "physical"
-  },
-  {
-    "slug": "water-gun",
-    "name": "Water Gun",
-    "type": "water",
-    "power": 40,
-    "accuracy": 100,
-    "pp": 25,
-    "damageClass": "special"
   }
 ]

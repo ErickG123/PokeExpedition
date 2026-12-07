@@ -254,6 +254,18 @@ export interface TranslationDictionary {
     readonly contextLostNotice: string;
     readonly rapidResultLabel: string;
   };
+  readonly catalogInspector: {
+    readonly heading: string;
+    readonly description: string;
+    readonly searchPlaceholder: string;
+    readonly typeFilterLabel: string;
+    readonly allTypes: string;
+    readonly startersOnly: string;
+    readonly exportSelection: string;
+    readonly validationTitle: string;
+    readonly manifestDiffTitle: string;
+    readonly speciesDetailsTitle: string;
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

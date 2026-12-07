@@ -279,4 +279,17 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
     contextLostNotice: 'Contexto WebGL perdido. Clique em Tentar novamente para restaurar.',
     rapidResultLabel: 'Regeneração rápida 20x',
   },
+  catalogInspector: {
+    heading: 'Catalog Inspector (PokéAPI Offline)',
+    description:
+      'Inspeciona catálogo local normalizado, tipos, golpes selecionados, diferenciação speciesId/pokemonId/formId e diff contra o manifesto.',
+    searchPlaceholder: 'Filtrar por nome, slug ou #Dex...',
+    typeFilterLabel: 'Tipo',
+    allTypes: 'Todos',
+    startersOnly: 'Apenas iniciais',
+    exportSelection: 'Exportar Seleção JSON',
+    validationTitle: 'Validação & Proveniência',
+    manifestDiffTitle: 'Diff do Manifesto',
+    speciesDetailsTitle: 'Detalhes da Espécie',
+  },
 };

@@ -34,6 +34,40 @@
     ]
   },
   {
+    "chainId": 3,
+    "links": [
+      {
+        "fromDexId": 7,
+        "toDexId": 8,
+        "minLevel": 16,
+        "trigger": "level-up"
+      },
+      {
+        "fromDexId": 8,
+        "toDexId": 9,
+        "minLevel": 36,
+        "trigger": "level-up"
+      }
+    ]
+  },
+  {
+    "chainId": 4,
+    "links": [
+      {
+        "fromDexId": 10,
+        "toDexId": 11,
+        "minLevel": 7,
+        "trigger": "level-up"
+      },
+      {
+        "fromDexId": 11,
+        "toDexId": 12,
+        "minLevel": 10,
+        "trigger": "level-up"
+      }
+    ]
+  },
+  {
     "chainId": 5,
     "links": [
       {
@@ -132,40 +166,6 @@
         "toDexId": 182,
         "minLevel": null,
         "trigger": "use-item"
-      }
-    ]
-  },
-  {
-    "chainId": 3,
-    "links": [
-      {
-        "fromDexId": 7,
-        "toDexId": 8,
-        "minLevel": 16,
-        "trigger": "level-up"
-      },
-      {
-        "fromDexId": 8,
-        "toDexId": 9,
-        "minLevel": 36,
-        "trigger": "level-up"
-      }
-    ]
-  },
-  {
-    "chainId": 4,
-    "links": [
-      {
-        "fromDexId": 10,
-        "toDexId": 11,
-        "minLevel": 7,
-        "trigger": "level-up"
-      },
-      {
-        "fromDexId": 11,
-        "toDexId": 12,
-        "minLevel": 10,
-        "trigger": "level-up"
       }
     ]
   },
