@@ -152,6 +152,18 @@ export class CollectionComponent implements OnInit {
     this.collection.update((c) => togglePartyMembership(c, instanceId));
   }
 
+  setPartyLeader(instanceId: string): void {
+    this.collection.update((c) => {
+      if (!c.activePartyIds.includes(instanceId)) {
+        return c;
+      }
+      return {
+        ...c,
+        activePartyIds: [instanceId, ...c.activePartyIds.filter((id) => id !== instanceId)],
+      };
+    });
+  }
+
   getPortrait(dexId: number): string | null {
     return this.resolver.resolvePokemon(dexId)?.activeForm?.portraitPath ?? null;
   }

@@ -379,7 +379,7 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.getByRole('button', { name: 'Start expedition' }).click();
 
     await expect(page.getByTestId('game-canvas-slot')).toBeVisible();
-    await expect(page.getByText('Simulation active')).toBeVisible();
+    await expect(page.getByText('Expedition active')).toBeVisible();
 
     const canvas = page.locator('canvas.three-viewport-canvas');
     await expect(canvas).toBeVisible();

@@ -3,9 +3,9 @@ import { TranslationDictionary } from '../../models/app-settings.model';
 export const EN_TRANSLATIONS: TranslationDictionary = {
   app: {
     title: 'PokéExpedition',
-    subtitle: 'Offline-first procedural simulation and expeditions',
+    subtitle: 'Offline-first 2.5D procedural exploration RPG',
     skipToContent: 'Skip to main content',
-    phaseBadge: 'Phase 01 — Design System & Shell',
+    phaseBadge: 'v0.2.0 — 2.5D RPG',
     mainNavLabel: 'Main navigation',
   },
   nav: {
@@ -27,24 +27,23 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   menu: {
     heading: 'Guild Base',
     description:
-      'Choose an action below. The Design System, Settings, and viewport layout are active; the 3D world and saves will be enabled in upcoming phases.',
+      'Choose an action below to start a new expedition, continue your local save, or visit the guild and collection.',
     newGame: 'New game',
-    newGameDesc: 'Opens the full-viewport expedition layout preview (Phase 01).',
+    newGameDesc: 'Choose your starter Pokémon and enter a procedural expedition.',
     continueGame: 'Continue',
-    continueDisabledHint: 'No local save found (persistence planned for Phase 17).',
+    continueDisabledHint: 'No local save found in browser storage.',
     devToolsTitle: 'Developer Tools',
-    devToolsDesc:
-      'Open the Design System and inspect planned procedural laboratories (Phases 05–12).',
+    devToolsDesc: 'Technical laboratories for textures, biomes, sprites, combat, and telemetry.',
     settingsTitle: 'Settings',
     settingsDesc: 'Language, visual theme, volume, graphics quality, and reduced motion.',
     openAction: 'Open',
     statusAvailable: 'Available',
-    statusPreview: 'Layout preview',
+    statusPreview: 'Ready to play',
     statusLocked: 'No local save',
-    newGameModalTitle: 'Expedition under construction',
+    newGameModalTitle: 'Start New Expedition',
     newGameModalBody:
-      'The 3D renderer and simulation will be implemented starting in Phases 02–03. You can inspect the full-viewport layout and responsive HUD now.',
-    openViewportPreview: 'Open viewport preview',
+      'Get ready to choose your starter Pokémon (Bulbasaur, Charmander, or Squirtle) and explore Emerald Forest.',
+    openViewportPreview: 'Go to Starter Selection',
   },
   play: {
     heading: 'Expedition Viewport',
@@ -53,7 +52,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
       'Could not initialize a WebGL context. Please check browser hardware acceleration settings.',
     hudZoneLabel: 'Zone: Starter Clearing (Three.js)',
     hudTeamLabel: 'Entities: 3',
-    hudStatusReady: 'Simulation active',
+    hudStatusReady: 'Expedition active',
     hudStatusPaused: 'Paused',
     hudExit: 'Exit to menu',
     hudZoomIn: 'Zoom in',

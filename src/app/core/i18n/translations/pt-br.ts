@@ -3,9 +3,9 @@ import { TranslationDictionary } from '../../models/app-settings.model';
 export const PT_BR_TRANSLATIONS: TranslationDictionary = {
   app: {
     title: 'PokéExpedition',
-    subtitle: 'Simulação e expedições procedurais offline-first',
+    subtitle: 'RPG 2.5D de exploração procedural offline-first',
     skipToContent: 'Pular para o conteúdo principal',
-    phaseBadge: 'Fase 01 — Design System & Shell',
+    phaseBadge: 'v0.2.0 — RPG 2.5D',
     mainNavLabel: 'Navegação principal',
   },
   nav: {
@@ -27,24 +27,23 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
   menu: {
     heading: 'Base da Guilda',
     description:
-      'Escolha uma ação abaixo. O Design System, Configurações e o layout de viewport já estão ativos; o mundo 3D e os saves serão habilitados nas próximas fases.',
+      'Escolha uma ação abaixo para iniciar uma nova expedição, continuar seu progresso local ou acessar a guilda e coleção.',
     newGame: 'Novo jogo',
-    newGameDesc: 'Inicia a visualização do layout full-viewport de expedição (preview da Fase 01).',
+    newGameDesc: 'Escolha seu Pokémon inicial e entre em uma expedição procedural.',
     continueGame: 'Continuar',
-    continueDisabledHint: 'Nenhum save local encontrado (persistência prevista para a Fase 17).',
+    continueDisabledHint: 'Nenhum save local encontrado no navegador.',
     devToolsTitle: 'Developer Tools',
-    devToolsDesc:
-      'Acesse o Design System e acompanhe os laboratórios procedurais planejados (Fases 05–12).',
+    devToolsDesc: 'Laboratórios técnicos de texturas, biomas, sprites, combate e telemetria.',
     settingsTitle: 'Configurações',
     settingsDesc: 'Idioma, tema visual, volume, qualidade gráfica e movimento reduzido.',
     openAction: 'Abrir',
-    statusAvailable: 'Funcional',
-    statusPreview: 'Preview de layout',
+    statusAvailable: 'Disponível',
+    statusPreview: 'Pronto para jogar',
     statusLocked: 'Sem save local',
-    newGameModalTitle: 'Expedição ainda em construção',
+    newGameModalTitle: 'Iniciar Nova Expedição',
     newGameModalBody:
-      'O renderer 3D e a simulação serão implementados a partir das Fases 02–03. Você pode inspecionar o layout full-viewport e a HUD responsiva agora.',
-    openViewportPreview: 'Abrir preview de viewport',
+      'Prepare-se para escolher seu Pokémon inicial (Bulbasaur, Charmander ou Squirtle) e explorar a Floresta Esmeralda.',
+    openViewportPreview: 'Ir para Seleção de Inicial',
   },
   play: {
     heading: 'Viewport de Expedição',
@@ -53,7 +52,7 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
       'Não foi possível inicializar o contexto WebGL. Verifique a aceleração de hardware do navegador.',
     hudZoneLabel: 'Zona: Clareira Inicial (Three.js)',
     hudTeamLabel: 'Entidades: 3',
-    hudStatusReady: 'Simulação ativa',
+    hudStatusReady: 'Expedição ativa',
     hudStatusPaused: 'Pausada',
     hudExit: 'Sair para o menu',
     hudZoomIn: 'Aproximar',
