@@ -1,6 +1,11 @@
 import { createSeedValue, vec3 } from '../../domain';
 import { BIOME_TERRAIN_PRESETS, composeWorld } from '../../procedural';
-import { getEncounterTableForBiome, spawnWildEntitiesForWorld } from './encounter-spawner';
+import {
+  classifyTileEcology,
+  getEncounterTableForBiome,
+  spawnWildEntitiesForWorld,
+  stepWildEcosystemRespawn,
+} from './encounter-spawner';
 import { stepPartyFormation, swapPartyLeader } from './party-formation.system';
 import { stepWildAiActors } from './wild-ai.system';
 
@@ -116,5 +121,56 @@ describe('Wild Encounters, AI State Machine & Party Formation', () => {
 
     const swapped = swapPartyLeader(res.party, 2);
     expect(swapped.leaderIndex).toBe(2);
+  });
+
+  it('enforces POI safe zones and supports controlled despawn and deterministic respawn (ADV-02)', () => {
+    const seed = createSeedValue(4040);
+    const coastWorld = composeWorld(BIOME_TERRAIN_PRESETS[2], seed);
+    const table = getEncounterTableForBiome('coast');
+    const playerPos = coastWorld.pois[0].position;
+
+    const initial = spawnWildEntitiesForWorld(coastWorld, table, seed, playerPos.x, playerPos.z);
+    expect(initial.length).toBeGreaterThan(0);
+
+    for (const actor of initial) {
+      for (const poi of coastWorld.pois) {
+        expect(
+          Math.hypot(actor.position.x - poi.position.x, actor.position.z - poi.position.z),
+        ).toBeGreaterThanOrEqual(table.minPoiDistance);
+      }
+    }
+
+    // Mark first actor as dead and advance to despawnCooldownTicks
+    const customTable = { ...table, despawnCooldownTicks: 3, respawnCooldownTicks: 5 };
+    let actors = initial.map((a, idx) => (idx === 0 ? { ...a, hp: 0, state: 'dead' as const } : a));
+
+    for (let tick = 1; tick <= 3; tick++) {
+      const step = stepWildEcosystemRespawn(
+        actors,
+        coastWorld,
+        customTable,
+        seed,
+        tick,
+        playerPos.x,
+        playerPos.z,
+      );
+      actors = [...step.actors];
+      if (tick === 3) {
+        expect(step.despawnedIds).toContain(initial[0].id);
+      }
+    }
+
+    // Advance to respawnCooldownTicks (tick 5) when active count < maxActiveWild
+    const respawnStep = stepWildEcosystemRespawn(
+      actors,
+      coastWorld,
+      customTable,
+      seed,
+      5,
+      playerPos.x,
+      playerPos.z,
+    );
+    expect(respawnStep.spawnedActors.length).toBeGreaterThanOrEqual(1);
+    expect(classifyTileEcology(0, 0, coastWorld.grid)).toBeDefined();
   });
 });

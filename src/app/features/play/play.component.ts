@@ -52,6 +52,7 @@ import {
   sampleTerrainHeight,
   spawnWildEntitiesForWorld,
   stepWildAiActors,
+  stepWildEcosystemRespawn,
 } from '../../game-engine/simulation';
 import { AppIconComponent } from '../../shared/components/icon/app-icon.component';
 import { StatePanelComponent } from '../../shared/components/state-panel/state-panel.component';
@@ -810,7 +811,31 @@ export class PlayComponent implements AfterViewInit {
         velocity: vec3(next.desiredVelocityX, 0, next.desiredVelocityZ),
       });
     }
-    this.wildActors.set(updated);
+
+    const table = getEncounterTableForBiome(world.grid.config.kind);
+    const ecosystem = stepWildEcosystemRespawn(
+      updated,
+      world,
+      table,
+      world.seed,
+      this.wildTick,
+      px,
+      pz,
+      this.solidBlockedTiles,
+    );
+    for (const deadId of ecosystem.despawnedIds) {
+      engine.removeEntity(deadId);
+    }
+    for (const spawned of ecosystem.spawnedActors) {
+      engine.enqueueCommand({
+        type: 'spawn-test-entity',
+        entityId: createEntityId(spawned.id),
+        tag: 'creature',
+        position: spawned.position,
+        collider: { shape: { kind: 'circle', radius: 0.34 }, solid: true },
+      });
+    }
+    this.wildActors.set(ecosystem.actors);
   }
 
   private spawnPlayerAndWildEntities(engine: SimulationEngine, world: WorldDescriptor): void {

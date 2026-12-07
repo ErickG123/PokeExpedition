@@ -3,12 +3,22 @@ import { CoreBiomeKind } from '../../procedural';
 import { GridPoint } from '../../procedural/world/world-generator.model';
 
 export type AiBehaviorState = 'idle' | 'wander' | 'aggro' | 'chase' | 'retreat' | 'return' | 'dead';
+export type EncounterRarity = 'common' | 'uncommon' | 'rare';
+export type EncounterTerrainPreference = 'any' | 'near_water' | 'high_ground' | 'clearing';
+
+export interface EncounterGroupSize {
+  readonly min: number;
+  readonly max: number;
+}
 
 export interface EncounterEntry {
   readonly dexId: number;
   readonly minLevel: number;
   readonly maxLevel: number;
   readonly weight: number;
+  readonly rarity?: EncounterRarity;
+  readonly preferredTerrain?: EncounterTerrainPreference;
+  readonly groupSize?: EncounterGroupSize;
 }
 
 export interface BiomeEncounterTable {
@@ -17,6 +27,7 @@ export interface BiomeEncounterTable {
   readonly minPlayerDistance: number;
   readonly minPoiDistance: number;
   readonly respawnCooldownTicks: number;
+  readonly despawnCooldownTicks?: number;
   readonly entries: readonly EncounterEntry[];
 }
 
@@ -35,6 +46,15 @@ export interface WildActorState {
   readonly cachedPath: readonly GridPoint[];
   readonly desiredVelocityX: number;
   readonly desiredVelocityZ: number;
+  readonly rarity?: EncounterRarity;
+  readonly spawnGroupId?: string;
+  readonly deadTicks?: number;
+}
+
+export interface WildEcosystemStepResult {
+  readonly actors: readonly WildActorState[];
+  readonly spawnedActors: readonly WildActorState[];
+  readonly despawnedIds: readonly string[];
 }
 
 export interface PartySlotMember {
