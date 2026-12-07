@@ -10,9 +10,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AppPreferencesService } from '../../core/services/app-preferences.service';
+import { GameplaySessionService } from '../../core/services/gameplay-session.service';
 import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-resolver.service';
 import { WorldSessionService } from '../../core/services/world-session.service';
 import { ProceduralAudioAdapter } from '../../game-engine/audio';
@@ -66,9 +67,16 @@ import { StatePanelComponent } from '../../shared/components/state-panel/state-p
 export class PlayComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly preferences = inject(AppPreferencesService);
+  private readonly gameplaySession = inject(GameplaySessionService);
   private readonly worldSession = inject(WorldSessionService);
   protected readonly resolver = inject(PokemonAssetResolverService);
+  protected readonly isPreviewSession = signal(
+    this.route.snapshot.queryParamMap.get('preview') === '1',
+  );
+  protected readonly pokeballs = computed(() => this.gameplaySession.state().pokeballs);
+  protected readonly guildGold = computed(() => this.gameplaySession.state().guild.gold);
   private readonly canvasSlot = viewChild.required<ElementRef<HTMLElement>>('canvasSlot');
 
   protected readonly showDiagnostics = signal(
@@ -267,6 +275,16 @@ export class PlayComponent implements AfterViewInit {
 
     // BUG-001: Attach real PMD sprites to spawned wild Pokémon
     this.attachWildSprites();
+    if (!this.isPreviewSession() && this.worldDescriptor) {
+      if (!this.gameplaySession.state().initialized) {
+        void this.gameplaySession.startNewGameWithStarter(
+          bundle.species,
+          this.worldDescriptor.seed,
+          this.worldDescriptor.biomeId,
+          this.worldDescriptor.worldHash,
+        );
+      }
+    }
     this.starterConfirmed.set(true);
   }
 
@@ -290,6 +308,10 @@ export class PlayComponent implements AfterViewInit {
       return;
     }
     const key = event.key.toLowerCase();
+    if (key === 'c') {
+      this.captureTarget();
+      return;
+    }
     if (key === '1' || key === '2' || key === '3' || key === '4') {
       event.preventDefault();
       this.useMoveSlot(Number(key) - 1);
@@ -459,6 +481,9 @@ export class PlayComponent implements AfterViewInit {
       const xpGain = 25 + target.level * 8;
       this.playerXp.update((x) => x + xpGain);
       this.defeatedCount.update((c) => c + 1);
+      if (!this.isPreviewSession()) {
+        this.gameplaySession.recordWildDefeat(xpGain, 15, this.resolver.speciesList());
+      }
       this.combatFeedback.set(
         `${move.name}: -${dmg.damage} HP! ${targetBundle?.species.name ?? target.id} derrotado (+${xpGain} XP)`,
       );
@@ -478,6 +503,49 @@ export class PlayComponent implements AfterViewInit {
             : '';
       this.combatFeedback.set(`${move.name}: -${dmg.damage} HP${effLabel}`);
     }
+  }
+
+  captureTarget(): void {
+    if (!this.starterConfirmed() || this.paused() || !this.engine || !this.worldDescriptor) {
+      return;
+    }
+    const targetId = this.selectedTargetId() ?? this.findClosestWildId();
+    if (!targetId) {
+      this.combatFeedback.set('Nenhum Pokémon selvagem selecionado.');
+      return;
+    }
+    const target = this.wildActors().find((w) => w.id === targetId && w.state !== 'dead');
+    const bundle = target ? this.resolver.resolvePokemon(target.dexId, false) : null;
+    if (!target || !bundle) {
+      return;
+    }
+    const res = this.gameplaySession.recordWildCapture(
+      bundle.species,
+      target.level,
+      target.hp,
+      target.maxHp,
+      this.worldDescriptor.seed,
+      this.wildTick + 1,
+    );
+    if (res.success) {
+      this.audio.playSfx('capture');
+      this.vfxPool.spawn('spark', target.position.x, target.position.y + 0.5, target.position.z);
+      this.combatFeedback.set(`${bundle.species.name} capturado! (${res.probability * 100}%)`);
+      this.engine.removeEntity(target.id);
+      const remaining = this.wildActors().filter((w) => w.id !== target.id);
+      this.wildActors.set(remaining);
+      this.selectTarget(remaining[0]?.id ?? null);
+    } else {
+      this.combatFeedback.set(`${bundle.species.name}: ${res.reason}`);
+    }
+  }
+
+  returnToGuild(): void {
+    if (!this.isPreviewSession() && this.gameplaySession.state().guild.activeSession) {
+      const outcome = this.defeatedCount() > 0 ? 'victory' : 'abandoned';
+      this.gameplaySession.completeExpedition(outcome);
+    }
+    void this.router.navigateByUrl('/guild');
   }
 
   private findClosestWildId(): string | null {

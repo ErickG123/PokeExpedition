@@ -35,7 +35,7 @@
         type="button"
         class="card-action"
         [disabled]="!saveAvailability.hasLocalSave()"
-        routerLink="/play"
+        (click)="continueSavedGame()"
       >
         {{ 'menu.continueGame' | transloco }}
       </button>

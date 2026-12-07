@@ -60,6 +60,14 @@
             <button
               type="button"
               class="btn btn-primary"
+              data-testid="gh-enter-expedition-btn"
+              (click)="enterActiveExpedition()"
+            >
+              Entrar (3D)
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
               data-testid="gh-victory-btn"
               (click)="finishExpedition('victory')"
             >

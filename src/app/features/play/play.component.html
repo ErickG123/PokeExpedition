@@ -108,10 +108,20 @@
       }
     </div>
 
-    <a class="hud-exit-btn" routerLink="/">
-      <app-icon name="close" [size]="16" />
-      <span>{{ 'play.hudExit' | transloco }}</span>
-    </a>
+    <div class="hud-actions-top">
+      <button
+        type="button"
+        class="hud-action-btn"
+        data-testid="play-return-guild-btn"
+        (click)="returnToGuild()"
+      >
+        Guilda ({{ guildGold() }}g · {{ pokeballs() }} Balls)
+      </button>
+      <a class="hud-exit-btn" routerLink="/">
+        <app-icon name="close" [size]="16" />
+        <span>{{ 'play.hudExit' | transloco }}</span>
+      </a>
+    </div>
   </header>
 
   @if (starterConfirmed()) {
@@ -141,6 +151,17 @@
           </span>
         </button>
       }
+      <button
+        type="button"
+        class="skill-slot-btn"
+        [disabled]="paused() || !selectedTarget() || pokeballs() <= 0"
+        data-testid="combat-capture-btn"
+        (click)="captureTarget()"
+      >
+        <span class="skill-key">[C]</span>
+        <span class="skill-name">Capturar</span>
+        <span class="skill-meta">{{ pokeballs() }} Balls</span>
+      </button>
       <button
         type="button"
         class="skill-slot-btn"

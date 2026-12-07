@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { GameplaySessionService } from '../../core/services/gameplay-session.service';
 import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-resolver.service';
 import {
   CollectionState,
@@ -31,6 +32,7 @@ import { ToastService } from '../../shared/services/toast.service';
 export class CollectionComponent implements OnInit {
   private readonly transloco = inject(TranslocoService);
   private readonly resolver = inject(PokemonAssetResolverService);
+  private readonly gameplaySession = inject(GameplaySessionService);
   private readonly toast = inject(ToastService);
 
   private evolutions: readonly PokemonEvolutionChainRecord[] = [];
@@ -177,6 +179,12 @@ export class CollectionComponent implements OnInit {
       }
     } catch {
       this.evolutions = [];
+    }
+
+    const session = this.gameplaySession.state();
+    if (session.initialized && session.collection.roster.length > 0) {
+      this.collection.set(session.collection);
+      return;
     }
 
     const list = this.resolver.speciesList();

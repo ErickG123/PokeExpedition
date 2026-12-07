@@ -1,8 +1,8 @@
 # PokéExpedition v0.3.0 — Advanced Gameplay Execution Status
 
-- **Fase Atual:** `ADV-00` concluída (`CONCLUÍDA`, commit `c30afec`)
+- **Fase Atual:** `ADV-01` concluída (`CONCLUÍDA`)
 - **Último Checkpoint:** Nenhum (Checkpoint 01 ocorre após `ADV-04`)
-- **Próxima Atividade:** `ADV-01 — Consolidação do ciclo principal de gameplay`
+- **Próxima Atividade:** `ADV-02 — Spawn, ecossistema e encontros`
 - **Bloqueio Conhecido:** `npm run test:coverage` requer `@vitest/coverage-v8` no ambiente offline (`ADV-28`).
 
 ---
@@ -26,7 +26,7 @@
 | Fase     | Título                                                | Escopo Principal a Entregar                                                                                                                                           | Dependências       | Status        |
 | :------- | :---------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------- | :------------ |
 | `ADV-00` | Baseline e consolidação das implementações anteriores | Baseline real, rastreabilidade e controle de execução                                                                                                                 | Nenhuma            | **CONCLUÍDA** |
-| `ADV-01` | Consolidação do ciclo principal de gameplay           | Sessão contínua Menu → Guilda → Expedição → Combate → Captura → Retorno sem Dev Tools, com persistência                                                               | `ADV-00`           | Pendente      |
+| `ADV-01` | Consolidação do ciclo principal de gameplay           | Sessão contínua Menu → Guilda → Expedição → Combate → Captura → Retorno sem Dev Tools, com persistência                                                               | `ADV-00`           | **CONCLUÍDA** |
 | `ADV-02` | Spawn, ecossistema e encontros                        | Tabelas por bioma/região/terreno/água, grupos, raros, respawn/despawn e áreas seguras                                                                                 | `ADV-01`           | Pendente      |
 | `ADV-03` | Inteligência artificial avançada                      | Perfis comportamentais (`Pacífico`, `Agressivo`, `Territorial`, `Medroso`, `Protetor`), estados (`Patrol`, `Retreat`, `Flee`, `FollowLeader`) e budget de pathfinding | `ADV-02`           | Pendente      |
 | `ADV-04` | Movimentação e formação de equipes                    | Líder + até 2 seguidores ativos com formações (`Linha`, `Triângulo`, `Livre`, `Defensiva`), troca de líder e recuperação de presos                                    | `ADV-02`, `ADV-03` | Pendente      |

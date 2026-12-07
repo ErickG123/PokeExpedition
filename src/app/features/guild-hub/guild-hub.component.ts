@@ -13,25 +13,20 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AppPreferencesService } from '../../core/services/app-preferences.service';
+import { GameplaySessionService } from '../../core/services/gameplay-session.service';
 import { PokemonAssetResolverService } from '../../core/services/pokemon-asset-resolver.service';
 import { WorldSessionService } from '../../core/services/world-session.service';
 import {
   ExpeditionBiomeKind,
   GUILD_NPCS,
-  GuildBaseState,
   GuildNpcDefinition,
   IdleDurationPreset,
-  IdleSystemState,
   cancelIdleExpedition,
   claimIdleExpedition,
-  completeExpeditionSession,
   createEntityId,
   createGuildHubStations,
-  createInitialGuildState,
-  createInitialIdleState,
   evaluateIdleProgress,
   findNearestInteractableNpc,
-  startExpeditionSession,
   startIdleExpedition,
   vec3,
 } from '../../game-engine/domain';
@@ -55,6 +50,7 @@ export class GuildHubComponent implements AfterViewInit {
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly preferences = inject(AppPreferencesService);
+  private readonly gameplaySession = inject(GameplaySessionService);
   private readonly resolver = inject(PokemonAssetResolverService);
   private readonly worldSession = inject(WorldSessionService);
   private readonly toast = inject(ToastService);
@@ -75,11 +71,11 @@ export class GuildHubComponent implements AfterViewInit {
   readonly biomeOptions: readonly ExpeditionBiomeKind[] = ['forest', 'cave', 'coast'];
   readonly selectedBiome = signal<ExpeditionBiomeKind>('forest');
   readonly seedInput = signal<number>(2026);
-  readonly guildState = signal<GuildBaseState>(createInitialGuildState());
-  readonly idleState = signal<IdleSystemState>(createInitialIdleState());
+  readonly guildState = computed(() => this.gameplaySession.state().guild);
+  readonly idleState = computed(() => this.gameplaySession.state().idle);
   readonly idleDuration = signal<IdleDurationPreset>('short');
   readonly simulatedNowMs = signal<number>(Date.now());
-  readonly partyHpPercent = signal<number>(72);
+  readonly partyHpPercent = computed(() => this.gameplaySession.state().partyHpPercent);
   readonly confirmAbandon = signal<boolean>(false);
 
   readonly nearbyNpc = signal<GuildNpcDefinition | null>(null);
@@ -255,18 +251,24 @@ export class GuildHubComponent implements AfterViewInit {
   }
 
   healParty(): void {
-    this.partyHpPercent.set(100);
+    this.gameplaySession.healParty();
     this.toast.show('Party HP restored to 100%', 'success');
   }
 
   startExpedition(): void {
-    const next = startExpeditionSession(this.guildState(), this.selectedBiome(), this.seedInput());
-    this.guildState.set(next);
+    this.gameplaySession.beginExpedition(this.selectedBiome(), this.seedInput());
     this.confirmAbandon.set(false);
   }
 
+  enterActiveExpedition(): void {
+    const active = this.guildState().activeSession;
+    const biome = active?.biomeId ?? this.selectedBiome();
+    const seed = active?.seed ?? this.seedInput();
+    void this.router.navigate(['/play'], { queryParams: { biome, seed } });
+  }
+
   finishExpedition(outcome: 'victory' | 'defeat' | 'abandoned'): void {
-    this.guildState.update((g) => completeExpeditionSession(g, outcome));
+    this.gameplaySession.completeExpedition(outcome);
     this.confirmAbandon.set(false);
   }
 
@@ -283,25 +285,33 @@ export class GuildHubComponent implements AfterViewInit {
       this.seedInput(),
       busy,
     );
-    this.idleState.set(next);
+    this.gameplaySession.updateGuildAndIdle(this.guildState(), next);
   }
 
   simulateOfflineHours(hours: number): void {
     const targetMs = this.simulatedNowMs() + hours * 3600 * 1000;
     this.simulatedNowMs.set(targetMs);
-    this.idleState.update((st) => evaluateIdleProgress(st, targetMs));
+    this.gameplaySession.updateGuildAndIdle(
+      this.guildState(),
+      evaluateIdleProgress(this.idleState(), targetMs),
+    );
   }
 
   claimIdle(): void {
     const res = claimIdleExpedition(this.idleState(), this.simulatedNowMs());
-    this.idleState.set(res.updatedState);
+    const nextGuild = res.claimed
+      ? { ...this.guildState(), gold: this.guildState().gold + res.goldAwarded }
+      : this.guildState();
+    this.gameplaySession.updateGuildAndIdle(nextGuild, res.updatedState);
     if (res.claimed) {
-      this.guildState.update((g) => ({ ...g, gold: g.gold + res.goldAwarded }));
       this.toast.show(`Idle claimed: +${res.goldAwarded}g, +${res.xpAwarded} XP`, 'success');
     }
   }
 
   cancelIdle(): void {
-    this.idleState.update((st) => cancelIdleExpedition(st));
+    this.gameplaySession.updateGuildAndIdle(
+      this.guildState(),
+      cancelIdleExpedition(this.idleState()),
+    );
   }
 }

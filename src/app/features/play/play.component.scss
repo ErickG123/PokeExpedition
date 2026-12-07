@@ -316,6 +316,12 @@
   color: var(--text-muted);
 }
 
+.hud-actions-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .combat-feedback-pill {
   position: absolute;
   left: 50%;
@@ -332,6 +338,12 @@
 }
 
 @media (max-width: 640px) {
+  .hud-actions-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
   .combat-feedback-pill {
     top: 8.2rem;
   }
