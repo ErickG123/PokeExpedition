@@ -267,11 +267,27 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     }
 
     const chunks = buildTerrainChunkMeshes(world.grid);
+    const detailTexKey = `terrain-detail-${world.grid.config.kind}`;
+    const detailTex = this.textureCache.acquire(detailTexKey, () => {
+      const preset = TEXTURE_PRESETS[0];
+      const buf = generateTextureBuffer(
+        { ...preset.recipe, resolution: 128 },
+        createSeedValue(2026),
+      );
+      const tex = new THREE.DataTexture(buf.rgba, buf.width, buf.height, THREE.RGBAFormat);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(14, 14);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    });
     const terrainMat = this.materialCache.acquire(
       `terrain-mat-${world.grid.config.kind}`,
       () =>
         new THREE.MeshStandardMaterial({
           vertexColors: true,
+          map: detailTex,
           roughness: 0.92,
           metalness: 0.02,
         }),

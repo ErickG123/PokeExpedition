@@ -299,17 +299,72 @@ export function buildTerrainChunkMeshes(grid: WorldGrid): readonly TerrainChunkM
           uvs[vIdx * 2] = (startX + vx) / grid.width;
           uvs[vIdx * 2 + 1] = (startZ + vz) / grid.height;
 
-          const rgb = tile.water
-            ? waterRgb
-            : tile.height > grid.config.heightScale * 0.55
-              ? highRgb
-              : tile.height > 0.25
-                ? midRgb
-                : lowRgb;
+          // Continuous world-space macro/micro noise + soft surface & path blending (zero chunk seams)
+          const gxGlobal = startX + vx;
+          const gzGlobal = startZ + vz;
+          const macro = fbm2D(grid.seed, gxGlobal * 0.085, gzGlobal * 0.085, { octaves: 3 });
+          const micro = fbm2D(grid.seed, gxGlobal * 0.34 + 17.3, gzGlobal * 0.34 + 9.1, {
+            octaves: 2,
+          });
+          const heightT = Math.max(
+            0,
+            Math.min(1, tile.height / Math.max(0.25, grid.config.heightScale)),
+          );
 
-          colors[vIdx * 3] = rgb.r / 255;
-          colors[vIdx * 3 + 1] = rgb.g / 255;
-          colors[vIdx * 3 + 2] = rgb.b / 255;
+          // Smooth height-band interpolation between low -> mid -> high
+          let r: number;
+          let g: number;
+          let b: number;
+          if (tile.water) {
+            r = waterRgb.r;
+            g = waterRgb.g;
+            b = waterRgb.b;
+          } else if (heightT < 0.5) {
+            const k = heightT * 2;
+            r = lowRgb.r + (midRgb.r - lowRgb.r) * k;
+            g = lowRgb.g + (midRgb.g - lowRgb.g) * k;
+            b = lowRgb.b + (midRgb.b - lowRgb.b) * k;
+          } else {
+            const k = (heightT - 0.5) * 2;
+            r = midRgb.r + (highRgb.r - midRgb.r) * k;
+            g = midRgb.g + (highRgb.g - midRgb.g) * k;
+            b = midRgb.b + (highRgb.b - midRgb.b) * k;
+          }
+
+          // Soft dirt path & neighbor edge blending so WorldSnapshot A* paths read clearly
+          if (!tile.water) {
+            let dirtWeight = tile.surfaceKind === 'dirt' ? 0.85 : 0;
+            if (dirtWeight === 0) {
+              const left = gx > 0 ? grid.tiles[idxOf(gx - 1, gz, grid.width)] : undefined;
+              const right =
+                gx < grid.width - 1 ? grid.tiles[idxOf(gx + 1, gz, grid.width)] : undefined;
+              const up = gz > 0 ? grid.tiles[idxOf(gx, gz - 1, grid.width)] : undefined;
+              const down =
+                gz < grid.height - 1 ? grid.tiles[idxOf(gx, gz + 1, grid.width)] : undefined;
+              if (
+                left?.surfaceKind === 'dirt' ||
+                right?.surfaceKind === 'dirt' ||
+                up?.surfaceKind === 'dirt' ||
+                down?.surfaceKind === 'dirt'
+              ) {
+                dirtWeight = 0.32;
+              }
+            }
+            if (dirtWeight > 0) {
+              const dirtR = grid.config.kind === 'cave' ? 112 : 174;
+              const dirtG = grid.config.kind === 'cave' ? 102 : 142;
+              const dirtB = grid.config.kind === 'cave' ? 132 : 98;
+              r = r + (dirtR - r) * dirtWeight;
+              g = g + (dirtG - g) * dirtWeight;
+              b = b + (dirtB - b) * dirtWeight;
+            }
+          }
+
+          // Apply continuous macro/micro tonal variation
+          const shade = 0.88 + macro * 0.16 + (micro - 0.5) * 0.1;
+          colors[vIdx * 3] = Math.max(0, Math.min(1, (r * shade) / 255));
+          colors[vIdx * 3 + 1] = Math.max(0, Math.min(1, (g * shade) / 255));
+          colors[vIdx * 3 + 2] = Math.max(0, Math.min(1, (b * shade) / 255));
         }
       }
 
