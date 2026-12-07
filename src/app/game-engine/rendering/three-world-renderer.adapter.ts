@@ -77,6 +77,9 @@ export class ThreeWorldRendererAdapter implements RendererPort {
   private fallbackGroundMesh: THREE.Mesh | null = null;
   private waterMesh: THREE.Mesh | null = null;
   private waterBaseY = 0.14;
+  private ambientPoints: THREE.Points | null = null;
+  private ambientPositions: Float32Array | null = null;
+  private reducedMotion = false;
   private elapsedVisualSeconds = 0;
 
   private playerSpriteForm: PokemonSpriteFormManifest | null = null;
@@ -215,6 +218,13 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     }
   }
 
+  setReducedMotion(reduced: boolean): void {
+    this.reducedMotion = reduced;
+    if (this.ambientPoints) {
+      this.ambientPoints.visible = !reduced && this.qualityPreset !== 'low';
+    }
+  }
+
   /** Mounts an immutable, versioned WorldSnapshot directly into the renderer. */
   mountWorldSnapshot(snapshot: WorldSnapshot): void {
     this.mountWorldDescriptor(snapshot.descriptor);
@@ -252,6 +262,7 @@ export class ThreeWorldRendererAdapter implements RendererPort {
 
     this.activeWorldDescriptor = world;
     this.applyVisualProfile(getVisualArtProfile(world.grid.config.kind));
+    this.ensureAmbientParticles(world.grid.config.kind);
 
     // Remove legacy flat fallback ground plane
     if (this.fallbackGroundMesh) {
@@ -516,6 +527,7 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       this.waterMesh.position.y =
         this.waterBaseY + Math.sin(this.elapsedVisualSeconds * 1.8) * 0.025;
     }
+    this.updateAmbientParticles(dtSeconds);
 
     this.syncEntities(snapshot);
     this.updatePlayerSpriteAnimation(snapshot, dtSeconds);
@@ -560,6 +572,14 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     this.canvas.removeEventListener('wheel', this.onWheel);
     this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
+
+    if (this.ambientPoints) {
+      this.scene.remove(this.ambientPoints);
+      this.ambientPoints.geometry.dispose();
+      (this.ambientPoints.material as THREE.Material).dispose();
+      this.ambientPoints = null;
+      this.ambientPositions = null;
+    }
 
     for (const entry of this.entityVisuals.values()) {
       this.scene.remove(entry.group);
@@ -730,6 +750,56 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       this.cameraTarget.z + CAMERA_OFFSET.z,
     );
     this.camera.lookAt(this.cameraTarget.x, this.cameraTarget.y, this.cameraTarget.z);
+  }
+
+  private ensureAmbientParticles(biomeKind: string): void {
+    if (this.ambientPoints) {
+      this.scene.remove(this.ambientPoints);
+      this.ambientPoints.geometry.dispose();
+      (this.ambientPoints.material as THREE.Material).dispose();
+      this.ambientPoints = null;
+    }
+    const count = 48;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (((i * 37) % 40) - 20) * 1.2;
+      positions[i * 3 + 1] = 0.6 + ((i * 19) % 24) * 0.14;
+      positions[i * 3 + 2] = (((i * 53) % 40) - 20) * 1.2;
+    }
+    this.ambientPositions = positions;
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const color = biomeKind === 'cave' ? '#8ec5ff' : biomeKind === 'coast' ? '#e6f7ff' : '#d8f5a2';
+    const mat = new THREE.PointsMaterial({
+      color,
+      size: 0.18,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false,
+    });
+    this.ambientPoints = new THREE.Points(geom, mat);
+    this.ambientPoints.visible = !this.reducedMotion && this.qualityPreset !== 'low';
+    this.scene.add(this.ambientPoints);
+  }
+
+  private updateAmbientParticles(dtSeconds: number): void {
+    if (!this.ambientPoints || !this.ambientPositions || !this.ambientPoints.visible) {
+      return;
+    }
+    const attr = this.ambientPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const arr = this.ambientPositions;
+    const count = arr.length / 3;
+    for (let i = 0; i < count; i++) {
+      const idx = i * 3;
+      arr[idx] += Math.sin(this.elapsedVisualSeconds + i) * dtSeconds * 0.35;
+      arr[idx + 1] -= dtSeconds * 0.25;
+      if (arr[idx + 1] < 0.2) {
+        arr[idx + 1] = 4.2;
+        arr[idx] = this.cameraTarget.x + (((i * 37) % 36) - 18);
+        arr[idx + 2] = this.cameraTarget.z + (((i * 53) % 36) - 18);
+      }
+    }
+    attr.needsUpdate = true;
   }
 
   private syncEntities(snapshot: SimulationSnapshot): void {

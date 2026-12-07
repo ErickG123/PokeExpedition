@@ -195,6 +195,7 @@ export class PlayComponent implements AfterViewInit {
       muted: false,
     });
     this.vfxPool.setReducedMotion(this.preferences.reducedMotion());
+    this.renderer?.setReducedMotion(this.preferences.reducedMotion());
     this.audio.playSfx('ui-click');
     this.renderer?.setPlayerSpriteForm(bundle.activeForm, this.selectedStarterDexId());
     this.starterConfirmed.set(true);

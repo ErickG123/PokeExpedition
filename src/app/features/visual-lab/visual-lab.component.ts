@@ -115,12 +115,17 @@ export class VisualLabComponent implements AfterViewInit, OnDestroy {
 
   selectBiome(kind: CoreBiomeKind): void {
     this.selectedBiome.set(kind);
+    this.resetProfileToBiome(kind);
+    this.loadBiomeScene(kind);
+  }
+
+  resetProfileToBiome(kind: CoreBiomeKind = this.selectedBiome()): void {
     const profile = getVisualArtProfile(kind);
     this.sunIntensity.set(profile.sunIntensity);
     this.hemiIntensity.set(profile.hemiIntensity);
     this.exposure.set(profile.exposure);
     this.fogFar.set(profile.fogFar);
-    this.loadBiomeScene(kind);
+    this.applyCurrentProfile();
   }
 
   selectQuality(preset: QualityPreset): void {
