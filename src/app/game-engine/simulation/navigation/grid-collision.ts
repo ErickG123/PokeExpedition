@@ -1,6 +1,11 @@
 import { WorldGrid, findPathAStar } from '../../procedural';
-import { GridPoint } from '../../procedural/world/world-generator.model';
-import { ClickToMoveState, ClickToMoveStepResult, GridMoveResult } from './grid-collision.model';
+import { GridPoint, WorldDescriptor } from '../../procedural/world/world-generator.model';
+import {
+  ClickToMoveState,
+  ClickToMoveStepResult,
+  GridMoveResult,
+  WorldCircleCollider,
+} from './grid-collision.model';
 
 export function worldToGrid(worldX: number, worldZ: number, grid: WorldGrid): GridPoint {
   const tx = Math.max(0, Math.min(grid.width - 1, Math.round(worldX + grid.width / 2)));
@@ -191,5 +196,152 @@ export function computeClickToMoveStep(
     vz: (dz / dist) * speed,
     nextState: state,
     replanned: false,
+  };
+}
+
+/**
+ * Builds physical circle colliders from WorldDescriptor placements.
+ * Tree colliders use trunk radius (~0.36) rather than canopy radius so players can walk under canopies.
+ */
+export function buildWorldCircleColliders(world: WorldDescriptor): readonly WorldCircleCollider[] {
+  const colliders: WorldCircleCollider[] = [];
+  for (const p of world.placements) {
+    if (!p.solid) continue;
+    const isTree = p.presetId.startsWith('tree-');
+    const physicalRadius = isTree
+      ? 0.36
+      : p.presetId === 'bush'
+        ? 0.32
+        : p.presetId === 'chest'
+          ? 0.42
+          : Math.max(0.28, Math.min(0.6, p.colliderRadius * 0.72));
+    colliders.push({
+      id: p.id,
+      presetId: p.presetId,
+      x: p.position.x,
+      z: p.position.z,
+      radius: physicalRadius,
+    });
+  }
+  return colliders;
+}
+
+function isPositionValidWithColliders(
+  worldX: number,
+  worldZ: number,
+  entityRadius: number,
+  grid: WorldGrid,
+  colliders: readonly WorldCircleCollider[],
+): boolean {
+  if (!isCircleWalkable(worldX, worldZ, entityRadius, grid)) {
+    return false;
+  }
+  for (let i = 0; i < colliders.length; i++) {
+    const c = colliders[i];
+    const minDist = entityRadius + c.radius;
+    const dx = worldX - c.x;
+    const dz = worldZ - c.z;
+    if (dx * dx + dz * dz < minDist * minDist) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Sub-stepped circle movement resolution with smooth tangential sliding against
+ * terrain water/walls and physical trunk/rock circle colliders (prevents tunneling & jitter).
+ */
+export function resolveEntityCircleMovement(
+  posX: number,
+  posZ: number,
+  vx: number,
+  vz: number,
+  dtSeconds: number,
+  entityRadius: number,
+  grid: WorldGrid,
+  colliders: readonly WorldCircleCollider[],
+): GridMoveResult {
+  const clampedDt = Math.min(0.05, Math.max(0, dtSeconds));
+  const totalDx = vx * clampedDt;
+  const totalDz = vz * clampedDt;
+  const totalDist = Math.hypot(totalDx, totalDz);
+
+  if (totalDist < 1e-6) {
+    return {
+      x: posX,
+      z: posZ,
+      y: sampleTerrainHeight(posX, posZ, grid),
+      blockedX: false,
+      blockedZ: false,
+    };
+  }
+
+  const steps = Math.max(1, Math.ceil(totalDist / 0.16));
+  const stepDx = totalDx / steps;
+  const stepDz = totalDz / steps;
+
+  let curX = posX;
+  let curZ = posZ;
+  let blockedX = false;
+  let blockedZ = false;
+
+  for (let s = 0; s < steps; s++) {
+    const nextX = curX + stepDx;
+    const nextZ = curZ + stepDz;
+    if (isPositionValidWithColliders(nextX, nextZ, entityRadius, grid, colliders)) {
+      curX = nextX;
+      curZ = nextZ;
+      continue;
+    }
+
+    // Axis-separated sliding
+    if (
+      Math.abs(stepDx) > 1e-6 &&
+      isPositionValidWithColliders(nextX, curZ, entityRadius, grid, colliders)
+    ) {
+      curX = nextX;
+      blockedZ = true;
+    } else if (
+      Math.abs(stepDz) > 1e-6 &&
+      isPositionValidWithColliders(curX, nextZ, entityRadius, grid, colliders)
+    ) {
+      curZ = nextZ;
+      blockedX = true;
+    } else {
+      // Tangential push-out along nearest collider normal for smooth circular sliding around trunks/rocks
+      let slid = false;
+      for (let i = 0; i < colliders.length; i++) {
+        const c = colliders[i];
+        const nx = nextX - c.x;
+        const nz = nextZ - c.z;
+        const dist = Math.hypot(nx, nz);
+        const minDist = entityRadius + c.radius;
+        if (dist > 1e-4 && dist < minDist) {
+          const ux = nx / dist;
+          const uz = nz / dist;
+          const pushX = c.x + ux * (minDist + 0.005);
+          const pushZ = c.z + uz * (minDist + 0.005);
+          if (isPositionValidWithColliders(pushX, pushZ, entityRadius, grid, colliders)) {
+            curX = pushX;
+            curZ = pushZ;
+            slid = true;
+            break;
+          }
+        }
+      }
+      if (!slid) {
+        blockedX = true;
+        blockedZ = true;
+      }
+    }
+  }
+
+  return {
+    x: curX,
+    z: curZ,
+    y: sampleTerrainHeight(curX, curZ, grid),
+    blockedX,
+    blockedZ,
   };
 }

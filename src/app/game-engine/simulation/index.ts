@@ -4,6 +4,7 @@ export * from './ai/party-formation.system';
 export * from './ai/wild-ai.system';
 export * from './combat/combat.model';
 export * from './combat/combat-resolver';
+export * from './combat/moveset-resolver';
 export * from './combat/type-effectiveness';
 export * from './fixed-timestep-clock';
 export * from './navigation/grid-collision.model';

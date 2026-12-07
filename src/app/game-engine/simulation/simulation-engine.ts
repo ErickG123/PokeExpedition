@@ -5,6 +5,7 @@ import {
   ScheduledCommand,
   SeedValue,
   SimulationSnapshot,
+  Vec3,
   WorldState,
   createInitialClockState,
   createRandomStream,
@@ -119,6 +120,41 @@ export class SimulationEngine {
 
   getWorldState(): WorldState {
     return this.world;
+  }
+
+  /** Updates an entity's authoritative position (e.g. after sub-stepped collision/grounding). */
+  setEntityPosition(entityId: string, position: Vec3): void {
+    const existing = this.world.entities[entityId];
+    if (!existing) {
+      return;
+    }
+    this.world = {
+      ...this.world,
+      entities: {
+        ...this.world.entities,
+        [entityId]: {
+          ...existing,
+          transform: {
+            ...existing.transform,
+            position,
+          },
+        },
+      },
+    };
+  }
+
+  /** Removes an entity from the authoritative world state (e.g. defeated or captured). */
+  removeEntity(entityId: string): void {
+    if (!this.world.entities[entityId]) {
+      return;
+    }
+    const nextEntities = { ...this.world.entities };
+    delete nextEntities[entityId];
+    this.world = {
+      ...this.world,
+      entities: nextEntities,
+      entityOrder: this.world.entityOrder.filter((id) => id !== entityId),
+    };
   }
 
   getSnapshot(interpolationAlpha = this.clock.getInterpolationAlpha()): SimulationSnapshot {

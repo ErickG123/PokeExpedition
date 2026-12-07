@@ -27,6 +27,7 @@ import {
 } from '../procedural';
 import {
   advanceSpritePlayback,
+  buildWorldCircleColliders,
   createInitialPlaybackState,
   resolveSpriteAnimation,
   vectorToPmdDirection,
@@ -76,6 +77,7 @@ export class ThreeWorldRendererAdapter implements RendererPort {
   private readonly debugGroup = new THREE.Group();
   private fallbackGroundMesh: THREE.Mesh | null = null;
   private waterMesh: THREE.Mesh | null = null;
+  private waterTexture: THREE.Texture | null = null;
   private waterBaseY = 0.14;
   private ambientPoints: THREE.Points | null = null;
   private ambientPositions: Float32Array | null = null;
@@ -85,6 +87,16 @@ export class ThreeWorldRendererAdapter implements RendererPort {
   private playerSpriteForm: PokemonSpriteFormManifest | null = null;
   private playerSpriteAdapter: PokemonSpriteBillboardAdapter | null = null;
   private playerPlayback: SpritePlaybackState | null = null;
+  private readonly wildSpriteAdapters = new Map<
+    string,
+    {
+      adapter: PokemonSpriteBillboardAdapter;
+      form: PokemonSpriteFormManifest;
+      playback: SpritePlaybackState;
+    }
+  >();
+  private selectedTargetEntityId: string | null = null;
+  private targetRingMesh: THREE.Mesh | null = null;
 
   private renderer: THREE.WebGLRenderer | null = null;
   private hemiLight: THREE.HemisphereLight | null = null;
@@ -218,6 +230,55 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     }
   }
 
+  /** Attaches a real imported PMD sprite form to a wild Pokémon entity. */
+  setWildSpriteForm(entityId: string, form: PokemonSpriteFormManifest, speciesId?: number): void {
+    let entry = this.wildSpriteAdapters.get(entityId);
+    if (!entry) {
+      const adapter = new PokemonSpriteBillboardAdapter(this.textureCache, {
+        baseHeightUnits: 1.25,
+        castShadow: false,
+      });
+      entry = {
+        adapter,
+        form,
+        playback: createInitialPlaybackState(form, 'idle'),
+      };
+      this.wildSpriteAdapters.set(entityId, entry);
+    } else {
+      entry.form = form;
+      entry.playback = createInitialPlaybackState(form, 'idle');
+    }
+    entry.adapter.setSpeciesAnchor(speciesId);
+
+    const visual = this.entityVisuals.get(entityId);
+    if (visual) {
+      visual.group.clear();
+      visual.group.add(entry.adapter.getObject3D());
+    }
+  }
+
+  /** Highlights the currently targeted wild Pokémon with a ground selection ring. */
+  setSelectedTargetEntityId(entityId: string | null): void {
+    this.selectedTargetEntityId = entityId;
+    if (!this.targetRingMesh) {
+      const ringGeom = new THREE.RingGeometry(0.55, 0.72, 24);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xffd166,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+      });
+      this.targetRingMesh = new THREE.Mesh(ringGeom, ringMat);
+      this.targetRingMesh.rotation.x = -Math.PI / 2;
+      this.targetRingMesh.visible = false;
+      this.scene.add(this.targetRingMesh);
+    }
+    if (!entityId) {
+      this.targetRingMesh.visible = false;
+    }
+  }
+
   setReducedMotion(reduced: boolean): void {
     this.reducedMotion = reduced;
     if (this.ambientPoints) {
@@ -311,23 +372,38 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       this.terrainGroup.add(mesh);
     }
 
-    // Stylized water plane
+    // Stylized water plane: static Y & static horizontal footprint (no shoreline pulsing), continuous UV scroll
     if (this.waterMesh) {
       this.scene.remove(this.waterMesh);
       this.waterMesh.geometry.dispose();
       this.waterMesh = null;
     }
     this.waterBaseY = Math.max(0.04, world.grid.config.waterLevel - 0.06);
+    const waterPreset = TEXTURE_PRESETS.find((p) => p.kind === 'water') ?? TEXTURE_PRESETS[0];
+    this.waterTexture = this.textureCache.acquire(`water-tex-${world.grid.config.kind}`, () => {
+      const buf = generateTextureBuffer(
+        { ...waterPreset.recipe, resolution: 128 },
+        createSeedValue(2026),
+      );
+      const tex = new THREE.DataTexture(buf.rgba, buf.width, buf.height, THREE.RGBAFormat);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(16, 16);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    });
     const waterGeom = new THREE.PlaneGeometry(world.grid.width, world.grid.height);
     const waterMat = this.materialCache.acquire(
       `water-mat-${world.grid.config.kind}`,
       () =>
         new THREE.MeshStandardMaterial({
           color: new THREE.Color(world.grid.config.palette.waterColorHex),
+          map: this.waterTexture,
           roughness: 0.25,
           metalness: 0.1,
           transparent: true,
-          opacity: 0.82,
+          opacity: 0.84,
         }),
     );
     const water = new THREE.Mesh(waterGeom, waterMat);
@@ -336,6 +412,9 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     water.receiveShadow = true;
     this.waterMesh = water;
     this.scene.add(water);
+
+    // Collision Inspector rings inside debugGroup (visible only when ?debug=1 & Grade Debug enabled)
+    this.rebuildColliderDebugRings(world);
 
     // Constrain camera bounds inside map perimeter so outer void is avoided
     const halfW = world.grid.width / 2;
@@ -523,14 +602,16 @@ export class ThreeWorldRendererAdapter implements RendererPort {
     this.lastRenderTimeMs = nowMs;
 
     this.elapsedVisualSeconds += dtSeconds;
-    if (this.waterMesh) {
-      this.waterMesh.position.y =
-        this.waterBaseY + Math.sin(this.elapsedVisualSeconds * 1.8) * 0.025;
+    if (this.waterTexture && !this.reducedMotion && this.qualityPreset !== 'low') {
+      this.waterTexture.offset.x = (this.waterTexture.offset.x + dtSeconds * 0.025) % 1;
+      this.waterTexture.offset.y = (this.waterTexture.offset.y + dtSeconds * 0.015) % 1;
     }
     this.updateAmbientParticles(dtSeconds);
 
     this.syncEntities(snapshot);
     this.updatePlayerSpriteAnimation(snapshot, dtSeconds);
+    this.updateWildSpriteAnimations(snapshot, dtSeconds);
+    this.updateTargetRing(snapshot);
 
     // Follow player entity smoothly without mutating domain
     const player = snapshot.entities.find((e) => e.tag === 'player') ?? snapshot.entities[0];
@@ -580,6 +661,17 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       this.ambientPoints = null;
       this.ambientPositions = null;
     }
+
+    if (this.targetRingMesh) {
+      this.scene.remove(this.targetRingMesh);
+      this.targetRingMesh.geometry.dispose();
+      (this.targetRingMesh.material as THREE.Material).dispose();
+      this.targetRingMesh = null;
+    }
+    for (const entry of this.wildSpriteAdapters.values()) {
+      entry.adapter.dispose();
+    }
+    this.wildSpriteAdapters.clear();
 
     for (const entry of this.entityVisuals.values()) {
       this.scene.remove(entry.group);
@@ -830,7 +922,10 @@ export class ThreeWorldRendererAdapter implements RendererPort {
       const iz = entry.prevPosition.z + (entry.currPosition.z - entry.prevPosition.z) * alpha;
 
       entry.group.position.set(ix, iy, iz);
-      if (entity.id !== 'player-1' || !this.playerSpriteAdapter) {
+      const isSpriteEntity =
+        (entity.id === 'player-1' && this.playerSpriteAdapter !== null) ||
+        this.wildSpriteAdapters.has(entity.id);
+      if (!isSpriteEntity) {
         entry.group.rotation.y = entity.transform.rotationYRadians;
       } else {
         entry.group.rotation.y = 0;
@@ -845,7 +940,92 @@ export class ThreeWorldRendererAdapter implements RendererPort {
           this.materialCache.release(key);
         }
         this.entityVisuals.delete(id);
+        const wildEntry = this.wildSpriteAdapters.get(id);
+        if (wildEntry) {
+          wildEntry.adapter.dispose();
+          this.wildSpriteAdapters.delete(id);
+        }
       }
+    }
+  }
+
+  private updateWildSpriteAnimations(snapshot: SimulationSnapshot, dtSeconds: number): void {
+    for (const entity of snapshot.entities) {
+      if (entity.id === 'player-1') continue;
+      const wild = this.wildSpriteAdapters.get(entity.id);
+      if (!wild) continue;
+
+      const speedSq = entity.velocity.x * entity.velocity.x + entity.velocity.z * entity.velocity.z;
+      const desiredState: LogicalAnimationState = speedSq > 0.01 ? 'walk' : 'idle';
+      let playback = wild.playback;
+      if (playback.logicalState !== desiredState) {
+        const resolved = resolveSpriteAnimation(wild.form, desiredState);
+        playback = {
+          ...playback,
+          logicalState: desiredState,
+          resolvedAnimationName: resolved?.spec.name ?? playback.resolvedAnimationName,
+          usedFallback: resolved?.usedFallback ?? true,
+          frameIndex: 0,
+          tickAccumulator: 0,
+        };
+      }
+      const nextDir =
+        speedSq > 0.01
+          ? vectorToPmdDirection(entity.velocity.x, entity.velocity.z, 8)
+          : playback.direction;
+      playback = advanceSpritePlayback({ ...playback, direction: nextDir }, wild.form, dtSeconds);
+      wild.playback = playback;
+
+      const resolved = resolveSpriteAnimation(wild.form, playback.logicalState);
+      if (resolved) {
+        wild.adapter.applyFrame(resolved.spec, playback.direction, playback.frameIndex);
+      }
+      wild.adapter.orientTowardCamera(this.camera);
+    }
+  }
+
+  private updateTargetRing(snapshot: SimulationSnapshot): void {
+    if (!this.targetRingMesh) return;
+    if (!this.selectedTargetEntityId) {
+      this.targetRingMesh.visible = false;
+      return;
+    }
+    const target = snapshot.entities.find((e) => e.id === this.selectedTargetEntityId);
+    if (!target) {
+      this.targetRingMesh.visible = false;
+      return;
+    }
+    this.targetRingMesh.visible = true;
+    this.targetRingMesh.position.set(
+      target.transform.position.x,
+      target.transform.position.y + 0.04,
+      target.transform.position.z,
+    );
+  }
+
+  private rebuildColliderDebugRings(world: WorldDescriptor): void {
+    for (const child of [...this.debugGroup.children]) {
+      if (child.name === 'collider-ring') {
+        const mesh = child as THREE.Mesh;
+        mesh.geometry.dispose();
+        (mesh.material as THREE.Material).dispose();
+        this.debugGroup.remove(mesh);
+      }
+    }
+    const colliders = buildWorldCircleColliders(world);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xff6b6b,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.78,
+    });
+    for (const c of colliders) {
+      const geom = new THREE.RingGeometry(Math.max(0.05, c.radius - 0.06), c.radius, 18);
+      const mesh = new THREE.Mesh(geom, ringMat);
+      mesh.name = 'collider-ring';
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(c.x, 0.06, c.z);
+      this.debugGroup.add(mesh);
     }
   }
 
@@ -937,6 +1117,17 @@ export class ThreeWorldRendererAdapter implements RendererPort {
 
       group.add(baseMesh, bodyMesh);
     } else if (entity.tag === 'creature') {
+      const wildEntry = this.wildSpriteAdapters.get(entity.id);
+      if (wildEntry) {
+        group.add(wildEntry.adapter.getObject3D());
+        return {
+          group,
+          tag: entity.tag,
+          keys,
+          prevPosition: entity.transform.position,
+          currPosition: entity.transform.position,
+        };
+      }
       const key = 'creature-prism';
       keys.push(key);
 

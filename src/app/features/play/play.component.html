@@ -89,6 +89,23 @@
         <app-icon name="leaf" [size]="16" />
         <span>{{ 'biomeEditor.biomes.forest' | transloco }}</span>
       </div>
+      @if (selectedTarget(); as target) {
+        <div class="hud-target-card" data-testid="hud-target-card">
+          @if (target.portrait) {
+            <img [src]="target.portrait" [alt]="target.name" class="hud-starter-portrait" />
+          }
+          <div class="hud-starter-meta">
+            <strong>{{ target.name }} · Lv.{{ target.level }}</strong>
+            <div class="hud-hp-track">
+              <div
+                class="hud-hp-fill hud-hp-fill--target"
+                [style.width.%]="(target.hp / target.maxHp) * 100"
+              ></div>
+            </div>
+            <span class="hud-hp-text">{{ target.hp }} / {{ target.maxHp }} HP</span>
+          </div>
+        </div>
+      }
     </div>
 
     <a class="hud-exit-btn" routerLink="/">
@@ -96,6 +113,49 @@
       <span>{{ 'play.hudExit' | transloco }}</span>
     </a>
   </header>
+
+  @if (starterConfirmed()) {
+    <div
+      class="combat-skill-bar"
+      data-testid="combat-skill-bar"
+      role="toolbar"
+      aria-label="Combat skills"
+    >
+      @for (move of equippedMoves(); track move.id; let i = $index) {
+        <button
+          type="button"
+          class="skill-slot-btn"
+          [disabled]="paused() || (moveCooldowns()[i] ?? 0) > 0"
+          [attr.data-testid]="'skill-slot-' + i"
+          [title]="move.name + ' (' + move.type + ' · ' + move.range + 'm)'"
+          (click)="useMoveSlot(i)"
+        >
+          <span class="skill-key">[{{ i + 1 }}]</span>
+          <span class="skill-name">{{ move.name }}</span>
+          <span class="skill-meta">
+            @if ((moveCooldowns()[i] ?? 0) > 0) {
+              {{ moveCooldowns()[i] }}s
+            } @else {
+              {{ move.type }} · {{ move.power }}
+            }
+          </span>
+        </button>
+      }
+      <button
+        type="button"
+        class="skill-slot-btn"
+        data-testid="cycle-target-btn"
+        (click)="cycleTarget()"
+      >
+        <span class="skill-key">[Tab]</span>
+        <span class="skill-name">Alvo ({{ wildActors().length }})</span>
+      </button>
+    </div>
+  }
+
+  @if (combatFeedback(); as fb) {
+    <div class="combat-feedback-pill" data-testid="combat-feedback">{{ fb }}</div>
+  }
 
   @if (starterConfirmed()) {
     <div

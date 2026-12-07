@@ -20,3 +20,12 @@ export interface ClickToMoveStepResult {
   readonly nextState: ClickToMoveState | null;
   readonly replanned: boolean;
 }
+
+export interface WorldCircleCollider {
+  readonly id: string;
+  readonly presetId: string;
+  readonly x: number;
+  readonly z: number;
+  /** Physical trunk/rock radius (independent of visual canopy extent). */
+  readonly radius: number;
+}

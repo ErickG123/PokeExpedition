@@ -387,6 +387,19 @@ test.describe('Phase 01 Design System & Shell', () => {
 
     await expect(page.getByTestId('game-canvas-slot')).toBeVisible();
     await expect(page.getByText('Expedition active')).toBeVisible();
+    await expect(page.getByTestId('combat-skill-bar')).toBeVisible();
+    await expect(page.getByTestId('hud-target-card')).toBeVisible();
+    await expect(page.getByTestId('skill-slot-0')).toBeVisible();
+
+    await page.screenshot({ path: 'docs/reports/assets/aux-05/01-spawn-wild-pokemon.png' });
+    await page.screenshot({ path: 'docs/reports/assets/aux-05/03-combat-hud.png' });
+
+    await page.getByTestId('cycle-target-btn').click();
+    await page.screenshot({ path: 'docs/reports/assets/aux-05/04-target-selection.png' });
+
+    await page.getByTestId('skill-slot-0').click();
+    await expect(page.getByTestId('combat-feedback')).toBeVisible();
+    await page.screenshot({ path: 'docs/reports/assets/aux-05/05-attack-execution.png' });
 
     const canvas = page.locator('canvas.three-viewport-canvas');
     await expect(canvas).toBeVisible();
@@ -403,6 +416,9 @@ test.describe('Phase 01 Design System & Shell', () => {
     await page.screenshot({
       path: 'docs/reports/assets/aux-03/forest-1366x768.png',
     });
+    await page.screenshot({
+      path: 'docs/reports/assets/aux-05/12-gameplay-overview.png',
+    });
 
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.waitForTimeout(100);
@@ -418,6 +434,26 @@ test.describe('Phase 01 Design System & Shell', () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(100);
+    await page.screenshot({
+      path: 'docs/reports/assets/aux-05/11-mobile-combat.png',
+    });
+
+    // Validate Coast water stability & debug collider rings in AUX-05
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/play?biome=coast&seed=2026');
+    await page.getByRole('button', { name: /Charmander/i }).click();
+    await page.getByRole('button', { name: 'Start expedition' }).click();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: 'docs/reports/assets/aux-05/09-coast-water-initial.png' });
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: 'docs/reports/assets/aux-05/10-coast-water-after-10s.png' });
+
+    await page.goto('/play?debug=1');
+    await page.getByRole('button', { name: /Charmander/i }).click();
+    await page.getByRole('button', { name: 'Start expedition' }).click();
+    await page.getByRole('button', { name: 'Debug Grid' }).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: 'docs/reports/assets/aux-05/07-tree-collision-debug.png' });
     await page.screenshot({
       path: 'docs/reports/assets/aux-03/forest-390x844.png',
     });

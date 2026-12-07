@@ -246,3 +246,103 @@
   border: 2px solid #eef5ef;
   pointer-events: none;
 }
+
+.hud-target-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(38, 22, 24, 0.9);
+  color: #fdeeee;
+  border: 1px solid rgba(255, 130, 130, 0.45);
+  pointer-events: auto;
+}
+
+.hud-hp-fill--target {
+  background: #e76f51;
+}
+
+.combat-skill-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(4.1rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  pointer-events: auto;
+  max-width: calc(100% - 1rem);
+}
+
+.skill-slot-btn {
+  display: grid;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-wood);
+  background: rgba(24, 34, 27, 0.92);
+  color: #eef5ef;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent-primary);
+    background: rgba(38, 56, 43, 0.96);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.skill-key {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-primary);
+}
+
+.skill-name {
+  font-weight: 700;
+}
+
+.skill-meta {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.combat-feedback-pill {
+  position: absolute;
+  left: 50%;
+  top: 4.5rem;
+  transform: translateX(-50%);
+  z-index: 22;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 26, 20, 0.9);
+  border: 1px solid var(--accent-primary);
+  color: #eef5ef;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .combat-feedback-pill {
+    top: 8.2rem;
+  }
+
+  .virtual-joystick {
+    width: 74px;
+    height: 74px;
+    bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  }
+
+  .combat-skill-bar {
+    bottom: calc(5.2rem + env(safe-area-inset-bottom));
+  }
+}
