@@ -8,6 +8,8 @@ export * from './models/world.model';
 export * from './models/ports.model';
 export * from './models/pokemon-catalog.model';
 export * from './models/pokemon-sprite.model';
+export * from './expedition/expedition.model';
+export * from './expedition/guild-expedition';
 export * from './progression/progression.model';
 export * from './progression/progression-rules';
 export * from './save/save-game.model';

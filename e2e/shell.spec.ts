@@ -28,6 +28,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools/battle-sandbox',
         '/collection',
         '/saves',
+        '/guild',
         '/settings',
         '/play',
       ]) {
@@ -287,6 +288,19 @@ test.describe('Phase 01 Design System & Shell', () => {
     await expect(page.getByTestId('sm-import-preview')).toContainText('Valid: true');
     await page.screenshot({
       path: 'docs/reports/assets/phase-17/save-manager-1366x768.png',
+      fullPage: true,
+    });
+
+    // Navigate to Guild Hub, heal, start Forest expedition, win -> unlock Cave, and screenshot
+    await page.goto('/guild');
+    await expect(page.getByRole('heading', { name: 'Base da Guilda & Expedições' })).toBeVisible();
+    await page.getByTestId('gh-heal-btn').click();
+    await page.getByTestId('gh-start-btn').click();
+    await expect(page.getByTestId('gh-active-session')).toBeVisible();
+    await page.getByTestId('gh-victory-btn').click();
+    await expect(page.getByTestId('gh-summary-card')).toContainText('forest, cave');
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-18/guild-hub-1366x768.png',
       fullPage: true,
     });
 

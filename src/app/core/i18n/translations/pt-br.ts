@@ -339,4 +339,15 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
     previewImportBtn: 'Validar Importação',
     confirmImportBtn: 'Confirmar Importação',
   },
+  guild: {
+    heading: 'Base da Guilda & Expedições',
+    description:
+      'Hub procedural da guilda com estações interativas, cura de equipe, desbloqueio progressivo de biomas e expedições ativas.',
+    startExpeditionBtn: 'Iniciar Expedição',
+    healPartyBtn: 'Curar Equipe no Centro',
+    victoryBtn: 'Concluir (Vitória)',
+    defeatBtn: 'Registrar Derrota',
+    abandonBtn: 'Abandonar Expedição',
+    historyTitle: 'Histórico de Expedições',
+  },
 };

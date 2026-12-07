@@ -339,4 +339,15 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     previewImportBtn: 'Validate Import',
     confirmImportBtn: 'Confirm Import',
   },
+  guild: {
+    heading: 'Guild Hub & Expeditions',
+    description:
+      'Procedural guild base with interactive stations, party healing, progressive biome unlocks, and active expedition lifecycle.',
+    startExpeditionBtn: 'Start Expedition',
+    healPartyBtn: 'Heal Party at Center',
+    victoryBtn: 'Complete (Victory)',
+    defeatBtn: 'Record Defeat',
+    abandonBtn: 'Abandon Expedition',
+    historyTitle: 'Expedition History',
+  },
 };

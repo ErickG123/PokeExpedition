@@ -309,6 +309,16 @@ export interface TranslationDictionary {
     readonly previewImportBtn: string;
     readonly confirmImportBtn: string;
   };
+  readonly guild: {
+    readonly heading: string;
+    readonly description: string;
+    readonly startExpeditionBtn: string;
+    readonly healPartyBtn: string;
+    readonly victoryBtn: string;
+    readonly defeatBtn: string;
+    readonly abandonBtn: string;
+    readonly historyTitle: string;
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

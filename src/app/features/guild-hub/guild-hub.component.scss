@@ -1,0 +1,82 @@
+.guild-hub {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.gh-header h1 {
+  margin: 0 0 var(--space-1);
+}
+
+.gh-header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.gh-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 400px) 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.gh-controls,
+.gh-stage {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.gh-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-base);
+  font-size: var(--font-size-xs);
+}
+
+.gh-card h3,
+.gh-card p {
+  margin: 0;
+}
+
+.gh-card ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.field-row {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field-row input {
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-base);
+  color: var(--text-primary);
+}
+
+.gh-stage canvas {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 900px) {
+  .gh-layout {
+    grid-template-columns: 1fr;
+  }
+}

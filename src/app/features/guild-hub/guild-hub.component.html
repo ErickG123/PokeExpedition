@@ -1,0 +1,103 @@
+<section class="guild-hub">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="gh-header">
+    <div>
+      <h1>{{ 'guild.heading' | transloco }}</h1>
+      <p>{{ 'guild.description' | transloco }}</p>
+    </div>
+  </header>
+
+  <div class="gh-layout">
+    <aside class="gh-controls">
+      <div class="gh-card" data-testid="gh-summary-card">
+        <strong>Gold: {{ guildState().gold }} · Party HP: {{ partyHpPercent() }}%</strong>
+        <p>Unlocked biomes: {{ guildState().unlockedBiomes.join(', ') }}</p>
+      </div>
+
+      <div class="pill-row">
+        @for (b of biomeOptions; track b) {
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="selectedBiome() === b"
+            [disabled]="!isUnlocked(b)"
+            [attr.data-testid]="'gh-biome-' + b"
+            (click)="selectedBiome.set(b)"
+          >
+            {{ b }}
+            @if (!isUnlocked(b)) {
+              (Locked)
+            }
+          </button>
+        }
+      </div>
+
+      <label class="field-row">
+        <span>Seed</span>
+        <input type="number" [value]="seedInput()" (change)="onSeedChange($event)" />
+      </label>
+
+      <div class="pill-row">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="guildState().activeSession !== null"
+          data-testid="gh-start-btn"
+          (click)="startExpedition()"
+        >
+          {{ 'guild.startExpeditionBtn' | transloco }}
+        </button>
+        <button type="button" class="btn" data-testid="gh-heal-btn" (click)="healParty()">
+          {{ 'guild.healPartyBtn' | transloco }}
+        </button>
+      </div>
+
+      @if (guildState().activeSession; as session) {
+        <div class="gh-card" data-testid="gh-active-session">
+          <strong>Active: {{ session.biomeId }} (seed={{ session.seed }})</strong>
+          <div class="pill-row">
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-testid="gh-victory-btn"
+              (click)="finishExpedition('victory')"
+            >
+              {{ 'guild.victoryBtn' | transloco }}
+            </button>
+            <button
+              type="button"
+              class="btn"
+              data-testid="gh-defeat-btn"
+              (click)="finishExpedition('defeat')"
+            >
+              {{ 'guild.defeatBtn' | transloco }}
+            </button>
+            @if (confirmAbandon()) {
+              <button type="button" class="btn" (click)="finishExpedition('abandoned')">
+                Confirm Abandon
+              </button>
+            } @else {
+              <button type="button" class="btn" (click)="confirmAbandon.set(true)">
+                {{ 'guild.abandonBtn' | transloco }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="gh-card">
+        <h3>{{ 'guild.historyTitle' | transloco }}</h3>
+        <ul>
+          @for (h of guildState().history; track h.sessionId) {
+            <li>{{ h.biomeId }} ({{ h.outcome }}) · +{{ h.goldEarned }}g</li>
+          }
+        </ul>
+      </div>
+    </aside>
+
+    <div class="gh-stage">
+      <canvas #hubCanvas data-testid="gh-hub-canvas"></canvas>
+    </div>
+  </div>
+</section>

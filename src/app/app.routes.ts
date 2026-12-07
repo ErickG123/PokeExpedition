@@ -87,6 +87,11 @@ export const routes: Routes = [
       import('./features/save-manager/save-manager.component').then((m) => m.SaveManagerComponent),
   },
   {
+    path: 'guild',
+    loadComponent: () =>
+      import('./features/guild-hub/guild-hub.component').then((m) => m.GuildHubComponent),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',
