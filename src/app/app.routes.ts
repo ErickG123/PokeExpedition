@@ -65,6 +65,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'dev-tools/ai-arena',
+    loadComponent: () =>
+      import('./features/ai-arena/ai-arena.component').then((m) => m.AiArenaComponent),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

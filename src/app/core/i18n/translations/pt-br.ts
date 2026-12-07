@@ -297,4 +297,14 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
     manifestDiffTitle: 'Diff do Manifesto',
     speciesDetailsTitle: 'Detalhes da Espécie',
   },
+  aiArena: {
+    heading: 'AI & Party Arena',
+    description:
+      'Arena de depuração para encontros selvagens determinísticos, estados de IA, orçamento A* e formação de equipe (3 Pokémon).',
+    swapLeaderBtn: 'Trocar Líder',
+    stepTickBtn: 'Avançar Tick',
+    playPauseBtn: 'Alternar Execução',
+    resetBtn: 'Resetar Arena',
+    metricsTitle: 'Contadores de IA & Equipe',
+  },
 };

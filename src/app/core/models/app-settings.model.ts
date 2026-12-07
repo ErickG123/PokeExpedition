@@ -271,6 +271,15 @@ export interface TranslationDictionary {
     readonly manifestDiffTitle: string;
     readonly speciesDetailsTitle: string;
   };
+  readonly aiArena: {
+    readonly heading: string;
+    readonly description: string;
+    readonly swapLeaderBtn: string;
+    readonly stepTickBtn: string;
+    readonly playPauseBtn: string;
+    readonly resetBtn: string;
+    readonly metricsTitle: string;
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

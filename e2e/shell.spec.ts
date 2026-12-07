@@ -24,6 +24,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools/world-generator',
         '/dev-tools/performance-lab',
         '/dev-tools/catalog-inspector',
+        '/dev-tools/ai-arena',
         '/settings',
         '/play',
       ]) {
@@ -233,6 +234,17 @@ test.describe('Phase 01 Design System & Shell', () => {
     });
     await page.getByTestId('slab-demo-toggle').click();
     await expect(page.getByTestId('slab-demo-toggle')).toHaveAttribute('aria-pressed', 'true');
+
+    // Navigate to AI & Party Arena, step ticks, swap leader, and screenshot
+    await page.goto('/dev-tools/ai-arena');
+    await expect(page.getByRole('heading', { name: 'AI & Party Arena' })).toBeVisible();
+    await page.getByTestId('ai-step-btn').click();
+    await page.getByTestId('ai-swap-btn').click();
+    await expect(page.getByTestId('ai-metrics-card')).toContainText('Party leader slot: #1');
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-14/ai-arena-1366x768.png',
+      fullPage: true,
+    });
 
     // Switch language to EN and theme to Light in Settings
     await page.getByRole('link', { name: 'Configurações' }).click();

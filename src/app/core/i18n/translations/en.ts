@@ -297,4 +297,14 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     manifestDiffTitle: 'Manifest Diff',
     speciesDetailsTitle: 'Species Details',
   },
+  aiArena: {
+    heading: 'AI & Party Arena',
+    description:
+      'Debug arena for deterministic wild encounters, AI state machines, A* path budget, and 3-member party formation.',
+    swapLeaderBtn: 'Swap Leader',
+    stepTickBtn: 'Step Tick',
+    playPauseBtn: 'Toggle Run',
+    resetBtn: 'Reset Arena',
+    metricsTitle: 'AI & Party Counters',
+  },
 };

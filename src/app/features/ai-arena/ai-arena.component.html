@@ -1,0 +1,70 @@
+<section class="ai-arena">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="arena-header">
+    <div>
+      <h1>{{ 'aiArena.heading' | transloco }}</h1>
+      <p>{{ 'aiArena.description' | transloco }}</p>
+    </div>
+  </header>
+
+  <div class="arena-layout">
+    <aside class="arena-controls">
+      <div class="pill-row">
+        @for (b of biomes; track b.id) {
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="selectedBiome() === b.kind"
+            (click)="selectBiome(b.kind)"
+          >
+            {{ b.labelKey | transloco }}
+          </button>
+        }
+      </div>
+
+      <label class="field-row">
+        <span>Seed</span>
+        <input type="number" [value]="seedInput()" (change)="onSeedChange($event)" />
+      </label>
+
+      <div class="pill-row">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-testid="ai-play-btn"
+          (click)="toggleRun()"
+        >
+          {{ 'aiArena.playPauseBtn' | transloco }}
+        </button>
+        <button type="button" class="btn" data-testid="ai-step-btn" (click)="stepOnce()">
+          {{ 'aiArena.stepTickBtn' | transloco }}
+        </button>
+        <button type="button" class="btn" data-testid="ai-swap-btn" (click)="swapLeader()">
+          {{ 'aiArena.swapLeaderBtn' | transloco }}
+        </button>
+        <button type="button" class="btn" data-testid="ai-reset-btn" (click)="resetArena()">
+          {{ 'aiArena.resetBtn' | transloco }}
+        </button>
+      </div>
+
+      <article class="arena-card" data-testid="ai-metrics-card">
+        <h3>{{ 'aiArena.metricsTitle' | transloco }}</h3>
+        <ul>
+          <li>Tick: {{ tickCount() }} · Active Wild: {{ wildActors().length }}</li>
+          <li>
+            A* path requests/tick: {{ pathRequests() }} · Stuck recoveries: {{ stuckRecoveries() }}
+          </li>
+          <li>
+            Party leader slot: #{{ partyState().leaderIndex }} ({{ partyState().members.length }}
+            members)
+          </li>
+        </ul>
+      </article>
+    </aside>
+
+    <div class="arena-stage">
+      <canvas #arenaCanvas data-testid="ai-arena-canvas"></canvas>
+    </div>
+  </div>
+</section>
