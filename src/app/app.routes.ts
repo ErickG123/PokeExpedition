@@ -70,6 +70,13 @@ export const routes: Routes = [
       import('./features/ai-arena/ai-arena.component').then((m) => m.AiArenaComponent),
   },
   {
+    path: 'dev-tools/battle-sandbox',
+    loadComponent: () =>
+      import('./features/battle-sandbox/battle-sandbox.component').then(
+        (m) => m.BattleSandboxComponent,
+      ),
+  },
+  {
     path: 'lab',
     redirectTo: 'dev-tools',
     pathMatch: 'full',

@@ -307,4 +307,16 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     resetBtn: 'Reset Arena',
     metricsTitle: 'AI & Party Counters',
   },
+  battleSandbox: {
+    heading: 'Battle Sandbox',
+    description:
+      'Active combat vertical slice: curated moves, type effectiveness, cooldowns, telegraphs, mini-boss, and deterministic event log.',
+    invulnToggle: 'Dev Invulnerability',
+    autoAttackBtn: 'Basic Attack (Tackle)',
+    skill1Btn: 'Skill 1 (Ember)',
+    skill2Btn: 'Skill 2 (Shock Wave)',
+    healBtn: 'Support (Synthesis)',
+    resetBtn: 'Reset Battle',
+    logTitle: 'Combat Event Log',
+  },
 };

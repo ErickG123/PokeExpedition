@@ -1,0 +1,86 @@
+<section class="battle-sandbox">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <header class="bs-header">
+    <div>
+      <h1>{{ 'battleSandbox.heading' | transloco }}</h1>
+      <p>{{ 'battleSandbox.description' | transloco }}</p>
+    </div>
+  </header>
+
+  <div class="bs-layout">
+    <aside class="bs-controls">
+      <div class="pill-row">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-testid="bs-skill1-btn"
+          (click)="queueMove('ember')"
+        >
+          {{ 'battleSandbox.skill1Btn' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          data-testid="bs-skill2-btn"
+          (click)="queueMove('shock-wave')"
+        >
+          {{ 'battleSandbox.skill2Btn' | transloco }}
+        </button>
+        <button type="button" class="btn" (click)="queueMove('tackle')">
+          {{ 'battleSandbox.autoAttackBtn' | transloco }}
+        </button>
+        <button type="button" class="btn" (click)="queueMove('synthesis')">
+          {{ 'battleSandbox.healBtn' | transloco }}
+        </button>
+      </div>
+
+      <div class="pill-row">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="arenaState().devInvulnerable"
+          data-testid="bs-invuln-btn"
+          (click)="toggleInvulnerable()"
+        >
+          {{ 'battleSandbox.invulnToggle' | transloco }}
+        </button>
+        <button type="button" class="btn" data-testid="bs-step-btn" (click)="stepTick()">
+          Step Tick
+        </button>
+        <button type="button" class="btn" data-testid="bs-reset-btn" (click)="resetBattle()">
+          {{ 'battleSandbox.resetBtn' | transloco }}
+        </button>
+      </div>
+
+      <div class="bs-card" data-testid="bs-status-card">
+        <h3>
+          Tick {{ arenaState().tick }} · Outcome: {{ arenaState().outcome }} · Exit:
+          {{ arenaState().exitUnlocked }}
+        </h3>
+        @if (playerActor(); as p) {
+          <p>
+            {{ p.name }} (Lv.{{ p.level }}): {{ p.hp }} / {{ p.maxHp }} HP · CD:
+            {{ p.cooldownTicks }}
+          </p>
+        }
+        @for (e of enemyActors(); track e.id) {
+          <p>{{ e.name }} (Lv.{{ e.level }}): {{ e.hp }} / {{ e.maxHp }} HP</p>
+        }
+      </div>
+
+      <div class="bs-card">
+        <h3>{{ 'battleSandbox.logTitle' | transloco }}</h3>
+        <ul>
+          @for (ev of recentEvents(); track $index) {
+            <li>[t={{ ev.tick }}] {{ ev.kind }} {{ ev.moveId ?? '' }} {{ ev.amount ?? '' }}</li>
+          }
+        </ul>
+      </div>
+    </aside>
+
+    <div class="bs-stage">
+      <canvas #battleCanvas data-testid="bs-canvas"></canvas>
+    </div>
+  </div>
+</section>

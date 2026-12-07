@@ -25,6 +25,7 @@ test.describe('Phase 01 Design System & Shell', () => {
         '/dev-tools/performance-lab',
         '/dev-tools/catalog-inspector',
         '/dev-tools/ai-arena',
+        '/dev-tools/battle-sandbox',
         '/settings',
         '/play',
       ]) {
@@ -243,6 +244,17 @@ test.describe('Phase 01 Design System & Shell', () => {
     await expect(page.getByTestId('ai-metrics-card')).toContainText('Party leader slot: #1');
     await page.screenshot({
       path: 'docs/reports/assets/phase-14/ai-arena-1366x768.png',
+      fullPage: true,
+    });
+
+    // Navigate to Battle Sandbox, trigger skills, step ticks, and screenshot
+    await page.goto('/dev-tools/battle-sandbox');
+    await expect(page.getByRole('heading', { name: 'Battle Sandbox' })).toBeVisible();
+    await page.getByTestId('bs-skill1-btn').click();
+    await page.getByTestId('bs-step-btn').click();
+    await expect(page.getByTestId('bs-status-card')).toContainText('Tick');
+    await page.screenshot({
+      path: 'docs/reports/assets/phase-15/battle-sandbox-1366x768.png',
       fullPage: true,
     });
 

@@ -280,6 +280,17 @@ export interface TranslationDictionary {
     readonly resetBtn: string;
     readonly metricsTitle: string;
   };
+  readonly battleSandbox: {
+    readonly heading: string;
+    readonly description: string;
+    readonly invulnToggle: string;
+    readonly autoAttackBtn: string;
+    readonly skill1Btn: string;
+    readonly skill2Btn: string;
+    readonly healBtn: string;
+    readonly resetBtn: string;
+    readonly logTitle: string;
+  };
   readonly designSystem: {
     readonly heading: string;
     readonly description: string;

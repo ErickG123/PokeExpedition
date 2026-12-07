@@ -307,4 +307,16 @@ export const PT_BR_TRANSLATIONS: TranslationDictionary = {
     resetBtn: 'Resetar Arena',
     metricsTitle: 'Contadores de IA & Equipe',
   },
+  battleSandbox: {
+    heading: 'Battle Sandbox',
+    description:
+      'Vertical slice de combate ativo: golpes curados, eficácia de tipos, cooldowns, telegraphs, mini-chefe e log determinístico.',
+    invulnToggle: 'Invulnerabilidade Dev',
+    autoAttackBtn: 'Ataque Básico (Tackle)',
+    skill1Btn: 'Habilidade 1 (Ember)',
+    skill2Btn: 'Habilidade 2 (Shock Wave)',
+    healBtn: 'Suporte (Synthesis)',
+    resetBtn: 'Resetar Combate',
+    logTitle: 'Log de Eventos de Combate',
+  },
 };
